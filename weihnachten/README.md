@@ -3,12 +3,14 @@
 Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prototyp vom 25. Dezember 2026. Zweite Fassung nach Rückmeldung am selben Tag. Er verändert das Hauptspiel in `dist/` nicht und teilt keine Spielstände mit ihm.
 
 - **Spielen:** `spiel.html` im Browser öffnen. Eine einzige Datei, ohne Netzwerkzugriffe.
-- **Ändern:** Quellen liegen in `src/`. Danach `npm install` und `npm run build`; `spiel.html` wird erzeugt und mit eingecheckt.
-- **Prüfen:** `npm test`, dazu `node tests/browser.cjs de 390 780 1 1` (ganzer Durchlauf; Playwright nötig).
+- **Zweite Besetzung:** `spiel-elke-thomas.html` ist dasselbe Spiel mit Elke und Thomas statt Dina und Tamatem, nur auf Deutsch und mit eigenem Spielstand. Beide Dateien entstehen aus denselben Quellen; Namen, Sprachen und Speicherschlüssel stehen in `src/cast.js`, die Figuren in `src/actors.js`.
+- **Ändern:** Quellen liegen in `src/`. Danach `npm install` und `npm run build`; beide HTML-Dateien werden erzeugt und mit eingecheckt.
+- **Prüfen:** `npm test` (läuft für beide Besetzungen), dazu `node tests/browser.cjs de 390 780 1 1` (ganzer Durchlauf; Playwright nötig; mit `SPIEL=spiel-elke-thomas.html` davor die zweite Besetzung).
 
 | Datei | Inhalt |
 |---|---|
 | `src/copy.js` | alle Texte in drei Sprachen, Regeln in [HUMOR.md](HUMOR.md) |
+| `src/cast.js` | Besetzungen: Dina & Tamatem, Elke & Thomas |
 | `src/state.js` | reine Spiellogik, Spielstand, Teilziele |
 | `src/nav.js` | Hindernisse, Wege und vorab geprobte Stürze |
 | `src/kit.js` | Baukasten für Netze, Maserung, Tuschekontur |

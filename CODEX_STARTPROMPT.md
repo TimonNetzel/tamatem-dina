@@ -30,7 +30,7 @@ Abschluss: docs/STATUS.md und bei Bedarf docs/DECISIONS.md aktualisiert, Prüfun
 
 Baue im Projekt „Tamatem & Dina“ das weihnachtliche 3D-Spiel „Wer hat Weihnachten geschüttelt?“ weiter (Ordner weihnachten/).
 
-Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und Finale mit Beweiswahl (zweite Fassung mit Laufwegen, logischeren Rätseln und ernsten Momenten). Das Hauptspiel in dist/ bleibt unverändert.
+Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und Finale mit Beweiswahl (zweite Fassung mit Laufwegen, logischeren Rätseln und ernsten Momenten). Das Hauptspiel in dist/ bleibt unverändert. Es gibt zwei Besetzungen aus denselben Quellen: Dina & Tamatem (Deutsch, Englisch, Ägyptisch-Arabisch) und Elke & Thomas (nur Deutsch, spiel-elke-thomas.html). Neue Level müssen in beiden laufen; Namen kommen aus src/cast.js.
 
 Rückmeldungen der Testpersonen (optional): [HIER EINTRAGEN: Ruckelt es? Klingt der Ton gut? Welche Witze zünden nicht? Welche arabischen Stellen klingen falsch?]
 

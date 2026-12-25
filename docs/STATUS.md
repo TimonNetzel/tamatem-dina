@@ -8,6 +8,8 @@ Eigenständiges Nebenprojekt in `weihnachten/` („Wer hat Weihnachten geschütt
 
 Zweite Fassung nach Nutzerrückmeldung: Figuren laufen um Hindernisse herum, Rätsel sind am Bild ablesbar und nutzen die Beweise, Fallwichtiges wird ernst gesagt. Spielstände der ersten Fassung laufen weiter.
 
+Dazu eine zweite Besetzung mit Elke und Thomas: `spiel-elke-thomas.html`, nur deutsch, eigener Spielstand. **Ausgeführt:** alle Tests mit beiden Besetzungen, vollständige Browserdurchläufe der Elke-Fassung bei 1100, 390 und 320 px, Erreichbarkeit der antippbaren Stellen. **Offen:** echte Geräte.
+
 - **Ausgeführt:** 14 Tests für Logik, Texte, Migration, Laufwege und Stürze; vollständige Browserdurchläufe (Chromium headless) Deutsch 1100, Arabisch 390, Englisch 320 px; Erreichbarkeit aller antippbaren Stellen bei 390 und 1100 px; zwei alte Spielstände im Browser; `npm test` des Hauptspiels 87 von 87.
 - **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. Zwischen den geprüften Standbildern war das Zeichnen ausgesetzt.
 - **Offen:** echtes iPhone/Safari (Flüssigkeit, Wärme, Ton), Klang (nur erzeugt, nicht angehört), muttersprachliche Prüfung der englischen und arabischen Witze, Humorurteil unbeteiligter Personen, Spielzeit.

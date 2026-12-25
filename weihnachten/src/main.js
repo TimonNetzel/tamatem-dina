@@ -1,3 +1,4 @@
+import { CAST, ID } from './cast.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Part, textTexture, outlineMat, glow } from './kit.js';
@@ -10,7 +11,8 @@ import { moveAll, rehearse, stand, around, standing, girth } from './nav.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (on) e.addEventListener('click', on); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const KEY = 'wer-hat-weihnachten-geschuettelt-v1', PREF = KEY + '-lang';
+document.body.classList.add('c-' + ID);
+const KEY = CAST.key, PREF = KEY + '-lang';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* ohne Speicher spielbar */ } } };
 
 let lang = store.get(PREF); if (!T.LANGS.includes(lang)) { const n = (navigator.language || 'de').slice(0, 2); lang = T.LANGS.includes(n) ? n : 'de'; }
@@ -165,7 +167,7 @@ function render() {
     p.className = 'talk'; const b = el('button', 'bubble', null, () => next()); b.id = 'next'; const n = el('strong', 'who w-' + (line[0].startsWith('gu_') ? 'gudrun' : line[0]), tr(T.NAMES[line[0]])), t = el('span', 'txt', tr(line.slice(1)).replace('{n}', state.shakes)); b.append(n, t, el('span', 'more', ui('next'))); p.append(b); $('live').textContent = `${n.textContent}: ${t.textContent}`; b.focus({ preventScroll: true });
   } else if (busy) { p.className = 'wait'; }
   else if (state.scene === 'title') {
-    const row = el('div', 'langs'); [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.id = 'lang-' + k; b.setAttribute('aria-pressed', k === lang); row.append(b); });
+    const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.id = 'lang-' + k; b.setAttribute('aria-pressed', k === lang); row.append(b); });
     if (saved) { const b = el('button', 'big', ui('resume'), () => { snd.init(); state = saved; saved = null; if (stageOf(state.scene) === stageKey) { S.sync(state); S.snap(); injuries(); render(); afterStage(); } else transition(state.scene); }); b.id = 'resume'; p.append(b, bt('start', ui('restart'), begin, 'soft')); }
     else p.append(bt('start', ui('start'), begin, 'big')); p.append(row);
   } else if (state.scene === 'end') {
@@ -205,7 +207,7 @@ function drawModal() {
   if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x)))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
   if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.SPOTS[state.scene] || []) g.append(bt('spot-' + id, tr(T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
   if (modal === 'evidence') { c.append(el('h2', '', ui('evidence'))); if (!state.evidence.length) c.append(el('p', '', ui('noEvidence'))); const u = el('ul'); for (const e of state.evidence) { const [n, t] = T.EVIDENCE_TEXT[e], i = el('li'), o = el('span', 'orn on'); o.dataset.e = e; const w = el('div'); w.append(el('strong', '', tr(n)), el('span', '', tr(t))); i.append(o, w); u.append(i); } c.append(u, close); }
-  if (modal === 'menu') { c.append(el('h2', '', ui('menu'))); const row = el('div', 'langs'); [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.setAttribute('aria-pressed', k === lang); row.append(b); }); c.append(row, bt('sound', `${ui('sound')}: ${ui(soundOn ? 'on' : 'off')}`, () => { soundOn = !soundOn; store.set(KEY + '-sound', soundOn ? 'on' : 'off'); snd.init(); snd.setOn(soundOn); drawModal(); $('sound').focus(); }, 'soft')); if (state.scene !== 'title') c.append(bt('restart', ui('restart'), restart, 'soft')); c.append(close); }
+  if (modal === 'menu') { c.append(el('h2', '', ui('menu'))); const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.setAttribute('aria-pressed', k === lang); row.append(b); }); c.append(row, bt('sound', `${ui('sound')}: ${ui(soundOn ? 'on' : 'off')}`, () => { soundOn = !soundOn; store.set(KEY + '-sound', soundOn ? 'on' : 'off'); snd.init(); snd.setOn(soundOn); drawModal(); $('sound').focus(); }, 'soft')); if (state.scene !== 'title') c.append(bt('restart', ui('restart'), restart, 'soft')); c.append(close); }
   if (!d.open) d.showModal();
 }
 function closeModal() { const was = modal; modal = null; $('modal').close(); if (was === 'letter') next(); else render(); }

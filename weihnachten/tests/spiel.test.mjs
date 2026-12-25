@@ -71,7 +71,7 @@ test('Beschädigte Spielstände werden abgelehnt', () => {
   for (const x of [null, {}, { ...G.fresh(), v: 3 }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
 });
 test('Alle Texte liegen in drei Sprachen vor, Arabisch in arabischer Schrift', () => {
-  const ar = /[\u0600-\u06ff]/, tri = (a, k) => { assert.equal(a.length, 3, k); a.forEach((t) => assert.ok(typeof t === 'string' && t.trim(), k)); if (a[2] !== '…') assert.match(a[2], ar, k); };
+  const ar = /[\u0600-\u06ff]/, tri = (a, k) => { assert.equal(a.length, 3, k); a.forEach((t) => assert.ok(typeof t === 'string' && t.trim(), k)); if (a[2] !== '…' && (T.LANGS.includes('ar') || !['dina', 'tam'].includes(k))) assert.match(a[2], ar, k); }; // Namen einer rein deutschen Besetzung brauchen keine arabische Form
   for (const [k, ls] of Object.entries(T.LINES)) for (const l of ls) { if (l[0] === '@') { assert.equal(l.length, 2); continue; } assert.ok(T.NAMES[l[0]], k); tri(l.slice(1), k); }
   for (const o of [T.NAMES, T.DUEL_LINES, T.ANSWERS, T.ASK, T.SPOT_NAMES, T.UI]) for (const [k, a] of Object.entries(o)) tri(a, k);
   T.LAMP.forEach((a) => tri(a, 'lamp')); for (const [k, h] of Object.entries(T.HINTS)) h.forEach((a) => tri(a, k)); for (const [k, h] of Object.entries(T.EVIDENCE_TEXT)) h.forEach((a) => tri(a, k));

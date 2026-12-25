@@ -25,6 +25,7 @@ Die neuen Kugeln liegen erzählerisch zwischen Prototyp-Ende (Flucht der Gans) u
 
 ## Technische Leitplanken
 
+- Zwei Besetzungen aus denselben Quellen: Dina & Tamatem (drei Sprachen) und Elke & Thomas (nur Deutsch). In Texten nie „Dina“ oder „Tamatem“ fest schreiben, sondern die Namen aus `cast.js` einsetzen; Figuren in Szenen über `A.lead()` und `A.partner()` holen; keine Pointe auf Alter oder Aussehen der beiden bauen.
 - Neue Szenen bekommen in `scenes.js` ein `space` mit allen Hindernissen; Figuren bewegen sich nur über `S.go` und `moveAll`. `tests/wege.test.mjs` um die neue Kugel erweitern.
 - Jeder gesammelte Beweis muss später gebraucht werden. Der Zustand eines Rätsels ist am Bild ablesbar.
 - Spielstandschlüssel `wer-hat-weihnachten-geschuettelt-v1`: Wer den Prototyp beendet hat (`scene: 'end'`), muss ohne Neustart weiterspielen können. Aktuell gilt Fassung 2; `migrate()` übernimmt Fassung 1. Weitere Migrationen ausdrücklich umsetzen und testen.

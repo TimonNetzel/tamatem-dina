@@ -54,7 +54,7 @@ export function square(finale = false) {
   const [bx, bz] = place(house({ wall: '#e8b9a0', roof: '#2f4d7d', sign: true }), 130, 2.65, FB);
   S.blockers.push([ax, 0.7, az, 0.72], [bx, 0.7, bz, 0.72]);
 
-  const dina = add(A.dina()), tam = add(A.tamatem()), ren = add(A.rentier());
+  const dina = add(A.lead()), tam = add(A.partner()), ren = add(A.rentier());
   dina.place(...pol(-22, 2.0), 0.15); tam.place(...pol(4, 2.15), 0); ren.place(...pol(27, 2.05), -0.15);
   const elf = add(A.elf(false)); elf.place(0, 0, 0, 2.5); elf.heavy = true; elf.root.scale.setScalar(0.62);
   if (!finale) {
@@ -145,7 +145,7 @@ export function snowRoom() {
   R.right.add(door, new Part().box(0.8, 1.55, 0.01, '#16202c', [0.2, 0.84, 0.003], [0, 0, 0], 0.002).mesh({ outline: false }));
   root.add(new Part().box(1.35, 0.07, 0.75, '#8d5a34', [0, 0.62, 0.05]).box(0.09, 0.6, 0.09, '#6b4423', [-0.58, 0.33, -0.22]).box(0.09, 0.6, 0.09, '#6b4423', [0.58, 0.33, -0.22]).box(0.09, 0.6, 0.09, '#6b4423', [-0.58, 0.33, 0.33]).box(0.09, 0.6, 0.09, '#6b4423', [0.58, 0.33, 0.33]).box(0.4, 0.015, 0.3, '#ffffff', [0.05, 0.665, 0.12], [0, 0.2, 0], 0.004).box(0.28, 0.006, 0.02, '#8fa0b0', [0.05, 0.676, 0.07], [0, 0.2, 0], 0.002).box(0.28, 0.006, 0.02, '#8fa0b0', [0.05, 0.676, 0.13], [0, 0.2, 0], 0.002).cyl(0.06, 0.05, 0.12, '#c2273a', [-0.45, 0.72, 0.12]).mesh());
   const sm = add(A.snowman()); sm.place(0, -0.86, 0, 0.06); sm.root.scale.setScalar(1.12);
-  add(A.dina()).place(-1.35, 1.2, 0.8, 0.06); add(A.tamatem()).place(1.05, 1.0, -0.6, 0.06); add(A.rentier()).place(1.62, 0.1, -1.0, 0.06); add(A.elf(true)).place(-0.95, -1.0, 0.4, 0.06); add(A.bucket()).place(-1.55, -1.3, 0.3, 0.06);
+  add(A.lead()).place(-1.35, 1.2, 0.8, 0.06); add(A.partner()).place(1.05, 1.0, -0.6, 0.06); add(A.rentier()).place(1.62, 0.1, -1.0, 0.06); add(A.elf(true)).place(-0.95, -1.0, 0.4, 0.06); add(A.bucket()).place(-1.55, -1.3, 0.3, 0.06);
   const g = add(A.goose('plant')); g.place(0.95, -1.55, -0.2, 0.06); g.root.scale.setScalar(0.82);
   // Verhörlampe an der Schnur
   const lamp = new THREE.Group(); lamp.position.set(0, 3.0, -0.3);
@@ -186,7 +186,7 @@ export function auntRoom() {
   // Karte: erst im Sessel verkeilt, nach dem Schütteln unter den Füßen der Tante
   const map = new Part().box(0.62, 0.014, 0.44, '#f0dfae', [0, 0, 0], [0, 0, 0], 0.004); for (const [x, z] of [[-0.2, 0.1], [0.02, 0.15], [0.2, 0.08], [-0.08, -0.08], [0.14, -0.1]]) map.ring(0.04, 0.009, '#c2273a', [x, 0.011, z], [PI / 2, 0, 0], [1, 1, 0.5]); map.box(0.4, 0.004, 0.016, '#2f4d7d', [0, 0.01, 0.02], [0, 0.5, 0], 0.001);
   const card = new THREE.Group(); card.add(map.mesh()); root.add(card); const IN = [0.5, 1.4, -1.42], ON = [-0.12, 0.125, 0.0]; S.cardK = 0; S.cardGoal = 0;
-  add(A.aunt()).place(-0.15, -0.44, 0.08, 0.06); add(A.dina()).place(-1.2, 0.95, 0.75, 0.09); add(A.tamatem()).place(0.75, 1.2, -0.55, 0.09); add(A.rentier()).place(1.62, 0.6, -1.0, 0.06);
+  add(A.aunt()).place(-0.15, -0.44, 0.08, 0.06); add(A.lead()).place(-1.2, 0.95, 0.75, 0.09); add(A.partner()).place(0.75, 1.2, -0.55, 0.09); add(A.rentier()).place(1.62, 0.6, -1.0, 0.06);
   const g = add(A.goose('lamp')); g.place(-1.3, -1.5, 0.35, 0.06); g.root.scale.setScalar(0.92);
   const P = (id, y, r, ex = {}) => { const a = actors[id]; return spot(id, a.home.x, a.home.y + y, a.home.z, r, { actor: a, ...ex }); };
   S.spots.push(P('aunt', 1.1, 0.55), spot('chair', 0.5, 1.2, -1.3, 0.36), P('gudrun', 0.95, 0.42), P('rentier', 0.9, 0.42), spot('tea', 0.95, 0.65, -0.35, 0.36), spot('santa', 0.95, 0.7, -1.75, 0.42, { wall: R.walls[0], actor: legs }));

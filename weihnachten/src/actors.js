@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Part, group, at, glow, thinOutline } from './kit.js';
 import { pose, along } from './nav.js';
+import { ID } from './cast.js';
 
 const PI = Math.PI;
 export class Actor {
@@ -106,6 +107,76 @@ export function tamatem() {
   const R = at(armMesh('#c0a074', skin, 0.2, (p, h) => p.ring(0.075, 0.016, '#c9962f', [0, h - 0.12, 0.02], [0, 0, 0]).cyl(0.013, 0.013, 0.1, '#5d3c20', [0, h - 0.03, 0.02], [0, 0, 0], 6)), 0.17, 0.58, 0.03); R.rotation.set(-1.0, 0, 0.25);
   return new Actor('tam', group(b.mesh(), hairMesh, f.eyes, f.extra, f.mouth, L, R), { h: 1.2, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.25 } });
 }
+
+// Zweite Besetzung: Elke (glattes, grau-blondes Haar bis fast zur Schulter) und Thomas (kurzes graues Haar, Brille, Dreitagebart)
+export function elke() {
+  const skin = '#f0c8ae', pink = '#e0669c', soft = '#f29cc0', b = new Part(), y = 1.17, r = 0.295;
+  b.cap(0.085, 0.26, soft, [-0.1, 0.23, 0]).cap(0.085, 0.26, soft, [0.1, 0.23, 0]) // weite Hose
+    .ball(0.1, '#fbf3ec', [-0.1, 0.05, 0.05], [0.8, 0.55, 1.35]).ball(0.1, '#fbf3ec', [0.1, 0.05, 0.05], [0.8, 0.55, 1.35])
+    .lathe([[0.001, 0.36], [0.225, 0.36], [0.26, 0.42], [0.255, 0.56], [0.21, 0.76], [0.13, 0.92], [0.001, 0.94]], pink).ring(0.232, 0.03, soft, [0, 0.385, 0])
+    .tube([[-0.13, 0.9, 0.06], [-0.1, 0.84, 0.15], [0, 0.8, 0.185], [0.1, 0.84, 0.15], [0.13, 0.9, 0.06]], 0.04, soft).ring(0.13, 0.05, soft, [0, 0.9, -0.03]) // Kapuzenkragen
+    .cap(0.009, 0.1, '#fff6f8', [-0.045, 0.71, 0.225], [-0.25, 0, 0]).cap(0.009, 0.1, '#fff6f8', [0.045, 0.71, 0.225], [-0.25, 0, 0])
+    .box(0.24, 0.12, 0.05, soft, [0, 0.52, 0.235], [-0.08, 0, 0], 0.03).cyl(0.075, 0.085, 0.12, skin, [0, 0.95, 0])
+    .ball(r, skin, [0, y, 0], [0.97, 1.03, 0.95]).ball(0.042, skin, [0, y - 0.04, r * 0.96], [0.85, 1, 0.8]);
+  const hair = ['#cfc2a2', '#a8a6a2', '#ddd3b8', '#96969a', '#bfb59c'], px = 0.07, top = y + r * 1.1, hp = new Part();
+  b.ball(r * 1.06, '#b3ab98', [0, y + 0.045, -0.045], [1.03, 1, 0.97], [0, 0, 0], 22).ball(r * 0.95, '#a39d8f', [0, y - 0.13, -0.09], [1.06, 0.95, 0.75]);
+  const strand = (th, end, i, k = 1.13) => { const x = Math.sin(th), z = Math.cos(th), c = hair[i % 5]; hp.tube([[px, top, 0.01], [px * 0.5 + x * r * 0.64, y + r * 0.97, z * r * 0.64], [x * r * k, y + r * 0.4, z * r * k - 0.02], [x * r * (k + 0.05), y - r * 0.35, z * r * (k + 0.03) - 0.02], [x * r * (k - 0.02), y + end, z * r * k - 0.02]], 0.047, c, 12).ball(0.047, c, [x * r * (k - 0.02), y + end, z * r * k - 0.02], [1, 0.8, 1], [0, 0, 0], 8); };
+  for (let i = 0; i <= 20; i++) strand(0.98 + i / 20 * (2 * PI - 1.96), -0.31, i);
+  [[-0.78, 0.0], [-0.56, 0.1], [-0.34, 0.15], [0.42, 0.17], [0.62, 0.11], [0.82, 0.0]].forEach(([th, end], i) => { const x = Math.sin(th), z = Math.cos(th), c = hair[[0, 4, 2, 4, 0, 4][i]]; hp.tube([[px, top, 0.02], [px * 0.4 + x * r * 0.7, y + r * 0.92, z * r * 0.74], [x * r * 1.1, y + r * 0.42 + end * 0.3, z * r * 1.08 - 0.01], [Math.sin(th * 1.25) * r * 1.13, y + end, Math.cos(th * 1.25) * r * 1.1 - 0.02]], 0.045, c, 9).ball(0.045, c, [Math.sin(th * 1.25) * r * 1.13, y + end, Math.cos(th * 1.25) * r * 1.1 - 0.02], 1, [0, 0, 0], 8); });
+  const hairMesh = hp.mesh(); hairMesh.children[0].material = thinOutline;
+  const f = face({ r, y, iris: '#4d6f86', brow: '#9c8c72', blush: '#e59a90', tilt: 0.05 });
+  const lines = laugh(r, y, '#dfae96').mesh({ outline: false });
+  const L = at(armMesh(pink, skin, 0.29, (p, h) => p.cyl(0.072, 0.072, 0.06, soft, [0, h + 0.1, 0]).box(0.17, 0.22, 0.03, '#f7f3ea', [0.02, h - 0.02, 0.09], [-0.5, 0, 0.1], 0.01).box(0.17, 0.03, 0.045, '#1d1420', [0.02, h + 0.08, 0.05], [-0.5, 0, 0.1], 0.01)), -0.215, 0.82, 0.04); L.rotation.set(-0.8, 0, 0.12);
+  const R = at(armMesh(pink, skin, 0.29, (p, h) => p.cyl(0.072, 0.072, 0.06, soft, [0, h + 0.1, 0]).cyl(0.014, 0.014, 0.2, '#e9b43c', [0, h, 0.07], [0.6, 0, 0], 6)), 0.215, 0.82, 0.04); R.rotation.set(-0.55, 0, 0.15);
+  return new Actor('dina', group(b.mesh(), hairMesh, f.eyes, f.extra, lines, f.mouth, L, R), { h: 1.5, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.15 } });
+}
+// Lachfältchen neben Augen und Mund
+function laugh(r, y, c) {
+  const p = new Part();
+  for (const s of [-1, 1]) {
+    for (const a of [-0.35, 0.15]) p.cap(r * 0.014, r * 0.1, c, [s * r * 0.66, y + r * (0.03 + a * 0.3), r * 0.735], [0, s * 0.7, PI / 2 + s * a]);
+    p.tube([[s * r * 0.2, y - r * 0.4, r * 0.915], [s * r * 0.27, y - r * 0.36, r * 0.915], [s * r * 0.31, y - r * 0.28, r * 0.93]], r * 0.018, c, 8); // Lachgrübchen, nach oben gezogen
+  }
+  return p;
+}
+
+export function thomas() {
+  const skin = '#eec3a2', shirt = '#4b8fd6', jeans = '#38557f', b = new Part(), y = 1.24, r = 0.285;
+  b.cyl(0.078, 0.085, 0.42, jeans, [-0.095, 0.27, 0]).cyl(0.078, 0.085, 0.42, jeans, [0.095, 0.27, 0]).ring(0.084, 0.013, '#7f9cc4', [-0.095, 0.09, 0]).ring(0.084, 0.013, '#7f9cc4', [0.095, 0.09, 0])
+    .box(0.13, 0.09, 0.24, '#5a3a22', [-0.095, 0.045, 0.045]).box(0.13, 0.09, 0.24, '#5a3a22', [0.095, 0.045, 0.045])
+    .lathe([[0.001, 0.4], [0.205, 0.4], [0.222, 0.47], [0.226, 0.54], [0.001, 0.545]], jeans).ring(0.224, 0.02, '#4a2d18', [0, 0.53, 0]).box(0.06, 0.05, 0.02, '#d9b04a', [0, 0.53, 0.24], [0, 0, 0], 0.01)
+    .lathe([[0.001, 0.54], [0.232, 0.54], [0.235, 0.62], [0.205, 0.82], [0.13, 0.98], [0.001, 1.0]], shirt)
+    .cap(0.012, 0.36, '#3a78bb', [0, 0.75, 0.215], [-0.2, 0, 0]);
+  for (const [h, z] of [[0.62, 0.24], [0.72, 0.226], [0.82, 0.208]]) b.ball(0.013, '#ffffff', [0, h, z + 0.008], [1, 1, 0.6], [0, 0, 0], 8);
+  b.box(0.1, 0.1, 0.02, '#3f82c8', [0.105, 0.76, 0.19], [-0.2, 0.5, 0], 0.01)
+    .box(0.13, 0.05, 0.03, '#6aa6e4', [-0.07, 0.965, 0.115], [0.5, -0.3, -0.55], 0.01).box(0.13, 0.05, 0.03, '#6aa6e4', [0.07, 0.965, 0.115], [0.5, 0.3, 0.55], 0.01).ring(0.105, 0.028, '#6aa6e4', [0, 0.975, -0.01])
+    .cyl(0.075, 0.085, 0.14, skin, [0, 1.0, 0]).ball(r, skin, [0, y, 0], [0.97, 1.04, 0.96]).ball(0.05, skin, [0, y - 0.045, r * 0.96], [0.85, 1, 0.9]).ball(0.06, skin, [-r * 0.98, y - 0.03, 0], [0.5, 1, 0.8]).ball(0.06, skin, [r * 0.98, y - 0.03, 0], [0.5, 1, 0.8]);
+  // kurzes graues Haar: enge Kappe mit kurzen Büscheln, Stirn und Ohren frei
+  const g = ['#a3a3a5', '#b2b2b4', '#929295'], rn = rng(41), hs = new Part(); b.ball(r * 1.035, '#9a9a9c', [0, y + 0.06, -0.05], [0.99, 1, 0.97], [0, 0, 0], 22);
+  for (let i = 0; i < 420; i++) {
+    const u = (i + 0.5) / 420, th = i * 2.399, py = 1 - u * 1.25, ra = Math.sqrt(1 - py * py), x = Math.cos(th) * ra, z = Math.sin(th) * ra;
+    if ((z > 0.35 && py < 0.66) || (Math.abs(x) > 0.8 && z > 0 && py < 0.2)) continue; const k = r * 1.05;
+    hs.cap(0.0125, 0.05, g[i % 3], [x * k * 0.99, y + 0.052 + py * k * 1.01, z * k - 0.042], [PI / 2 + (z > 0 ? 1 : -1) * (1 - Math.abs(py)) * 0.9, 0, 0]); // kurze, glatt anliegende Strähnen
+  }
+  // Dreitagebart: viele feine graue Stoppeln, keine geschlossene Fläche
+  const st = new Part();
+  for (let i = 0; i < 620; i++) {
+    const a = (rn() - 0.5) * 2.9, e = -0.12 - rn() * 0.86, c = Math.cos(e), x = Math.sin(a) * c, yy = Math.sin(e), z = Math.cos(a) * c; if (z < 0.05) continue;
+    const mx = Math.abs(x), side = mx > 0.62, lip = yy > -0.36; if (lip && !side && !(mx < 0.34 && yy < -0.27)) continue; if (mx < 0.17 && yy > -0.5 && yy < -0.36) continue;
+    st.ball(0.0052, ['#a59c96', '#b3aaa3', '#8f8983'][i % 3], [x * r * 0.975, y + yy * r * 1.045, z * r * 0.965], 1, [0, 0, 0], 5);
+  }
+  const f = face({ r, y, iris: '#54708a', brow: '#8b8b8d', blush: '#df9c80', size: 0.86, tilt: 0.02 }); // Minusgläser verkleinern die Augen
+  const gl = new Part(), gx = r * 0.36, gy = y + r * 0.02, gz = r * 1.03;
+  for (const s of [-1, 1]) gl.ring(r * 0.27, 0.011, '#2b2b33', [s * gx, gy, gz], [0, s * 0.16, 0], [1.08, 0.9, 1]).tube([[s * (gx + r * 0.28), gy + 0.01, gz - 0.02], [s * r * 0.9, gy + 0.01, r * 0.62], [s * r * 1.03, gy, 0.02]], 0.009, '#2b2b33', 8);
+  gl.tube([[-r * 0.1, gy + 0.012, gz + 0.012], [0, gy + 0.024, gz + 0.02], [r * 0.1, gy + 0.012, gz + 0.012]], 0.01, '#2b2b33', 6);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(r * 0.26, 20), new THREE.MeshBasicMaterial({ color: '#dff0ff', transparent: true, opacity: 0.16, depthWrite: false })), lens2 = lens.clone(); lens.position.set(-gx, gy, gz); lens.rotation.y = -0.16; lens2.position.set(gx, gy, gz); lens2.rotation.y = 0.16;
+  const lines = laugh(r, y, '#d8a688').mesh({ outline: false });
+  const L = at(armMesh(shirt, skin, 0.3, (p, h) => p.cyl(0.07, 0.07, 0.05, '#6aa6e4', [0, h + 0.1, 0])), -0.205, 0.87, 0.02); L.rotation.set(-0.15, 0, -0.28);
+  const R = at(armMesh(shirt, skin, 0.28, (p, h) => p.cyl(0.07, 0.07, 0.05, '#6aa6e4', [0, h + 0.1, 0]).ring(0.08, 0.016, '#c9962f', [0, h - 0.13, 0.02], [0, 0, 0]).cyl(0.013, 0.013, 0.1, '#5d3c20', [0, h - 0.03, 0.02], [0, 0, 0], 6)), 0.205, 0.87, 0.03); R.rotation.set(-1.0, 0, 0.22);
+  return new Actor('tam', group(b.mesh(), hs.mesh({ outline: false }), st.mesh({ outline: false, shadow: false }), f.eyes, f.extra, lines, f.mouth, gl.mesh({ outline: false }), lens, lens2, L, R), { h: 1.55, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.22 } });
+}
+// Hauptrollen je Besetzung (cast.js)
+export const lead = ID === 'elke' ? elke : dina, partner = ID === 'elke' ? thomas : tamatem;
 
 export function rentier() {
   const fur = '#8d5a34', b = new Part(), y = 1.12;

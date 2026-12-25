@@ -1,10 +1,12 @@
 // Alle Texte: [Sprecher, Deutsch, Englisch, Ägyptisch-Arabisch]. '@name' ist eine Regieanweisung.
 // Wortwitze sind je Sprache eigenständig geschrieben, nicht übersetzt. Regeln: HUMOR.md.
-export const LANGS = ['de', 'en', 'ar'];
+import { CAST } from './cast.js';
+const [D_DE, D_EN, D_AR] = CAST.dina, [B_DE, B_EN, B_AR] = CAST.both;
+export const LANGS = CAST.langs;
 
 export const NAMES = {
-  dina: ['Dina', 'Dina', 'دينا'],
-  tam: ['Tamatem', 'Tamatem', 'طماطم'],
+  dina: CAST.dina,
+  tam: CAST.tam,
   rentier: ['Wachtmeister Rentier', 'Constable Reindeer', 'الشاويش رنّة'],
   king: ['Der König', 'The king', 'الملك'],
   snowman: ['Schneemann', 'Snowman', 'راجل التلج'],
@@ -336,7 +338,7 @@ export const LINES = {
     ['gu_end', 'Gak.', 'Honk.', 'كاااك.'],
     ['dina', 'Gesundheit.', 'Bless you.', 'صحة.'],
     ['@', 'leave'],
-    ['tam', 'Dina. Ihr Mantel leuchtet.', 'Dina. Her coat is glowing.', 'دينا. البالطو بتاعها بينوّر.'],
+    ['tam', `${D_DE}. Ihr Mantel leuchtet.`, `${D_EN}. Her coat is glowing.`, `${D_AR}. البالطو بتاعها بينوّر.`],
     ['dina', 'Ich weiß. Seit dem Gummibaum.', 'I know. Since the rubber plant.', 'عارفة. من أيام الزرعة.'],
     ['tam', 'Ich seit der Passantin. Warum halten wir sie nicht auf?', 'Since the passer-by, for me. Why aren’t we stopping her?', 'أنا من أيام اللي معدّية. طب ليه ما نوقّفهاش؟'],
     ['dina', 'Weil sie Angst hat. Wir gehen ihr nach. Leise.', 'Because she’s frightened. We’ll follow her. Quietly.', 'عشان خايفة. هنمشي وراها. بالراحة.'],
@@ -433,7 +435,7 @@ export const HINTS = {
 };
 export const UI = {
   title: ['Wer hat Weihnachten geschüttelt?', 'Who shook Christmas?', 'مين اللي هزّ الكريسماس؟'],
-  sub: ['Ein Fall für Tamatem & Dina', 'A case for Tamatem & Dina', 'قضية جديدة لطماطم ودينا'],
+  sub: [`Ein Fall für ${B_DE}`, `A case for ${B_EN}`, `قضية جديدة ل${B_AR}`],
   start: ['Kugel schütteln', 'Shake the globe', 'هزّ الكورة'],
   resume: ['Weiterspielen', 'Continue', 'كمّل اللعب'],
   restart: ['Von vorn beginnen', 'Start over', 'ابدأ من الأول'],
@@ -460,7 +462,7 @@ export const UI = {
   g_search: ['Die Tante versteckt die Karte im Sessel. Wie kommt man da heran?', 'Aunt is hiding the map in the armchair. How do you get at it?', 'طنط مخبّية الخريطة في الفوتيه. هنوصل لها إزاي؟'],
   g_case: ['Welche drei Beweise passen nur auf die Täterin?', 'Which three pieces of evidence fit only the culprit?', 'أنهي تلات أدلة راكبين على اللي عملتها بس؟'],
   g_puddle: ['Der Zeuge ist geschmolzen. Er braucht frischen Schnee.', 'The witness has melted. He needs fresh snow.', 'الشاهد ساح. محتاج تلج جديد.'],
-  g_aunt: ['Was antwortet Dina?', 'What does Dina say?', 'دينا ترد تقول إيه؟'],
+  g_aunt: [`Was antwortet ${D_DE}?`, `What does ${D_EN} say?`, `${D_AR} ترد تقول إيه؟`],
   p_square: ['Dorfplatz', 'Village square', 'ميدان القرية'],
   p_snow: ['Verhörraum 1', 'Interview room 1', 'أوضة التحقيق رقم ١'],
   p_aunt: ['Bei Tante Nussknacker', 'Aunt Nutcracker’s', 'عند طنط كسّارة البندق'],
