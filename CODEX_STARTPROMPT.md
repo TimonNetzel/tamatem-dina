@@ -28,21 +28,41 @@ Abschluss: docs/STATUS.md und bei Bedarf docs/DECISIONS.md aktualisiert, Prüfun
 
 # Zweiter Auftrag: Weihnachtsspiel (unabhängig vom Auftrag oben, einzeln kopieren)
 
-Baue im Projekt „Tamatem & Dina“ das weihnachtliche 3D-Spiel „Wer hat Weihnachten geschüttelt?“ weiter (Ordner weihnachten/).
+Baue im Projekt „Tamatem & Dina“ das 3D-Weihnachtsspiel „Wer hat Weihnachten geschüttelt?“ (Ordner weihnachten/) um das nächste Level aus: die Lebkuchen-Kanzlei. Das Level soll in beiden Versionen laufen:
+- Dina & Tamatem: weihnachten/spiel.html, auf Deutsch, Englisch und Ägyptisch-Arabisch
+- Elke & Thomas: weihnachten/spiel-elke-thomas.html, nur auf Deutsch
 
-Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und Finale mit Beweiswahl (zweite Fassung mit Laufwegen, logischeren Rätseln und ernsten Momenten). Das Hauptspiel in dist/ bleibt unverändert. Es gibt zwei Besetzungen aus denselben Quellen: Dina & Tamatem (Deutsch, Englisch, Ägyptisch-Arabisch) und Elke & Thomas (nur Deutsch, spiel-elke-thomas.html). Neue Level müssen in beiden laufen; Namen kommen aus src/cast.js.
-
-Rückmeldungen der Testpersonen (optional): [HIER EINTRAGEN: Ruckelt es? Klingt der Ton gut? Welche Witze zünden nicht? Welche arabischen Stellen klingen falsch?]
+AUSGANGSSTAND
+Hole zuerst den Zweig: git fetch origin claude/optimistic-dirac-pqp5kh. Er ist nicht auf main. Baue auf diesem Stand auf. Beide Versionen entstehen aus denselben Quellen, also das Level nur einmal bauen und nichts kopieren. Namen, Sprachen und Speicherschlüssel stehen in src/cast.js. Das Hauptspiel in dist/ bleibt unverändert.
 
 Lies zuerst: AGENTS.md, weihnachten/README.md, weihnachten/PLAN.md, weihnachten/HUMOR.md und in docs/CANON.md die Abschnitte zu Tamatem und Dina.
 
-Aufgabe:
-1. Arbeite die Rückmeldungen ein, falls welche oben stehen.
-2. Baue die Lebkuchen-Kanzlei und die Geschenkefabrik nach PLAN.md als neue spielbare Kugeln. Kamin, Schlittenfahrt und Auflösung mit Gans Gudrun folgen danach.
-3. Humor: todernster Slapstick nach HUMOR.md, Fallwichtiges ernst, je Kugel ein stiller Moment. Jeder Witz muss auf Deutsch, Englisch und Ägyptisch-Arabisch funktionieren, mit eigenem Wortwitz je Sprache.
-4. Spielstände (Fassung 1 und 2) müssen ohne Neustart weiterlaufen. Figuren dürfen nirgends durch Wände oder Möbel laufen; tests/wege.test.mjs erweitern.
-5. Prüfe mit npm test und tests/browser.cjs in allen drei Sprachen, auch bei 320 und 390 px Breite, und sieh dir die Szenen als Bilder an.
+STIL
+Der jetzige Stil gefällt mir, bitte genau so weiter: Holzfiguren mit Tuschekontur in der Schneekugel, dieselben Farben, dieselbe Bedienung, kurze Dialoge. Schau dir vor dem Bauen Bilder der vorhandenen Kugeln an und vergleiche das neue Level damit.
 
-Aktualisiere die private Seite https://claude.ai/artifact/Bwgyn18E1nBUdwA87JoADB und schicke mir die fertige HTML-Datei. Nicht nach main mergen, kein Pull Request.
+DAS LEVEL
+Die Gans ist mit dem Stern geflohen, die Spur führt in die Kanzlei. Das Dach lässt sich abheben. Der Anwalt ist aus Lebkuchen und verliert Krümel, wenn er lügt. Er ist der Anwalt, den der Schneemann im Verhör verlangt hat. Das Level beginnt nach dem bisherigen Ende und endet mit einem Hinweis auf die Geschenkefabrik.
+Überlege dir Ablauf, Rätsel und Witze und beschreibe sie mir kurz. Fang danach direkt an, ohne auf eine Antwort zu warten.
 
-Abschluss: docs/STATUS.md und weihnachten/PLAN.md aktualisiert, Prüfungen als ausgeführt, simuliert oder offen gekennzeichnet, Commit und Push genannt.
+REGELN
+1. Rätsel sind logisch: Der Zustand ist am Bild ablesbar, jeder Hinweis wird später gebraucht, Tipps helfen in drei Stufen.
+2. Schütteln verändert die Szene und ist Teil der Lösung.
+3. Todernster Slapstick wie „Die nackte Kanone“ und „Monkey Island“, aber dosiert: Wichtiges für den Fall wird ernst gesagt, Witze stehen vor allem bei Freiwilligem und beim Scheitern, dazu ein stiller Moment.
+4. Witze funktionieren in allen drei Sprachen, mit eigenem Wortwitz je Sprache. Keine Witze über Alter oder Aussehen der Hauptfiguren. Jede Zeile muss zu beiden Paaren passen.
+5. Die laufenden Gags gehen weiter: Weihnachtsmann im Kamin, ein Verband mehr am Wachtmeister, Gudrun schlecht verkleidet im Hintergrund.
+6. Niemand läuft oder fällt durch Wände, Möbel oder andere Figuren.
+7. Spielstände beider Versionen laufen ohne Neustart weiter, auch wenn das bisherige Ende schon erreicht ist.
+8. Alles bleibt je Version eine einzige HTML-Datei ohne Internetzugriff.
+
+PRÜFEN
+npm test (läuft für beide Paare) und tests/browser.cjs, um das neue Level erweitert: Dina & Tamatem in drei Sprachen, Elke & Thomas auf Deutsch, bei 1100, 390 und 320 px Breite. Sieh dir das Level in beiden Versionen als Bilder an, auch beim Laufen und Schütteln.
+
+ABSCHLUSS
+- Schicke mir beide HTML-Dateien und je ein Bild des neuen Levels.
+- Aktualisiere die beiden privaten Seiten: https://claude.ai/artifact/Bwgyn18E1nBUdwA87JoADB (Dina & Tamatem) und https://claude.ai/artifact/4gs9j817SDnRcFX5WZ9ZpF (Elke & Thomas).
+- docs/STATUS.md, docs/DECISIONS.md und weihnachten/PLAN.md aktualisieren. Prüfungen als ausgeführt, simuliert oder offen kennzeichnen.
+- Commit und Push auf den Arbeitszweig, nicht nach main, kein Pull Request.
+- Gib mir einen fertigen Prompt für das Level danach, die Geschenkefabrik.
+
+MEINE RÜCKMELDUNGEN ZUM BISHERIGEN SPIEL (zuerst einarbeiten, falls etwas dasteht):
+[hier eintragen oder leer lassen]
