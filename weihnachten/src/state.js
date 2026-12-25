@@ -1,5 +1,6 @@
 // Reine Spiellogik: step(state, action) -> {s, say, fx}. Keine Darstellung, keine Zufallswerte.
-export const VERSION = 3;
+import { PARTS, trace } from './chain.js';
+export const VERSION = 4;
 export const QUESTIONS = ['where', 'saw', 'said'];
 export const PROOF = { where: 'tracks', saw: 'king', said: 'file' }; // widerlegt die jeweilige Behauptung
 export const DUEL = ['hard', 'jumper', 'hard', 'married', 'jumper', 'married'];
@@ -22,8 +23,10 @@ export const SPOTS = {
   aunt: ['aunt', 'chair', 'santa', 'tea', 'rentier'],
   office: ['door', 'window', 'roof', 'santa', 'rentier'], // vor dem Haus
   room: ['lawyer', 'drawers', 'diploma', 'santa', 'rentier'], // nach dem Abheben des Dachs
+  factory: ['board', 'parcels', 'foreman', 'santa', 'switch', 'rentier'],
 };
-const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'end'];
+export const HIDDEN = ['square', 'snow', 'aunt', 'office', 'factory']; // hier steht Gudrun verkleidet
+const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'factory', 'end'];
 export const inside = (s) => s.office.roof === 2;
 export const spotsOf = (s) => SPOTS[s.scene === 'office' && inside(s) ? 'room' : s.scene];
 
@@ -34,6 +37,7 @@ export const fresh = () => ({
   duel: { found: false, known: [], score: 0, turn: 0, line: 'hard' },
   proof: [],
   office: { roof: 0, dirty: false, asked: [], file: false, dirtyN: 0 }, // roof: 0 fest, 1 lose, 2 abgehoben
+  factory: { open: false, set: ['', '', ''], label: false, runs: 0 }, // open: Turm umgefallen, set: Teile auf den Plätzen 1 bis 3, label: richtiges Etikett klebt
 });
 
 const list = (a, all) => Array.isArray(a) && a.every((x) => all.includes(x)) && new Set(a).size === a.length;
@@ -41,20 +45,27 @@ const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const bool = (...a) => a.every((x) => typeof x === 'boolean');
 export function valid(s) {
   return !!s && s.v === VERSION && SCENES.includes(s.scene) && int(s.shakes, 1e9) && int(s.ice, 2) && int(s.coldN, 1e9) && bool(s.intro, s.moon)
-    && list(s.evidence, EVIDENCE) && list(s.gudrun, ['square', 'snow', 'aunt', 'office']) && list(s.proof, CASE)
+    && list(s.evidence, EVIDENCE) && list(s.gudrun, HIDDEN) && list(s.proof, CASE)
     && !!s.snow && int(s.snow.lamp, 3) && int(s.snow.warm, 1) && int(s.snow.melt, 4) && list(s.snow.got, QUESTIONS) && s.snow.got.every((q, i) => q === QUESTIONS[i]) && bool(s.snow.puddle, s.snow.claim, s.snow.rebuilt)
     && !!s.duel && bool(s.duel.found) && list(s.duel.known, REMARKS) && int(s.duel.score, 99) && int(s.duel.turn, 1e9)
     && (REMARKS.includes(s.duel.line) || s.duel.line in TWISTS)
     && !!s.office && int(s.office.roof, 2) && bool(s.office.dirty, s.office.file) && list(s.office.asked, TOPICS) && int(s.office.dirtyN, 1e9)
-    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (s.scene !== 'end' || s.office.file);
+    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (!['factory', 'end'].includes(s.scene) || (s.office.file && s.evidence.includes('slip')))
+    && !!s.factory && bool(s.factory.open, s.factory.label) && int(s.factory.runs, 1e9) && Array.isArray(s.factory.set) && s.factory.set.length === 3 && s.factory.set.every((k) => k === '' || PARTS.includes(k))
+    && (s.factory.open || (s.factory.set.every((k) => !k) && !s.factory.runs)) && (!s.factory.label || (s.factory.open && trace(s.factory.set).why === 'right')) && (s.scene !== 'end' || s.factory.label);
 }
 
 // Ältere Spielstände ohne Neustart weiterführen. Unbekanntes bleibt unverändert und fällt bei valid() durch.
-export const migrate = (o) => office(prototype(o));
+export const migrate = (o) => factory(office(prototype(o)));
+// Fassung 3 endete nach der Kanzlei: Wer dort war, steht jetzt in der Geschenkefabrik.
+function factory(o) {
+  if (!o || o.v !== 3) return o;
+  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'factory' : o.scene, intro: o.scene === 'end' ? false : o.intro, factory: fresh().factory };
+}
 // Fassung 2 endete nach dem Finale: Wer dort war, steht jetzt vor der Kanzlei.
 function office(o) {
   if (!o || o.v !== 2) return o;
-  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'office' : o.scene, intro: o.scene === 'end' ? false : o.intro, proof: o.scene === 'end' ? [...CASE] : o.proof, office: fresh().office };
+  return { ...o, v: 3, scene: o.scene === 'end' ? 'office' : o.scene, intro: o.scene === 'end' ? false : o.intro, proof: o.scene === 'end' ? [...CASE] : o.proof, office: fresh().office };
 }
 // Fassung 1: erster Prototyp
 function prototype(o) {
@@ -66,8 +77,8 @@ function prototype(o) {
     proof: o.scene === 'end' ? [...CASE] : [] };
 }
 
-// In der Kanzlei immer genau ein Verband mehr als am Ende des Finales möglich
-export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); return ['office', 'end'].includes(s.scene) ? Math.min(6, 3 + s.shakes) + 1 : Math.min(6, Math.max(0, i) + s.shakes); };
+// In Kanzlei und Fabrik immer genau ein Verband mehr als in der Kugel davor
+export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, end: 2 }[s.scene]; return late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
 export const ready = (s) => CLUES.every((e) => s.evidence.includes(e));
 // -1 bereift, 0 genau richtig, 1 tropft. Wer redet, wird warm und braucht danach weniger Lampe.
 export const temper = (s) => Math.sign(s.snow.lamp + s.snow.warm - 2);
@@ -88,12 +99,12 @@ export function step(state, a) {
   if (a.type === 'start') { if (s.scene === 'title') go('square'); return { s, say, fx }; }
 
   if (a.type === 'intro') {
-    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
+    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro', factory: 'fa.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
     return { s, say, fx };
   }
 
   if (a.type === 'shake') {
-    if (!['square', 'snow', 'aunt', 'office'].includes(s.scene)) return { s, say, fx };
+    if (!HIDDEN.includes(s.scene)) return { s, say, fx };
     s.shakes++; fx.push('shake');
     if (s.scene === 'snow') {
       if (s.snow.puddle || s.snow.melt > 0) {
@@ -103,13 +114,17 @@ export function step(state, a) {
       s.snow.warm = 0;
     }
     if (s.shakes <= 3) say.push('sh.' + s.shakes);
-    else if (!say.length && s.shakes % 3 === 0) say.push('sh.n');
+    else if (!say.length && s.shakes % 3 === 0 && s.scene !== 'factory') say.push('sh.n');
     if (s.shakes === 3) fx.push('letter');
     if (s.scene === 'square' && s.ice < 2) { s.ice++; fx.push('ice'); say.push('sq.slid' + s.ice); }
     if (s.scene === 'aunt' && !s.duel.found) { s.duel.found = true; say.push('au.mapout'); }
     if (s.scene === 'office') {
       const o = s.office; if (o.roof === 0) { o.roof = 1; say.push('of.crack'); }
       else if (o.file) say.push('of.armshake'); else if (o.dirty) { o.dirty = false; if (o.asked.length < 3) say.push('of.clean'); }
+    }
+    if (s.scene === 'factory') { // der Stoß wirft beim ersten Mal den Turm um und setzt danach jedes Mal die Kugel in Gang
+      const f = s.factory; if (f.label) say.push('fa.loose'); else if (!f.open) { f.open = true; say.push('fa.open'); }
+      else { f.runs++; const t = trace(f.set); say.push('fa.' + t.why + (t.why === 'gap' ? t.stop : '')); f.label = t.why === 'right'; fx.push(f.label ? 'won' : 'lost'); }
     }
     return { s, say, fx };
   }
@@ -118,7 +133,7 @@ export function step(state, a) {
     if (a.id === 'gudrun') {
       if (!SPOTS[s.scene]) return { s, say, fx };
       if (!s.gudrun.includes(s.scene)) s.gudrun.push(s.scene);
-      say.push('gu.' + s.scene); return { s, say, fx };
+      say.push(s.scene === 'factory' && s.factory.label ? 'fa.knock' : 'gu.' + s.scene); return { s, say, fx };
     }
     if (s.scene === 'square') {
       if (a.id === 'moon') { if (s.moon) say.push('sq.moon2'); else { s.moon = true; fx.push('moon'); say.push('sq.moon'); } }
@@ -132,6 +147,9 @@ export function step(state, a) {
     else if (s.scene === 'office' && spotsOf(s).includes(a.id)) {
       if (a.id === 'roof') { if (s.office.roof === 0) say.push('of.roof0'); else { s.office.roof = 2; s.intro = false; say.push('of.roof'); fx.push('hit'); } }
       else say.push('of.' + a.id + (!inside(s) && ['santa', 'rentier'].includes(a.id) ? '0' : ''));
+    } else if (s.scene === 'factory' && SPOTS.factory.includes(a.id)) {
+      const f = s.factory; if (a.id === 'switch' && f.label && s.intro) { say.push('fa.glow'); go('end'); }
+      else say.push('fa.' + a.id + (a.id === 'board' && !f.open ? '0' : a.id === 'foreman' && f.label ? '2' : ''));
     }
     return { s, say, fx };
   }
@@ -165,8 +183,14 @@ export function step(state, a) {
       if (a.d !== RIGHT) { say.push('of.d' + a.d); fx.push('sour'); } else { o.file = o.dirty = true; say.push('of.file'); fx.push('hit'); }
     }
     if (a.type === 'fix' && o.file && FIXES.includes(a.with)) {
-      say.push('of.fix.' + a.with); if (a.with !== 'icing') fx.push('sour'); else { o.dirty = false; find('slip'); go('end'); }
+      say.push('of.fix.' + a.with); if (a.with !== 'icing') fx.push('sour'); else { o.dirty = false; find('slip'); go('factory'); }
     }
+    return { s, say, fx };
+  }
+
+  // Teil auf einen Platz setzen; ohne Angabe wechselt der Platz zum nächsten Teil
+  if (a.type === 'part' && s.scene === 'factory' && s.intro && s.factory.open && !s.factory.label && int(a.i, 2)) {
+    const f = s.factory, all = ['', ...PARTS], k = a.k ?? all[(all.indexOf(f.set[a.i]) + 1) % 4]; if (all.includes(k)) { f.set[a.i] = k; fx.push('set'); }
     return { s, say, fx };
   }
 
@@ -204,5 +228,6 @@ export function goal(s) {
   if (s.scene === 'aunt') return !s.duel.found ? 'search' : s.duel.line in TWISTS ? 'twist' : 'duel';
   if (s.scene === 'finale') return 'case';
   if (s.scene === 'office') { const o = s.office; return !inside(s) ? 'roof' : o.file ? 'arm' : o.asked.length === 3 ? 'drawer' : o.dirty ? 'crumbs' : 'ask'; }
+  if (s.scene === 'factory') return !s.factory.open ? 'tower' : s.factory.label ? 'glow' : 'chain';
   return null;
 }

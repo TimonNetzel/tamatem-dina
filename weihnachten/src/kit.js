@@ -88,3 +88,15 @@ export function textTexture(text, { w = 512, h = 96, font = '56px Lalezar', colo
   x.fillText(text, w / 2, h / 2 + 2, w - 20);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+
+// Zimmer mit Boden und drei Wänden (Rück-, linke, rechte Wand); L = halbe Breite
+export function room({ wall, trim, floor, floor2, H = 2.15, L = 2.1, stripes }) {
+  const root = new THREE.Group(), walls = [];
+  const f = new Part().box(L * 2 + 0.12, 0.12, L * 2 + 0.12, trim, [0, -0.02, 0]); const n = 9;
+  for (let i = 0; i < n; i++) f.box(L * 2 / n - 0.015, 0.03, L * 2, i % 2 ? floor : floor2, [-L + (i + 0.5) * L * 2 / n, 0.05, 0], [0, 0, 0], 0.006);
+  root.add(f.mesh());
+  const mk = (x, z, ry, nx, nz) => { const g = new THREE.Group(), p = new Part().box(L * 2 + 0.1, H, 0.09, wall, [0, H / 2, -0.045]).box(L * 2 + 0.12, 0.16, 0.14, trim, [0, 0.1, -0.02]).box(L * 2 + 0.14, 0.09, 0.16, trim, [0, H, -0.045]).box(L * 2 + 0.14, 0.1, 0.18, '#f3f7ff', [0, H + 0.08, -0.045], [0, 0, 0], 0.045);
+    if (stripes) { const q = new Part(); for (let i = 0; i < 13; i++) q.box(0.13, H - 0.24, 0.012, stripes, [-L + 0.2 + i * 0.308, H / 2 + 0.06, 0.003], [0, 0, 0], 0.003); g.add(q.mesh({ outline: false })); }
+    g.add(p.mesh()); g.position.set(x, 0.05, z); g.rotation.y = ry; root.add(g); walls.push({ g, n: new THREE.Vector3(nx, 0, nz) }); return g; };
+  return { root, walls, L, back: mk(0, -L, 0, 0, 1), left: mk(-L, 0, Math.PI / 2, 1, 0), right: mk(L, 0, -Math.PI / 2, -1, 0) };
+}

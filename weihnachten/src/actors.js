@@ -200,6 +200,7 @@ export function rentier() {
     new Part().cyl(0.15, 0.17, 0.13, gz, [0, 0.94, 0]).mesh(),
     new Part().cyl(0.06, 0.06, 0.14, gz, [-0.44, y + 0.55, 0.01], [0, 0, 0.2]).cyl(0.105, 0.105, 0.24, gz, [0.1, 0.22, 0]).mesh(),
     new Part().tube([[0.12, 0.93, 0.1], [0.02, 0.8, 0.26], [-0.14, 0.62, 0.36]], 0.026, gz, 8).tube([[0.1, 0.93, -0.1], [-0.12, 0.86, -0.2], [-0.33, 0.66, -0.02]], 0.026, gz, 8).ball(0.17, gz, [-0.2, 0.56, 0.24], [1.15, 0.62, 0.85], [0, -0.6, 0]).mesh(), // Armschlinge
+    new Part().lathe([[0.275, 0.33], [0.3, 0.36], [0.312, 0.5], [0.3, 0.57], [0.272, 0.58]], '#c98f52').box(0.17, 0.2, 0.02, '#fbf7ee', [0.05, 0.455, 0.312], [0.05, 0.16, 0.12], 0.01).lathe([[0.001, 0], [0.026, 0.004], [0.006, 0.012], [0.006, 0.05], [0.036, 0.07], [0.04, 0.12], [0.03, 0.12], [0.001, 0.075]], '#c2273a', [0.055, 0.395, 0.325], [0.05, 0.16, 0.12], 14, [1, 1, 0.25]).mesh(), // Paketband mit „Zerbrechlich“
   ];
   const a = new Actor('rentier', group(b.mesh(), f.eyes, f.extra, f.mouth, nose, L, R, ...bandages), { h: 1.95, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.3 } });
   a.setInjuries = (n) => { bandages.forEach((m, i) => { m.visible = i < n; }); L.rotation.set(n > 6 ? -0.85 : -0.1, 0, n > 6 ? 0.5 : -0.25); }; a.setInjuries(0);
@@ -270,8 +271,8 @@ export function santaTop() {
 }
 export function santaLegs() { // hängt kopfüber aus dem Kamin: nur Beine
   const leg = (x) => { const g = at(new Part().cap(0.1, 0.3, '#c2273a', [0, -0.18, 0]).ring(0.1, 0.04, '#fbf7ee', [0, -0.38, 0]).cyl(0.1, 0.095, 0.2, '#2a2430', [0, -0.5, 0]).ball(0.11, '#2a2430', [0, -0.6, 0.07], [0.9, 0.7, 1.5]).mesh(), x, 0, 0); return g; };
-  const l = leg(-0.13), r = leg(0.13), a = new Actor('santa', group(l, r), { h: 0.1, heavy: true });
-  a.idle = (s) => { const on = Math.sin(s * 0.9) > 0 || a.talking; l.rotation.x = on ? Math.sin(s * 8) * 0.6 : 0.1; r.rotation.x = on ? -Math.sin(s * 8) * 0.6 : -0.1; };
+  const l = leg(-0.13), r = leg(0.13), a = new Actor('santa', group(l, r), { h: 0.1, heavy: true }); a.still = false;
+  a.idle = (s) => { if (a.still) { l.rotation.x = r.rotation.x = 0; return; } const on = Math.sin(s * 0.9) > 0 || a.talking; l.rotation.x = on ? Math.sin(s * 8) * 0.6 : 0.1; r.rotation.x = on ? -Math.sin(s * 8) * 0.6 : -0.1; };
   return a;
 }
 
@@ -282,6 +283,46 @@ export function elf(mop = true) {
   const arms = new Part().cap(0.04, 0.17, '#3f8f4f', mop ? [0.16, 0.3, 0.09] : [0.2, 0.36, 0], mop ? [-0.6, 0, 1.0] : [0, 0, PI / 2 + 0.35]).cap(0.04, 0.17, '#3f8f4f', mop ? [-0.1, 0.27, 0.13] : [-0.2, 0.36, 0], mop ? [-0.6, 0, 1.2] : [0, 0, PI / 2 - 0.35]);
   const a = new Actor('elf', group(b.mesh(), e.mesh({ outline: false }), arms.mesh()), { h: 1.0, r: 0.2 });
   if (mop) a.idle = (s) => { a.body.rotation.y = Math.sin(s * 3) * 0.35; };
+  return a;
+}
+
+// Schichtleiter der Geschenkefabrik: Wichtel mit Schutzhelm, Weste und Klemmbrett
+export function foreman() {
+  const b = new Part(), y = 0.62, G = '#3f8f4f', skin = '#f0bf9b';
+  for (const s of [-1, 1]) b.box(0.12, 0.09, 0.2, '#5a3018', [s * 0.085, 0.045, 0.03]).ball(0.035, '#e9b43c', [s * 0.085, 0.085, 0.14]);
+  b.cyl(0.13, 0.15, 0.12, '#2a2430', [0, 0.13, 0]).lathe([[0.001, 0.14], [0.2, 0.14], [0.215, 0.22], [0.14, 0.45], [0.001, 0.47]], G)
+    .sector([[0.222, 0.17], [0.226, 0.22], [0.15, 0.45]], '#ee8a22', 0.85, 0.98).sector([[0.222, 0.17], [0.226, 0.22], [0.15, 0.45]], '#ee8a22', 0.85, -0.98).ring(0.212, 0.018, '#fbf7ee', [0, 0.27, 0])
+    .ball(0.175, skin, [0, y, 0]).ball(0.05, '#e58f78', [0, y - 0.015, 0.175]).ball(0.075, skin, [-0.19, y, -0.01], [1.3, 0.55, 0.45], [0, 0, 0.3]).ball(0.075, skin, [0.19, y, -0.01], [1.3, 0.55, 0.45], [0, 0, -0.3])
+    .ball(0.075, '#ffffff', [-0.055, y - 0.075, 0.145], [1.35, 0.6, 0.7], [0, 0, 0.35]).ball(0.075, '#ffffff', [0.055, y - 0.075, 0.145], [1.35, 0.6, 0.7], [0, 0, -0.35]) // Schnauzbart
+    .lathe([[0.2, 0], [0.205, 0.03], [0.185, 0.12], [0.11, 0.19], [0.001, 0.205]], '#ffd24a', [0, y + 0.07, 0]).cyl(0.23, 0.235, 0.022, '#ffd24a', [0, y + 0.075, 0.03]).box(0.05, 0.05, 0.3, '#e0ac3a', [0, y + 0.26, 0], [0, 0, 0], 0.02).cone(0.07, 0.16, '#c2273a', [0, y + 0.34, -0.02], [-0.2, 0, 0.2], 12).ball(0.035, '#fbf7ee', [-0.02, y + 0.43, -0.04]);
+  const f = face({ r: 0.175, y, brow: '#ffffff', ey: 0.16, size: 0.95, tilt: -0.2 }); f.mouth.position.set(0, y - 0.115, 0.17);
+  const L = at(armMesh(G, '#fbf7ee', 0.17, (p, h) => p.box(0.2, 0.25, 0.025, '#7a5230', [0.05, h + 0.03, 0.08], [-0.45, 0, 0.1], 0.01).box(0.16, 0.19, 0.03, '#fffdf8', [0.05, h + 0.02, 0.085], [-0.45, 0, 0.1], 0.005).box(0.07, 0.03, 0.04, '#9fb4c4', [0.045, h + 0.13, 0.04], [-0.45, 0, 0.1], 0.008)), -0.18, 0.42, 0.03); L.rotation.set(-0.9, 0, 0.1);
+  const R = at(armMesh(G, '#fbf7ee', 0.17, (p, h) => p.cyl(0.012, 0.012, 0.15, '#c2273a', [0, h, 0.06], [0.7, 0, 0], 6)), 0.18, 0.42, 0.03); R.rotation.set(-0.6, 0, 0.25);
+  return new Actor('foreman', group(b.mesh(), f.eyes, f.extra, f.mouth, L, R), { h: 1.05, r: 0.24, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.25 } });
+}
+
+// Gudrun als Paket: Karton auf Gänsefüßen, zwei Gucklöcher, Schnabel und ein Lampenschirm. Der Stern steckt mit drin.
+export function gooseParcel() {
+  const o = '#ee8a22', K = '#cb9a5c', b = new Part(), top = 0.66;
+  for (const s of [-1, 1]) { b.cyl(0.03, 0.03, 0.12, o, [s * 0.12, 0.09, 0.02], [0, 0, 0], 8); for (const a of [-0.5, 0, 0.5]) b.cap(0.026, 0.13, o, [s * 0.12 + Math.sin(a) * 0.08, 0.028, 0.08 + Math.cos(a) * 0.035], [PI / 2, 0, -a]); }
+  b.box(0.52, 0.52, 0.5, K, [0, 0.4, 0], [0, 0, 0], 0.02).box(0.535, 0.03, 0.09, '#e6cf9c', [0, top, 0], [0, 0, 0], 0.008).box(0.09, 0.525, 0.512, '#c2273a', [-0.15, 0.4, 0], [0, 0, 0], 0.006).box(0.532, 0.07, 0.512, '#c2273a', [0, 0.23, 0], [0, 0, 0], 0.006)
+    .cone(0.055, 0.17, o, [0.04, 0.435, 0.32], [PI / 2, 0, 0], 12, [1, 1, 0.7]);
+  for (const [x, y, r] of [[0.27, 0.42, -1.2], [0.28, 0.34, -1.5]]) b.cap(0.035, 0.12, '#fbfaf4', [x, y, -0.12], [0, 0.3, r], [1, 1, 0.5]); // Federn schauen heraus
+  const holes = new Part(), e = new Part(); for (const s of [-1, 1]) { holes.cyl(0.062, 0.062, 0.012, '#3a2310', [0.04 + s * 0.095, 0.545, 0.25], [PI / 2, 0, 0], 18); e.ball(0.05, '#fbfaf4', [s * 0.095, 0, 0], [1, 1, 0.35], [0, 0, 0], 12).ball(0.028, '#1d1420', [s * 0.09, -0.004, 0.012], [1, 1, 0.4], [0, 0, 0], 10); }
+  const eyes = at(e.mesh({ outline: false }), 0.04, 0.545, 0.258), shade = at(new Part().lathe([[0.1, 0.19], [0.21, 0], [0.225, 0], [0.115, 0.205], [0.1, 0.19]], '#e8c46a').ring(0.217, 0.014, '#c2273a', [0, 0, 0]).ring(0.108, 0.012, '#c2273a', [0, 0.2, 0]).cyl(0.02, 0.02, 0.06, '#7a5230', [0, 0, 0], [0, 0, 0], 6).mesh(), 0.02, top + 0.02, 0); shade.rotation.z = -0.09;
+  // Licht durch Ritzen, Gucklöcher und Packpapier, nur im Dunkeln zu sehen
+  const g = new Part().box(0.545, 0.012, 0.02, '#ffe27a', [0, top + 0.004, 0.051], [0, 0, 0], 0.003).box(0.545, 0.012, 0.02, '#ffe27a', [0, top + 0.004, -0.051], [0, 0, 0], 0.003); for (const x of [-0.262, 0.262]) g.box(0.012, 0.5, 0.012, '#ffd24a', [x, 0.4, 0.252], [0, 0, 0], 0.003); g.box(0.52, 0.012, 0.012, '#ffd24a', [0, 0.142, 0.252], [0, 0, 0], 0.003).box(0.52, 0.012, 0.012, '#ffd24a', [0, 0.655, 0.252], [0, 0, 0], 0.003);
+  const star = new THREE.Shape(Array.from({ length: 10 }, (_, i) => { const a = i * PI / 5, q = i % 2 ? 0.075 : 0.175; return new THREE.Vector2(Math.sin(a) * q, Math.cos(a) * q); })), sm = new THREE.MeshBasicMaterial({ color: 0xfff0a8, transparent: true, opacity: 0.95, depthWrite: false }), sh = at(new THREE.Mesh(new THREE.ShapeGeometry(star), sm), 0.06, 0.37, 0.2665);
+  const glows = group(g.mesh({ material: glow, outline: false, shadow: false }), sh), light = at(new THREE.PointLight(0xffd27a, 0, 6, 1.5), 0, 0.5, 0.55); glows.visible = false;
+  // Folgen falscher Stempel
+  const w = {}, wear = (n, p) => { w[n] = p.mesh(); w[n].visible = false; return w[n]; }, dots = new Part().tube([[-0.13, 0.86, 0], [-0.17, 1.0, 0], [-0.15, 1.16, 0.02]], 0.05, '#fbf7ee', 6).tube([[0.13, 0.86, 0], [0.19, 0.98, 0], [0.24, 1.1, 0.04]], 0.05, '#fbf7ee', 6).ball(0.05, '#fbf7ee', [-0.15, 1.16, 0.02]).ball(0.05, '#fbf7ee', [0.24, 1.1, 0.04]);
+  [['#5fb7c9', -0.05, 0.3], ['#ff8f9c', 0.19, 0.34], ['#ffd24a', -0.2, 0.52], ['#3f8f4f', 0.2, 0.18], ['#5fb7c9', -0.21, 0.35], ['#ff8f9c', -0.03, 0.18]].forEach(([c, x, y]) => dots.ball(0.034, c, [x, y, 0.255], [1, 1, 0.3], [0, 0, 0], 10));
+  const ice = new Part().ball(0.24, '#f4f8ff', [0, top + 0.21, 0], [1, 0.36, 1]).box(0.55, 0.08, 0.53, '#f4f8ff', [0, top + 0.03, 0], [0, 0, 0], 0.04); for (let i = 0; i < 6; i++) ice.cone(0.026, 0.1 + (i * 5 % 3) * 0.04, '#cdefff', [-0.22 + i * 0.088, top - 0.06 - (i * 5 % 3) * 0.02, 0.265], [PI, 0, 0], 7);
+  const leaf = new Part(); for (let i = 0; i < 8; i++) { const t = i * 2.4; leaf.ball(0.15, i % 2 ? '#2f7a45' : '#3f9455', [Math.sin(t) * 0.2, top + 0.24 + i * 0.022, Math.cos(t) * 0.18], [0.5, 0.12, 1.1], [-0.6, t, 0], 10); }
+  const law = new Part(); for (let i = 0; i < 9; i++) { const t = i / 9 * PI * 2; law.ball(0.05, '#3f8f4f', [0.02 + Math.sin(t) * 0.16, top + 0.17, Math.cos(t) * 0.16], [0.55, 0.5, 1.1], [0.3, t + 1.2, 0], 8); } law.box(0.4, 0.09, 0.02, '#2f4d7d', [0.04, 0.545, 0.253], [0, 0, 0], 0.01); for (const s of [-1, 1]) law.ball(0.03, '#fbfaf4', [0.04 + s * 0.095, 0.545, 0.262], [1, 1, 0.4]).ball(0.016, '#1d1420', [0.04 + s * 0.09, 0.543, 0.272], [1, 1, 0.4]);
+  const noon = new Part(); for (const s of [-1, 1]) noon.ball(0.075, '#1d1420', [0.04 + s * 0.095, 0.545, 0.268], [1.1, 0.8, 0.25]); noon.cap(0.012, 0.05, '#1d1420', [0.04, 0.56, 0.275], [0, 0, PI / 2]);
+  const a = new Actor('gudrun', group(b.mesh(), holes.mesh({ outline: false }), eyes, shade, glows, light, wear('w_north', ice), wear('w_easter', dots), wear('w_plant', leaf), wear('w_law', law), wear('w_noon', noon)), { h: 0.92, r: 0.3, heavy: true, parts: { eyes } });
+  a.wear = (n) => { for (const k in w) w[k].visible = k === n; a.turn = n === 'w_back' ? 0 : 9; }; a.turn = 9; a.shine = (k) => { glows.visible = k > 0.25; sm.opacity = k; light.intensity = k * k * 5; };
   return a;
 }
 

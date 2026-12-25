@@ -1,7 +1,8 @@
-// Die Schneekugeln (die Kanzlei steht in office.js). Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
+// Die Schneekugeln (Kanzlei: office.js, Geschenkefabrik: factory.js). Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
 import * as THREE from 'three';
-import { Part, group, at, glow, spot, ease } from './kit.js';
+import { Part, group, at, glow, spot, ease, room } from './kit.js';
 import { officeHouse } from './office.js';
+import { factoryHall } from './factory.js';
 import * as A from './actors.js';
 import { space } from './nav.js';
 import { temper } from './state.js';
@@ -117,16 +118,6 @@ export function square(finale = false) {
   return S;
 }
 
-function room({ wall, trim, floor, floor2, H = 2.15, L = 2.1, stripes }) {
-  const root = new THREE.Group(), walls = [];
-  const f = new Part().box(L * 2 + 0.12, 0.12, L * 2 + 0.12, trim, [0, -0.02, 0]); const n = 9;
-  for (let i = 0; i < n; i++) f.box(L * 2 / n - 0.015, 0.03, L * 2, i % 2 ? floor : floor2, [-L + (i + 0.5) * L * 2 / n, 0.05, 0], [0, 0, 0], 0.006);
-  root.add(f.mesh());
-  const mk = (x, z, ry, nx, nz) => { const g = new THREE.Group(), p = new Part().box(L * 2 + 0.1, H, 0.09, wall, [0, H / 2, -0.045]).box(L * 2 + 0.12, 0.16, 0.14, trim, [0, 0.1, -0.02]).box(L * 2 + 0.14, 0.09, 0.16, trim, [0, H, -0.045]).box(L * 2 + 0.14, 0.1, 0.18, W, [0, H + 0.08, -0.045], [0, 0, 0], 0.045);
-    if (stripes) { const q = new Part(); for (let i = 0; i < 13; i++) q.box(0.13, H - 0.24, 0.012, stripes, [-L + 0.2 + i * 0.308, H / 2 + 0.06, 0.003], [0, 0, 0], 0.003); g.add(q.mesh({ outline: false })); }
-    g.add(p.mesh()); g.position.set(x, 0.05, z); g.rotation.y = ry; root.add(g); walls.push({ g, n: new THREE.Vector3(nx, 0, nz) }); return g; };
-  return { root, walls, L, back: mk(0, -L, 0, 0, 1), left: mk(-L, 0, PI / 2, 1, 0), right: mk(L, 0, -PI / 2, -1, 0) };
-}
 function fireplace(g, x) {
   g.add(at(new Part().box(1.15, 0.95, 0.3, '#a5402b', [0, 0.52, 0.12]).box(1.35, 0.1, 0.42, '#5d3c20', [0, 1.03, 0.14]).box(0.72, 0.68, 0.02, '#1d1420', [0, 0.38, 0.275], [0, 0, 0], 0.01).box(0.8, 1.05, 0.22, '#a5402b', [0, 1.55, 0.08]).cap(0.05, 0.4, '#7a5230', [0, 0.1, 0.36], [0, 0, PI / 2]).cap(0.05, 0.36, '#5d3c20', [0.03, 0.18, 0.36], [0, 0.2, PI / 2 + 0.2]).mesh(), x, 0, 0));
   for (const s of [-1, 1]) g.add(at(new Part().box(0.12, 0.26, 0.07, s > 0 ? '#c2273a' : '#3f8f4f', [0, 0, 0], [0, 0, 0], 0.03).box(0.2, 0.1, 0.07, s > 0 ? '#c2273a' : '#3f8f4f', [0.05, -0.13, 0], [0, 0, 0], 0.035).box(0.14, 0.07, 0.085, '#fbf7ee', [0, 0.13, 0]).mesh(), x + s * 0.48, 0.82, 0.38));
@@ -195,4 +186,4 @@ export function auntRoom() {
   S.act = (n) => { if (n === 'mapout') S.cardGoal = 1; if (n === 'stand') S.go('aunt', -0.98, -0.35, 0.5); if (n === 'jaw') { actors.aunt.jammed = true; actors.aunt.parts.jaw.position.y = actors.aunt.parts.jawY - 0.24; } if (n === 'shiver') S.shiver = 5; };
   return S;
 }
-export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), office: officeHouse, title: () => square(false) };
+export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), office: officeHouse, factory: factoryHall, title: () => square(false) };

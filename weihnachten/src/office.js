@@ -108,7 +108,7 @@ export function officeHouse() {
     for (const s of S.spots) if (s.actor) { s.p.x = s.actor.home.x; s.p.z = s.actor.home.z; }
     if (st.intro && !trail.shown) trail.show(9, true); if (off && !trail.shown) trail.show(9, true);
     const n = o.dirty ? 30 : 0; if (desk.shown !== n) { if (!n && desk.shown) ground.show(30); desk.show(n, true); } if (o.asked.length && !ground.shown) ground.show(30, true);
-    const end = st.scene === 'end'; if (!o.file) open(-1); else { open(RIGHT); file.visible = true; if (!end && !loose.visible) snapOff(true); if (end && !S.away) { law.seam.visible = true; law.oath = true; away(); g.place(...EXIT, 1.9, 0); last.show(1, true); } }
+    if (!o.file) open(-1); else { open(RIGHT); file.visible = true; if (!loose.visible) snapOff(true); }
   };
   S.snap = () => { S.lift = S.goal; for (const d of drawers) d.k = d.open ? 1 : 0; };
   S.update = (dt, view) => {

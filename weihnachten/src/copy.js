@@ -19,6 +19,8 @@ export const NAMES = {
   gu_snow: ['Gummibaum', 'Rubber plant', 'زرعة'],
   gu_aunt: ['Stehlampe', 'Floor lamp', 'أباجورة'],
   gu_office: ['Statue', 'Statue', 'تمثال'],
+  foreman: ['Schichtleiter', 'Shift manager', 'رئيس الوردية'],
+  gu_factory: ['Paket', 'Parcel', 'طرد'],
   gu_end: ['Dame im Mantel', 'Lady in a coat', 'ست لابسة بالطو'],
 };
 
@@ -511,6 +513,156 @@ export const LINES = {
     ['tam', 'Mit zwei Löchern.', 'With two holes in it.', 'بس الغماية فيها خرمين.'],
     ['dina', 'Danke. Halten Sie durch.', 'Thank you. Hang in there.', 'شكراً. شدّي حيلك.'],
   ],
+
+  // Geschenkefabrik
+  'fa.intro': [
+    ['foreman', 'Annahme geschlossen. Die Maschine steht. Seit Dienstag.', 'We’re closed. The machine’s been down since Tuesday.', 'مفيش استلام. المكنة واقفة من يوم التلات.'],
+    ['dina', 'Wir haben einen Paketschein. Abgabe heute Nacht.', 'We have a parcel slip. To be handed in tonight.', 'معانا بوليصة شحن. والتسليم الليلة دي.'],
+    ['foreman', 'Ohne Etikett geht hier nichts raus. Und das Etikett macht die Maschine.', 'Nothing leaves without a label. And the machine makes the labels.', 'مفيش طرد بيخرج من غير بطاقة. والبطاقة بتطلع من المكنة.'],
+    ['foreman', 'Der Hebel ist ab. Und die Bauteile stecken irgendwo in diesem Turm.', 'The lever’s come off. And the parts are somewhere inside that tower.', 'دراع التشغيل اتكسر. وقطع المكنة جوّه برج الطرود ده.'],
+    ['tam', 'Die Kugel liegt noch oben in der Mulde. Ihr fehlt nur ein Stoß.', 'The ball’s still up there in its cup. All it needs is a jolt.', 'الكورة لسه فوق في مكانها. ناقصها هزّة بس.'],
+    ['dina', 'Dieses Paket muss heute Nacht nach Süden. Wir haben es versprochen.', 'That parcel has to go south tonight. We gave our word.', 'الطرد ده لازم يسافر الجنوب الليلة. إحنا وعدنا.'],
+  ],
+  'fa.open': [
+    ['tam', 'Der Turm ist umgefallen. Nur ein Paket steht noch. Auf eigenen Füßen.', 'The tower’s come down. One parcel landed on its feet.', 'البرج وقع. بس فيه طرد واحد واقف على رجليه.'],
+    ['dina', 'Ich habe nichts gesehen.', 'I didn’t see a thing.', 'أنا ماشفتش حاجة.'],
+    ['foreman', 'Da sind die Bauteile. Rampe, Förderband, Feder.', 'There are the parts. Ramp, belt, spring.', 'القطع أهي. زحليقة، وسير، وسوستة.'],
+    ['tam', 'Die Rampe führt eine Reihe tiefer, das Band bleibt auf gleicher Höhe, die Feder wirft eine Reihe höher.', 'The ramp drops one row, the belt stays level, the spring throws one row up.', 'الزحليقة بتنزّل صف، والسير بيفضل على نفس الصف، والسوستة بترمي صف لفوق.'],
+    ['foreman', 'Die Kugel stempelt alles, woran sie vorbeirollt. Erst das Ziel, dann den Termin, dann den Absender.', 'The ball stamps whatever it rolls past. First the destination, then the time, then the sender.', 'الكورة بتختم أي حاجة تعدّي عليها. الأول الوجهة، وبعدها الميعاد، وبعدها الراسل.'],
+    ['dina', 'Dann muss auf dem Etikett dasselbe stehen wie auf unserem Paketschein.', 'Then the label has to say the same as our parcel slip.', 'يبقى لازم المكتوب على البطاقة يبقى زي البوليصة بتاعتنا.'],
+  ],
+  'fa.gap0': [
+    ['tam', 'Platz 1 ist leer. Die Kugel ist durchgefallen.', 'Slot 1 is empty. It’s fallen through.', 'المكان رقم ١ فاضي. الكورة سقطت.'],
+    ['rentier', 'Das kenne ich. Von der Polizeischule.', 'So did my holiday plans.', 'زيي في امتحان الترقية.'],
+  ],
+  'fa.gap1': [
+    ['tam', 'Platz 2 ist leer. Die Kugel ist im Kamin gelandet.', 'Slot 2 is empty. The ball ended up in the chimney.', 'المكان رقم ٢ فاضي. الكورة راحت على المدخنة.'],
+    ['santa', 'Herein.', 'Come in.', 'اتفضلي.'],
+  ],
+  'fa.gap2': [
+    ['tam', 'Platz 3 ist noch leer.', 'Slot 3 is still empty.', 'المكان رقم ٣ لسه فاضي.'],
+    ['santa', 'War das ein Tor?', 'Was that a goal?', 'ده كان جون؟'],
+    ['rentier', 'Abseits.', 'Offside.', 'تسلّل.'],
+  ],
+  'fa.top': [
+    ['tam', 'Höher als die oberste Reihe geht es nicht. Das war die Sirene.', 'You can’t go higher than the top row. That was the siren.', 'مفيش صف أعلى من الصف اللي فوق. دي كانت الصفّارة.'],
+    ['foreman', 'Feierabend!', 'Shift’s over!', 'الوردية خلصت!'],
+    ['gu_factory', 'Endlich.', 'At last.', 'أخيراً.'],
+  ],
+  'fa.low': [
+    ['foreman', 'Tiefer als die unterste Reihe geht es nicht.', 'You can’t go lower than the bottom row.', 'مفيش صف أوطى من الصف اللي تحت.'],
+    ['dina', 'Und der Keller?', 'What about the basement?', 'والبدروم؟'],
+    ['foreman', 'Da sitzt die Chefetage.', 'That’s upper management.', 'ده بتاع الإدارة العليا.'],
+  ],
+  'fa.north': [
+    ['@', 'w_north'],
+    ['foreman', 'Ziel: Norden. Zugestellt.', 'Destination: north. Delivered.', 'الوجهة: الشمال. اتسلّم.'],
+    ['dina', 'Das Paket hat sich nicht bewegt.', 'It hasn’t moved.', 'الطرد ماتحرّكش من مكانه.'],
+    ['foreman', 'Wir sind im Norden. So schnell waren wir noch nie.', 'This is the north. Our fastest yet.', 'ما إحنا في الشمال. أسرع توصيلة في تاريخنا.'],
+  ],
+  'fa.back': [
+    ['@', 'w_back'],
+    ['foreman', 'Ziel: zurück an den Absender.', 'Destination: return to sender.', 'الوجهة: يرجع للراسل.'],
+    ['gu_factory', 'Das bin ich.', 'That’s me.', 'أنا الراسل.'],
+    ['foreman', 'Dann unterschreiben Sie hier.', 'Then sign here.', 'يبقى امضي هنا.'],
+  ],
+  'fa.noon': [
+    ['@', 'w_noon'],
+    ['foreman', 'Termin: morgen Mittag. Da haben wir Pause.', 'Time: tomorrow noon. We’ll be at lunch.', 'الميعاد: بكرة الضهر. ده وقت الغدا.'],
+    ['dina', 'Und übermorgen?', 'And the day after?', 'وبعد بكرة؟'],
+    ['foreman', 'Immer noch.', 'Dessert.', 'لسه بنحلّي.'],
+  ],
+  'fa.easter': [
+    ['@', 'w_easter'],
+    ['foreman', 'Termin: Ostern. Solche Pakete werden bei uns versteckt.', 'Time: Easter. We hide those.', 'الميعاد: شم النسيم. يبقى لازم نلوّنه.'],
+    ['tam', 'Das macht es schon selbst.', 'It’s doing that already.', 'ده متنكّر لوحده.'],
+  ],
+  'fa.law': [
+    ['@', 'w_law'],
+    ['foreman', 'Absender: die Gerechtigkeit. Das kann dauern.', 'Sender: Justice. That will be delayed.', 'الراسل: العدالة. دي بتاخد وقت.'],
+    ['rentier', 'Bei uns auch.', 'Then it’s denied.', 'عندنا برضه كده.'],
+  ],
+  'fa.plant': [
+    ['@', 'w_plant'],
+    ['foreman', 'Absender: ein Gummibaum. Der muss gegossen werden.', 'Sender: a rubber plant. That’ll need watering.', 'الراسل: زرعة. يبقى لازم تتسقي.'],
+    ['gu_factory', 'Das war ich früher.', 'I’ve moved on.', 'ده كان زمان.'],
+  ],
+  'fa.right': [
+    ['foreman', 'Ziel: Süden. Termin: heute Nacht. Absenderin: eine Stehlampe.', 'Destination: south. Time: tonight. Sender: a floor lamp.', 'الوجهة: الجنوب. الميعاد: الليلة. الراسل: أباجورة.'],
+    ['tam', 'Genau wie auf dem Paketschein.', 'Exactly as it says on the slip.', 'زي المكتوب في البوليصة بالظبط.'],
+    ['foreman', 'Moment. Lampen verschicke ich nur, wenn sie leuchten. Die hier ist aus.', 'One moment. I only ship lamps that light up. This one’s off.', 'لحظة. أنا مابشحنش غير الأباجورات اللي بتنوّر. ودي مطفيّة.'],
+    ['gu_factory', 'Ich habe Feierabend.', 'I’m off duty.', 'خلّصت ورديتي.'],
+  ],
+  'fa.loose': [
+    ['tam', 'Vielleicht ein Wackelkontakt.', 'Maybe it’s a loose connection.', 'يمكن فيها لمس.'],
+    ['foreman', 'Das war ein Erdbeben.', 'That was an earthquake.', 'ده كان زلزال.'],
+  ],
+  'fa.knock': [
+    ['dina', 'Könnten Sie bitte leuchten?', 'Could you light up, please?', 'ممكن تنوّري لو سمحتِ؟'],
+    ['gu_factory', 'Ich leuchte die ganze Zeit.', 'I’ve been lit the whole time.', 'أنا منوّرة من الصبح.'],
+    ['tam', 'Man sieht es nur nicht. Hier ist es zu hell.', 'You just can’t see it. It’s too bright in here.', 'بس مش باين. المكان هنا منوّر زيادة.'],
+  ],
+  'fa.switch': [
+    ['@', 'dark'],
+    ['tam', 'Jetzt ist es dunkel.', 'Now it’s dark.', 'كده الدنيا ضلمت.'],
+    ['dina', 'Nicht ganz. Da hinten leuchtet etwas.', 'Not quite. Something’s glowing back there.', 'مش أوي. فيه حاجة منوّرة هناك.'],
+    ['@', 'light'],
+    ['foreman', 'Licht an! Hier wird gearbeitet!', 'Lights on! People are working here!', 'ولّعوا النور! فيه ناس بتشتغل هنا!'],
+  ],
+  'fa.glow': [
+    ['@', 'dark'],
+    ['foreman', 'Sie leuchtet.', 'It’s lit.', 'منوّرة.'],
+    ['tam', 'Das ist der Stern.', 'That’s the star.', 'دي النجمة.'],
+    ['dina', 'Ja.', 'Yes.', 'أيوه.'],
+    ['tam', 'Wir müssten nur das Paket aufmachen.', 'We’d only have to open the parcel.', 'كل اللي علينا إننا نفتح الطرد.'],
+    ['gu_factory', 'Bitte nicht.', 'Please don’t.', 'لأ. أرجوكم.'],
+    ['dina', 'Es bleibt zu. Wir haben versprochen, dass alles gut wird.', 'It stays shut. We promised everything would be all right.', 'هيفضل مقفول. إحنا وعدنا إن كل حاجة هتبقى كويسة.'],
+    ['gu_factory', 'Danke.', 'Thank you.', 'شكراً.'],
+    ['@', 'light'],
+    ['foreman', 'Angenommen. Nachtexpress nach Süden.', 'Accepted. Night express, southbound.', 'اتقبل. إكسبريس الليل، على الجنوب.'],
+    ['@', 'leave'],
+    ['tam', 'Das Band führt in den Kamin.', 'The belt goes into the chimney.', 'السير داخل على المدخنة.'],
+    ['foreman', 'Nach Süden geht alles durch den Kamin.', 'Everything southbound goes through the chimney.', 'أي حاجة رايحة الجنوب بتعدّي من المدخنة.'],
+    ['@', 'stuck'],
+    ['santa', 'Besetzt.', 'Occupied.', 'مشغول.'],
+    ['tam', 'Jetzt stecken zwei fest.', 'Now there are two of them stuck.', 'كده بقوا اتنين محشورين.'],
+    ['dina', 'Sie kommt erst weiter, wenn er draußen ist.', 'She can’t go on until he’s out.', 'مش هتكمّل طريقها غير لما هو يخرج.'],
+    ['santa', 'Ich habe zum ersten Mal seit Dienstag Boden unter den Füßen.', 'It’s the first time since Tuesday I’ve had a leg to stand on.', 'دي أول مرة من يوم التلات ألاقي أرض أقف عليها.'],
+    ['gu_factory', 'Das bin ich.', 'That’s my head.', 'دي راسي أنا.'],
+  ],
+  'fa.board0': [
+    ['tam', 'Links das Ziel, in der Mitte der Termin. Die letzte Spalte verdeckt der Turm.', 'Destination on the left, time in the middle. The tower’s hiding the last column.', 'على الشمال الوجهة، وفي النص الميعاد. والعمود الأخير البرج مغطّيه.'],
+    ['foreman', 'Nicht anlehnen. Er steht nur aus Gewohnheit.', 'Don’t lean on it. It’s only standing out of habit.', 'ماحدش يسند عليه. ده واقف بالبركة.'],
+  ],
+  'fa.board': [
+    ['tam', 'Links das Ziel, in der Mitte der Termin, rechts der Absender.', 'Destination on the left, time in the middle, sender on the right.', 'على الشمال الوجهة، وفي النص الميعاد، وعلى اليمين الراسل.'],
+    ['dina', 'Drei leere Stellen für drei Bauteile. Den Rest macht die Kugel.', 'Three gaps for three parts. The ball does the rest.', 'تلات أماكن لتلات قطع. والباقي على الكورة.'],
+  ],
+  'fa.parcels': [
+    ['tam', 'Auf jedem Paket steht: „Nicht schütteln.“', 'Every parcel says: “Do not shake.”', 'مكتوب على كل طرد: «ممنوع الهز».'],
+    ['rentier', 'Das müsste viel weiter außen stehen.', 'Someone should put that on the outside.', 'كان لازم تتكتب من برّه خالص.'],
+  ],
+  'fa.foreman': [
+    ['foreman', 'Ich leite die Schicht.', 'I manage the shift.', 'أنا رئيس الوردية.'],
+    ['tam', 'Welche Schicht?', 'Has anything shifted?', 'بس لبسك أخضر.'],
+    ['foreman', 'Geschenkpapier.', 'Not since Tuesday.', 'وردية، مش وردي.'],
+  ],
+  'fa.foreman2': [['foreman', 'Sobald ich sie leuchten sehe, geht sie raus. Vorher nicht.', 'The moment I see it light up, it ships. Not before.', 'أول ما أشوفها منوّرة هتطلع. قبل كده لأ.']],
+  'fa.santa': [
+    ['tam', 'In wie vielen Kaminen stecken Sie eigentlich?', 'How many chimneys are you stuck in, exactly?', 'إنت محشور في كام مدخنة بالظبط؟'],
+    ['santa', 'In einem. Er ist nur sehr lang.', 'Just the one. It’s very long.', 'واحدة. بس طويلة شوية.'],
+  ],
+  'fa.rentier': [
+    ['rentier', 'Der Verbandskasten war leer. Es gab nur noch Paketband.', 'They’d run out of bandages. All they had was parcel tape.', 'الشاش خلص. مالقوش غير لزق طرود.'],
+    ['dina', 'Da steht „Zerbrechlich“.', 'It says “Fragile”.', 'مكتوب عليه «قابل للكسر».'],
+    ['rentier', 'Das stimmt ja auch.', 'They’re not wrong.', 'ما هو صح.'],
+  ],
+  'gu.factory': [
+    ['gu_factory', 'Ich bin ein Paket.', 'I am a parcel.', 'أنا طرد.'],
+    ['tam', 'Pakete reden nicht.', 'Parcels don’t talk.', 'الطرود مابتتكلمش.'],
+    ['gu_factory', 'Ich bin ein Hörbuch.', 'I’m an audiobook.', 'أنا كتاب مسموع.'],
+    ['dina', 'Dann hören wir gern zu.', 'Then we’re listening.', 'يبقى إحنا سامعينك.'],
+  ],
 };
 
 export const DUEL_LINES = {
@@ -546,6 +698,13 @@ export const FIX = {
   icing: ['Zuckerguss vom Dach', 'Icing from the roof', 'عجينة السكر بتاعة السقف'],
   wax: ['Wachs von der Kerze', 'Wax from the candle', 'شمع من الشمعة'],
 };
+// Fabrik: Bauteile und der Paketschein, Zeile für Zeile
+export const PART = { '': ['leer', 'empty', 'فاضي'], ramp: ['Rampe', 'Ramp', 'زحليقة'], belt: ['Band', 'Belt', 'سير'], spring: ['Feder', 'Spring', 'سوستة'] };
+export const SLIP = {
+  sender: [['Absenderin', 'Sender', 'الراسل'], ['eine Stehlampe', 'a floor lamp', 'أباجورة']],
+  to: [['Ziel', 'Destination', 'الوجهة'], ['Süden', 'South', 'الجنوب']],
+  date: [['Abgabe', 'To be handed in', 'التسليم'], ['heute Nacht', 'tonight', 'الليلة دي']],
+};
 export const LAMP = [['Aus', 'Off', 'مطفي'], ['Lau', 'Mild', 'دافي'], ['Warm', 'Warm', 'سخن'], ['Grill', 'Grill', 'شوّاية']];
 export const EVIDENCE_TEXT = {
   tracks: [['Fußspuren', 'Footprints', 'آثار رجلين'], ['Drei Zehen. Zum Baum hin, aber nicht zurück.', 'Three toes. To the tree, but not back.', 'تلات صوابع. رايحة للشجرة ومش راجعة.']],
@@ -561,6 +720,7 @@ export const SPOT_NAMES = {
   santa: ['Kamin', 'Chimney', 'المدخنة'], tree: ['Baumspitze', 'Treetop', 'راس الشجرة'], door: ['Haustür', 'Front door', 'باب البيت'], rentier: ['Wachtmeister', 'Constable', 'الشاويش'],
   elf: ['Putzwichtel', 'Cleaning elf', 'قزم النضافة'], aunt: ['Tante', 'Aunt', 'طنط'], tea: ['Teetisch', 'Tea table', 'ترابيزة الشاي'], chair: ['Sessel', 'Armchair', 'الفوتيه'],
   window: ['Zuckerfenster', 'Sugar window', 'شباك السكر'], roof: ['Dach', 'Roof', 'السقف'], lawyer: ['Anwalt', 'Lawyer', 'المحامي'], drawers: ['Schubladen', 'Drawers', 'الأدراج'], diploma: ['Diplom', 'Diploma', 'الشهادة'],
+  board: ['Maschine', 'Machine', 'المكنة'], parcels: ['Pakete', 'Parcels', 'الطرود'], foreman: ['Schichtleiter', 'Shift manager', 'رئيس الوردية'], switch: ['Lichtschalter', 'Light switch', 'مفتاح النور'],
 };
 export const HINTS = {
   tracks: [
@@ -635,6 +795,18 @@ export const HINTS = {
     ['Womit klebt man Lebkuchen? Dieses Haus weiß es.', 'What do you glue gingerbread with? This house knows.', 'البسكوت بيتلزق بإيه؟ البيت ده عارف.'],
     ['Denken Sie daran, was das Dach gehalten hat.', 'Think of what was holding the roof on.', 'افتكر إيه اللي كان ماسك السقف.'],
     ['Zuckerguss.', 'Icing.', 'عجينة السكر.']],
+  tower: [
+    ['Der Hebel fehlt. Aber die Kugel braucht gar keinen Hebel, nur einen Stoß.', 'The lever’s gone. But the ball doesn’t need a lever, just a jolt.', 'دراع التشغيل مش موجود. بس الكورة مش محتاجاه، محتاجة هزّة وبس.'],
+    ['Der Turm verdeckt die letzte Spalte und die Bauteile. Er steht nicht besonders fest.', 'The tower hides the last column and the parts. It isn’t very steady.', 'البرج مغطّي العمود الأخير وقطع المكنة. ومش ثابت أوي.'],
+    ['Schütteln. Das hat ja bisher auch jedes Problem gelöst.', 'Shake it. It’s solved everything else so far.', 'هزّ الكورة. ما هي حلّت كل المشاكل لحد دلوقتي.']],
+  chain: [
+    ['Auf das Etikett gehört genau das, was auf dem Paketschein steht. Drei Angaben, drei Spalten.', 'The label needs exactly what the parcel slip says. Three entries, three columns.', 'المكتوب على البطاقة لازم يبقى زي البوليصة. تلات بيانات، وتلات أعمدة.'],
+    ['Süden ist die Palme, heute Nacht der Mond, die Stehlampe ist die Stehlampe. Rampe: Reihe tiefer. Band: gleiche Reihe. Feder: Reihe höher.', 'South is the palm, tonight is the moon, the floor lamp is the floor lamp. Ramp: one row down. Belt: same row. Spring: one row up.', 'الجنوب هو النخلة، والليلة هي القمر، والأباجورة هي الأباجورة. الزحليقة: صف لتحت. السير: نفس الصف. السوستة: صف لفوق.'],
+    ['Platz 1 Rampe, Platz 2 Feder, Platz 3 Band. Dann schütteln.', 'Slot 1 ramp, slot 2 spring, slot 3 belt. Then shake.', 'المكان ١ زحليقة، المكان ٢ سوستة، المكان ٣ سير. وبعدين هزّ.']],
+  glow: [
+    ['Die Lampe leuchtet schon. Fragen Sie das Paket.', 'The lamp is already lit. Ask the parcel.', 'الأباجورة منوّرة أصلاً. اسأل الطرد.'],
+    ['Ein kleines Licht sieht man nur, wenn das große aus ist.', 'You only notice a small light once the big one is off.', 'النور الصغير مابيبانش غير لما الكبير ينطفي.'],
+    ['Den Lichtschalter am Kamin antippen. Er steht auch unter „Umsehen“.', 'Tap the light switch on the chimney. It’s also under “Look around”.', 'دوس على مفتاح النور اللي على المدخنة. هتلاقيه كمان في «بصّ حواليك».']],
 };
 export const UI = {
   title: ['Wer hat Weihnachten geschüttelt?', 'Who shook Christmas?', 'مين اللي هزّ الكريسماس؟'],
@@ -672,8 +844,13 @@ export const UI = {
   st_clean: ['Der Tisch ist leer. Frag ihn und achte auf Krümel.', 'The desk is empty. Ask him and watch for crumbs.', 'المكتب فاضي. اسأله وخلّي بالك من الفتافيت.'],
   g_drawer: ['Wo liegt die Akte wirklich?', 'Where is the file really?', 'الملف فين بجد؟'],
   g_arm: ['Womit hält der Arm wieder?', 'What will hold the arm on?', 'الدراع يتلزق بإيه؟'],
+  g_tower: ['Die Maschine braucht einen Stoß. Ihre Bauteile stecken im Turm.', 'The machine needs a jolt. Its parts are inside the tower.', 'المكنة محتاجة هزّة. وقطعها جوّه البرج.'],
+  g_chain: ['Bau den Weg der Kugel. „Schütteln“ setzt sie in Gang.', 'Build the ball’s path. “Shake” sets it rolling.', 'ابني طريق الكورة. «هزّ» بتخلّيها تتحرّك.'],
+  g_glow: ['Der Schichtleiter will die Lampe leuchten sehen.', 'The shift manager wants to see the lamp light up.', 'رئيس الوردية عايز يشوف الأباجورة منوّرة.'],
+  slip: ['Paketschein ansehen', 'Look at the parcel slip', 'بصّ على البوليصة'], slot: ['Platz', 'Slot', 'مكان'],
   said_lie: ['gekrümelt', 'crumbs', 'فتفت'], said_true: ['sauber', 'clean', 'نضيف'],
   p_office: ['Kanzlei Dr. Krümel', 'Crumb & Crumb, Lawyers', 'مكتب الأستاذ فتفوت للمحاماة'],
+  p_factory: ['Geschenkefabrik', 'Gift Factory', 'مصنع الهدايا'],
   p_square: ['Dorfplatz', 'Village square', 'ميدان القرية'],
   p_snow: ['Verhörraum 1', 'Interview room 1', 'أوضة التحقيق رقم ١'],
   p_aunt: ['Bei Tante Nussknacker', 'Aunt Nutcracker’s', 'عند طنط كسّارة البندق'],
@@ -683,7 +860,7 @@ export const UI = {
     'Dear Sir or Madam,\nWe live here.\nYours faithfully,\nThe residents\n\nPS: The piano was borrowed.\nPPS: So was the camel.',
     'السادة المحترمين،\nإحنا ساكنين هنا.\nوتفضلوا بقبول فائق الاحترام،\nالسكان\n\nملحوظة: البيانو كان سلف.\nملحوظة تانية: والجمل كمان.'],
   endTitle: ['Fortsetzung folgt', 'To be continued', 'يُتبع'],
-  endText: ['In der Geschenkefabrik geht heute Nacht ein Paket nach Süden. Es hat einen Paketschein, einen Stern und vermutlich Federn. Der Mann im Kamin hat jetzt wenigstens Aussicht.', 'Tonight a parcel leaves the gift factory for the south. It has a slip, a star and presumably feathers. The man in the chimney at least has a view now.', 'الليلة فيه طرد طالع من مصنع الهدايا على الجنوب. معاه بوليصة، ونجمة، وغالباً ريش. والراجل اللي في المدخنة بقى عنده منظر على الأقل.'],
+  endText: ['Das Paket nach Süden steckt im Kamin. Darüber steckt der Weihnachtsmann, seit Dienstag. Es ist ein einziger, sehr langer Kamin. Irgendwo in der Kanzlei liegt noch Butter.', 'The parcel for the south is stuck in the chimney. Above it is Father Christmas, stuck since Tuesday. It is one single, very long chimney. There is still some butter somewhere at the lawyer’s office.', 'الطرد اللي رايح الجنوب محشور في المدخنة. وفوقه بابا نويل، محشور من يوم التلات. هي مدخنة واحدة، بس طويلة جداً. ولسه فيه سمنة في مكتب المحامي.'],
   st_gudrun: ['Verdächtige Unbeteiligte entdeckt', 'Suspicious bystanders spotted', 'ناس مريبة «مالهاش دعوة» اتكشفت'],
   st_shakes: ['Erdbeben verursacht', 'Earthquakes caused', 'زلازل إنت السبب فيها'],
   st_injuries: ['Verbände am Wachtmeister', 'Bandages on the constable', 'لفّات شاش على الشاويش'],

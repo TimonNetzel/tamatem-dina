@@ -11,7 +11,7 @@ Vorbilder: „Die nackte Kanone“ und „Monkey Island“ (Nutzerwunsch vom 25.
 7. Tamatem und Dina sind nie dumm. Am Ende wussten sie es längst.
 8. Kein Humor über Herkunft, Religion oder Körper.
 9. **Was für den Fall wichtig ist, wird ernst gesagt.** Pointen gehören vor allem zu freiwillig Angetipptem, zu Wiederholungen und zum Scheitern. Ein Hinweis steht nie nur in einem Witz.
-10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel).
+10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel), Fabrik (im Dunkeln: „Es bleibt zu.“ – „Danke.“).
 
 Regeln 9 und 10 gehen auf die Rückmeldung des Nutzers vom 25. Dezember 2026 zurück: Der Humor kam zu häufig.
 
@@ -37,5 +37,12 @@ Jede Sprache bekommt einen eigenen Witz an derselben Stelle, keine Übersetzung.
 | Anwalt und Schnee | weich werden | go soft | طري: weich, nicht durchsetzungsfähig |
 | Falle in der Schublade | Reingefallen | Gotcha | شربتوها (darauf hereingefallen, wörtlich „getrunken“) |
 | Leere Verteidigung | Weiß auf Weiß | in white and white | أبيض على أبيض |
+| Leeres erstes Feld | durchgefallen (Polizeischule) | fallen through (holiday plans) | سقطت: gefallen / durchgefallen |
+| Unterste Reihe | Keller, Chefetage | upper management | الإدارة العليا |
+| Falsches Etikett „Ostern“ | wird versteckt | we hide those | شم النسيم: wird gefärbt (نلوّنه) |
+| Falsches Etikett „Gerechtigkeit“ | kann dauern | justice delayed / denied | بتاخد وقت |
+| Schichtleiter | Schicht / Geschenkpapier | shift / shifted | وردية (Schicht) / وردي (rosa) |
+| Lampe leuchtet nicht | Feierabend | off duty | خلّصت ورديتي |
+| Weihnachtsmann hat Halt | Boden unter den Füßen | a leg to stand on | أرض أقف عليها |
 
-Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, طري, der Name الأستاذ فتفوت und die Anrede der Tante.
+Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, سقطت, نلوّنه, وردية / وردي, فيها لمس, طري, der Name الأستاذ فتفوت und die Anrede der Tante.

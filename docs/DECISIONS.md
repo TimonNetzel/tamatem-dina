@@ -130,3 +130,13 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Der Anwalt ist ein flacher Keks mit Zuckergusslinien statt einer Holzpuppe, damit Material und Krümel sofort lesbar sind; Kontur und Farben wie bisher.
 - Spielstandfassung 3: Ein bisheriges Ende beginnt vor der Kanzlei, Beweise und Zähler bleiben. Der Paketschein ist ein sechster Fund für die Geschenkefabrik und gehört nicht zur Beweiswahl.
 - Stürze werden für alle Figuren gemeinsam geplant, große zuerst. Die alte Einzelplanung ließ im engeren Raum zu oft Figuren ineinander fallen; die Verbesserung gilt für alle Kugeln.
+
+## 25. Dezember 2026 · Weihnachtsspiel, Geschenkefabrik
+
+- Nutzerfestlegung: Kettenreaktion aus Rampen, Federn und Bändern, vom Spieler durch Antippen gebaut; der Paketschein wird für die Lösung gebraucht; die beiden helfen der Gans, statt sie zu fangen; das Ende weist auf den Kamin.
+- Jedes Teil hat genau eine Wirkung (Reihe tiefer, gleich, höher), und Goldrahmen zeigen vor dem Auslösen, welche Bilder die Kugel stempelt. So ist das Ergebnis am Bild vorhersehbar. Regeln und Kugelweg stehen in `src/chain.js` und gelten für Bild, Ablauf und Tests gemeinsam.
+- Den Stoß gibt das Schütteln: Beim ersten Mal fällt der Turm und gibt die Bauteile frei, danach rollt die Kugel. Falsche Aufbauten bleiben stehen und kosten nichts.
+- Nach dem Etikett folgt ein kurzer zweiter Schritt: Eine Lampe wird nur verschickt, wenn sie leuchtet. Im Dunkeln sieht man den Stern im Paket. Dort liegt der stille Moment.
+- Das Paket wird nicht geöffnet, obwohl der Stern darin ist. Das hält das Versprechen aus der Kanzlei ein und lässt die Auflösung offen.
+- Alle Kamine sind ein einziger, sehr langer Kamin. Das erklärt den laufenden Gag und bereitet das Kamin-Level vor.
+- Spielstandfassung 4: Ein Ende der Fassung 3 beginnt in der Fabrik; Beweise und Zähler bleiben.

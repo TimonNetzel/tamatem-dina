@@ -27,7 +27,7 @@ function tune() {
     tone(hz(n + 12) * off, now, 1.3, { g: 0.028 }); tone(hz(n + 24) * off, now, 0.5, { g: 0.009 }); timer = setTimeout(next, d * beat * 1000);
   }; next();
 }
-const VOICE = { dina: [300, 'triangle'], tam: [430, 'triangle'], rentier: [150, 'square'], king: [125, 'triangle'], snowman: [215, 'sine'], santa: [105, 'sawtooth'], door: [260, 'sawtooth'], elf: [620, 'square'], aunt: [250, 'sawtooth'], lawyer: [370, 'square'], gudrun: [340, 'sawtooth'] };
+const VOICE = { dina: [300, 'triangle'], tam: [430, 'triangle'], rentier: [150, 'square'], king: [125, 'triangle'], snowman: [215, 'sine'], santa: [105, 'sawtooth'], door: [260, 'sawtooth'], elf: [620, 'square'], aunt: [250, 'sawtooth'], lawyer: [370, 'square'], foreman: [520, 'square'], gudrun: [340, 'sawtooth'] };
 export function speak(who, text) {
   if (!ctx || !on) return; const [f, type] = VOICE[who.startsWith('gu_') ? 'gudrun' : who] || VOICE.dina, n = Math.min(12, Math.max(2, Math.round(text.length / 5)));
   let t = ctx.currentTime + 0.02; for (let i = 0; i < n; i++) { const c = text.charCodeAt((i * 7) % text.length) % 7; tone(f * (1 + (c - 3) * 0.045), t, 0.075, { type, g: type === 'square' ? 0.018 : type === 'sawtooth' ? 0.022 : 0.05 }); t += 0.078 + (c === 0 ? 0.06 : 0); }
@@ -49,5 +49,16 @@ export function sfx(n) {
   if (n === 'tick') noise(t + 0.45, 0.04, 3600, 0.14, 4);
   if (n === 'drawer') { noise(t, 0.2, 500, 0.25, 1, 1100); noise(t + 0.2, 0.05, 1300, 0.3); }
   if (n === 'roof') { noise(t, 0.12, 1500, 0.5, 0.8); tone(140, t + 0.1, 1.5, { type: 'triangle', g: 0.07, to: 330 }); for (let i = 0; i < 7; i++) tone(620 + (i % 2) * 70, t + 0.2 + i * 0.2, 0.09, { type: 'triangle', g: 0.03, to: 500 }); }
+  if (n === 'set') { noise(t, 0.05, 1600, 0.25, 2); tone(420, t + 0.03, 0.12, { type: 'triangle', g: 0.06, to: 560 }); }
+  if (n === 'roll' || n === 'ramp') noise(t, 0.5, 340, 0.14, 3, n === 'ramp' ? 700 : 420);
+  if (n === 'belt') for (let i = 0; i < 6; i++) { noise(t + i * 0.1, 0.05, 900, 0.09, 3); tone(150, t + i * 0.1, 0.06, { type: 'square', g: 0.012 }); }
+  if (n === 'boing') { tone(170, t, 0.45, { type: 'triangle', g: 0.14, to: 620 }); tone(340, t + 0.05, 0.3, { g: 0.05, to: 1100 }); }
+  if (n === 'ding') { tone(1568, t, 0.7, { g: 0.08 }); tone(3136, t, 0.3, { g: 0.02 }); }
+  if (n === 'pail') { tone(300, t, 0.2, { type: 'triangle', g: 0.12, to: 190 }); noise(t, 0.08, 1500, 0.25, 2); }
+  if (n === 'stamp') { noise(t, 0.09, 260, 0.6, 0.8); tone(90, t, 0.16, { g: 0.3, to: 50 }); }
+  if (n === 'siren') for (let i = 0; i < 4; i++) tone(440, t + i * 0.4, 0.38, { type: 'sawtooth', g: 0.04, to: 760 });
+  if (n === 'kick') { tone(120, t, 0.14, { g: 0.3, to: 60 }); tone(260, t + 0.12, 0.4, { type: 'triangle', g: 0.05, to: 700 }); }
+  if (n === 'topple') for (let i = 0; i < 5; i++) { tone(150 - i * 12, t + 0.55 + i * 0.11, 0.14, { g: 0.22, to: 55 }); noise(t + 0.55 + i * 0.11, 0.07, 500, 0.2); }
+  if (n === 'switch') { noise(t, 0.03, 2400, 0.4, 2); tone(180, t, 0.08, { type: 'square', g: 0.04 }); }
   if (n === 'lamp') { noise(t, 0.03, 3000, 0.2, 3); tone(110, t, 0.4, { type: 'sawtooth', g: 0.02 }); }
 }

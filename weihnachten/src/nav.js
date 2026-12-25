@@ -113,8 +113,8 @@ export function rehearse(S, a, planned, rnd, ignore = 0.02) {
 }
 
 // Alle Stürze einer Kugel: wer nur wankt, bleibt als Hindernis stehen. Große zuerst, die Kleinen finden leichter Platz.
-export function tumbleAll(S, actors, rnd) {
-  const all = Object.values(actors).filter((a) => !a.wall), light = all.filter((a) => !a.heavy).sort((a, b) => b.h - a.h), planned = [], out = [];
+export function tumbleAll(S, actors, rnd, moving = []) { // moving: Bahnen fallender Dinge, je Bild (0,05 s) eine Liste von Punkten
+  const all = Object.values(actors).filter((a) => !a.wall), light = all.filter((a) => !a.heavy).sort((a, b) => b.h - a.h), planned = moving.map((track) => ({ track })), out = [];
   for (const a of all) if (a.heavy && a.home.y < 0.3) { const h = a.h * a.root.scale.y, pts = [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => [a.home.x, a.home.y + h * k, a.home.z]); planned.push({ track: Array(46).fill(pts) }); }
   for (const a of light) {
     const h = a.h * a.root.scale.y, others = light.filter((o) => o !== a).map((o) => [o.home.x, o.home.z, girth(o)]), from = [a.home.x, a.home.z]; let back = from;
@@ -125,7 +125,7 @@ export function tumbleAll(S, actors, rnd) {
 }
 
 /* Regeln für die Figuren einer Szene */
-export const girth = (a) => ({ camel: 0.42, snowman: 0.42, aunt: 0.38, elf: 0.2, bucket: 0.22 }[a.id] || BODY - 0.04);
+export const girth = (a) => ({ camel: 0.42, snowman: 0.42, aunt: 0.38, elf: 0.2, foreman: 0.24, bucket: 0.22 }[a.id] || BODY - 0.04);
 export const standing = (actors, skip) => Object.values(actors).filter((a) => !skip.includes(a.id) && !a.wall && a.home.y < 0.3).map((a) => [a.home.x, a.home.z, girth(a)]);
 // Wer sich zu einem Gespräch an welcher Stelle dazustellt
 export function around(sp, actors) {
