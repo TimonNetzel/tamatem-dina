@@ -105,9 +105,8 @@ export function factoryHall() {
   S.sync = (st, talking) => {
     const f = st.factory; if (f.open && !S.open) { S.open = true; obs.push(...crates); kit.visible = true; if (toppled > 5) settle(9); }
     if (!run) put(f.set); S.spots = [...base.filter((s) => s.id !== 'parcels' || S.open), ...more.slice(0, S.open ? 2 : 1), ...(S.open ? [] : [turm]), ...(S.open && !f.label ? taps : [])]; S.build = S.open && !f.label && st.scene === 'factory';
-    if (talking || run) return; S.stare = null; S.startYaw = st.scene === 'end' ? VIEW : undefined;
+    if (talking || run) return; S.stare = null;
     if (f.label) { label(SLIP); home = 'pail'; } else { label(null); if (home === 'pail') { home = 'cup'; refill = 0; cue('tick'); } } if (!f.label) g.wear(null);
-    if (st.scene === 'end' && !trip) { trip = 'nest'; nest(); }
   };
   S.snap = () => { slots.forEach((s) => { s.g.position.y = ROWS[s.row]; }); refill = 9; };
   // Schütteln: Beim ersten Mal kippt der Turm. Solange kein gültiges Etikett klebt, rollt danach die Kugel; liefert deren Dauer.

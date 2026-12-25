@@ -201,6 +201,7 @@ export function rentier() {
     new Part().cyl(0.06, 0.06, 0.14, gz, [-0.44, y + 0.55, 0.01], [0, 0, 0.2]).cyl(0.105, 0.105, 0.24, gz, [0.1, 0.22, 0]).mesh(),
     new Part().tube([[0.12, 0.93, 0.1], [0.02, 0.8, 0.26], [-0.14, 0.62, 0.36]], 0.026, gz, 8).tube([[0.1, 0.93, -0.1], [-0.12, 0.86, -0.2], [-0.33, 0.66, -0.02]], 0.026, gz, 8).ball(0.17, gz, [-0.2, 0.56, 0.24], [1.15, 0.62, 0.85], [0, -0.6, 0]).mesh(), // Armschlinge
     new Part().lathe([[0.275, 0.33], [0.3, 0.36], [0.312, 0.5], [0.3, 0.57], [0.272, 0.58]], '#c98f52').box(0.17, 0.2, 0.02, '#fbf7ee', [0.05, 0.455, 0.312], [0.05, 0.16, 0.12], 0.01).lathe([[0.001, 0], [0.026, 0.004], [0.006, 0.012], [0.006, 0.05], [0.036, 0.07], [0.04, 0.12], [0.03, 0.12], [0.001, 0.075]], '#c2273a', [0.055, 0.395, 0.325], [0.05, 0.16, 0.12], 14, [1, 1, 0.25]).mesh(), // Paketband mit „Zerbrechlich“
+    new Part().ball(0.13, gz, [-0.31, y + 0.05, -0.02], [1.15, 0.75, 0.72], [0, 0, 0.35]).ball(0.045, gz, [-0.45, y + 0.1, 0.0]).box(0.05, 0.42, 0.03, '#c89a6b', [-0.345, y + 0.46, 0.04], [0, 0, -0.06], 0.012).cyl(0.05, 0.05, 0.07, gz, [-0.33, y + 0.6, -0.01]).cyl(0.05, 0.05, 0.07, gz, [-0.3, y + 0.38, -0.03]).mesh(), // Ohr von der Klappe, Geweih am Kochlöffel geschient
   ];
   const a = new Actor('rentier', group(b.mesh(), f.eyes, f.extra, f.mouth, nose, L, R, ...bandages), { h: 1.95, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.3 } });
   a.setInjuries = (n) => { bandages.forEach((m, i) => { m.visible = i < n; }); L.rotation.set(n > 6 ? -0.85 : -0.1, 0, n > 6 ? 0.5 : -0.25); }; a.setInjuries(0);
@@ -268,6 +269,23 @@ export function santaTop() {
   const a = new Actor('santa', group(b.mesh(), f.eyes, f.extra, f.mouth, L, R), { h: 1.1, parts: { eyes: f.eyes, mouth: f.mouth }, heavy: true });
   a.idle = (s) => { const k = Math.sin(s * 5) * (Math.sin(s * 0.8) > 0.2 ? 0.5 : 0); L.rotation.z = -1.5 + k; R.rotation.z = 1.5 + k; };
   return a;
+}
+// Der ganze Weihnachtsmann, zum ersten Mal im Kamin: a.pose('hold' | 'climb' | 'free' | 'sit', Phase)
+export function santa() {
+  const y = 1.13, red = '#c2273a', W = '#fbf7ee', skin = '#efb795', b = new Part();
+  b.lathe([[0.001, 0.42], [0.255, 0.42], [0.262, 0.5], [0.225, 0.74], [0.13, 0.93], [0.001, 0.95]], red).ring(0.25, 0.042, W, [0, 0.44, 0]).ring(0.238, 0.024, '#1d1420', [0, 0.64, 0]).box(0.1, 0.085, 0.035, '#e9b43c', [0, 0.64, 0.248], [-0.12, 0, 0], 0.012).box(0.055, 0.22, 0.03, W, [0, 0.79, 0.205], [-0.36, 0, 0], 0.012)
+    .ball(0.19, skin, [0, y, 0]).ball(0.043, '#e08a6e', [0, y - 0.01, 0.19]).ball(0.195, '#ffffff', [0, y - 0.15, 0.075], [1.02, 1.1, 0.78]).ball(0.057, '#ffffff', [-0.057, y - 0.06, 0.19], [1.3, 0.6, 0.6], [0, 0, 0.3]).ball(0.057, '#ffffff', [0.057, y - 0.06, 0.19], [1.3, 0.6, 0.6], [0, 0, -0.3])
+    .ring(0.176, 0.042, W, [0, y + 0.095, 0]).add(new THREE.ConeGeometry(0.17, 0.27, 16), red, [0.035, y + 0.21, -0.02], [0, 0, -0.3]).ball(0.052, W, [0.095, y + 0.32, -0.02]);
+  const f = face({ r: 0.19, y, brow: '#ffffff', ey: 0.12, size: 0.9 }); f.mouth.position.set(0, y - 0.1, 0.235);
+  const leg = (x) => at(new Part().cap(0.085, 0.2, red, [0, -0.12, 0]).ring(0.088, 0.034, W, [0, -0.25, 0]).cyl(0.088, 0.082, 0.17, '#2a2430', [0, -0.33, 0]).ball(0.095, '#2a2430', [0, -0.42, 0.05], [0.9, 0.7, 1.45]).mesh(), x, 0.48, 0), l = leg(-0.105), r = leg(0.105);
+  const L = at(armMesh(red, W, 0.22, (p, h) => p.ring(0.06, 0.026, W, [0, h + 0.09, 0])), -0.2, 0.84, 0.03), R = at(armMesh(red, W, 0.22, (p, h) => p.ring(0.06, 0.026, W, [0, h + 0.09, 0])), 0.2, 0.84, 0.03);
+  const a = new Actor('santa', group(b.mesh(), f.eyes, f.extra, f.mouth, l, r, L, R), { h: 1.5, heavy: true, parts: { eyes: f.eyes, mouth: f.mouth } });
+  a.pose = (n, k = 0) => { const s = Math.sin(k * PI);
+    if (n === 'hold') { L.rotation.set(-0.35, 0, -2.75); R.rotation.set(-0.35, 0, 2.75); l.rotation.x = r.rotation.x = 0; }
+    if (n === 'climb') { L.rotation.set(-0.5, 0, -2.6 + s * 0.7); R.rotation.set(-0.5, 0, 2.6 + s * 0.7); l.rotation.x = -Math.max(0, -s) * 0.9; r.rotation.x = -Math.max(0, s) * 0.9; }
+    if (n === 'free') { L.rotation.set(-0.3, 0, -0.45 - k); R.rotation.set(-0.3, 0, 0.45 + k); l.rotation.x = r.rotation.x = 0; }
+    if (n === 'sit') { L.rotation.set(-0.7, 0, -0.35); R.rotation.set(-0.3, 0, 2.3 + Math.sin(k) * 0.25); l.rotation.x = -0.95; r.rotation.x = -0.8; } };
+  a.pose('hold'); return a;
 }
 export function santaLegs() { // hängt kopfüber aus dem Kamin: nur Beine
   const leg = (x) => { const g = at(new Part().cap(0.1, 0.3, '#c2273a', [0, -0.18, 0]).ring(0.1, 0.04, '#fbf7ee', [0, -0.38, 0]).cyl(0.1, 0.095, 0.2, '#2a2430', [0, -0.5, 0]).ball(0.11, '#2a2430', [0, -0.6, 0.07], [0.9, 0.7, 1.5]).mesh(), x, 0, 0); return g; };

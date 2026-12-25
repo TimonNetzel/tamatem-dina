@@ -146,3 +146,13 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Nutzerfestlegung: Neben „Weiter“ gibt es „Zurück“, und Gespräche blättern nur über diese Knöpfe, nicht mehr durch Tippen irgendwo ins Bild. „Zurück“ gilt nur für den Text; Entscheidungen und Bewegungen werden nicht rückgängig gemacht, damit Rätsel nicht durcheinandergeraten.
 - Vorgeschlagen und umgesetzt: Rückfrage vor dem Neustart, Kugelauswahl, letzte Gespräche zum Nachlesen. Der weiteste Stand liegt in einem eigenen Speicherschlüssel; das Spielstandformat bleibt Fassung 4. So muss niemand für ein neues Level alles noch einmal spielen.
 - Zurückgestellt: größere Schrift und getrennte Lautstärkeregler.
+
+## 25. Dezember 2026 · Weihnachtsspiel, Kamin
+
+- Nutzerfestlegung: Man sieht den Weihnachtsmann ganz und befreit ihn; die Butter aus der Kanzlei wird gebraucht; sein Alibi hilft dem Fall; das Paket bleibt zu; das Ende weist auf die Schlittenfahrt.
+- Der eine lange Kamin wird wörtlich genommen: Vier Klappen führen in frühere Kugeln. So werden Butter, Verhörlampe und Krümel aus den alten Leveln gebraucht, ohne neue Gegenstände zu erfinden.
+- Die Butter wird nicht am Feuer weich, weil im Kamin jemand steht. Die glühenden Ränder der Klappe zeigen die Wärme im Bild.
+- Das Hauptgewicht liegt auf dem Fall: Die Reihenfolge der Tatnacht ist zugleich die Leiter nach oben. Der Schacht verrät sie nicht vorher, die Steine sind bis zur Landung verrußt. Nach einem Fehler bleibt der richtige Anfang stehen.
+- Neue Erkenntnis: Der Stern fiel bei einem Beben vom Baum und lag schon im Schnee. Die Gans hat ihn gefunden, nicht gestohlen. Wer in dieser Nacht geschüttelt hat, bleibt absichtlich offen für das Finale.
+- Den Schlussakkord gibt wieder das Schütteln: Der Schneedeckel springt ab. Erst danach heißt der Mann im Kamin in den Dialogen „Weihnachtsmann“.
+- Spielstandfassung 5: Ein Ende der Fassung 4 beginnt im Kamin, Beweise und Zähler bleiben.

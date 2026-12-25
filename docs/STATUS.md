@@ -4,7 +4,16 @@ Stand: 13. November 2026 (Animationen Level 1, Paket 1 und 2 auf Zweig `level1-a
 
 ## Weihnachtlicher 3D-Prototyp (25. Dezember 2026)
 
-**Neueste Ergänzung: Bedienung** (derselbe Zweig, beide Besetzungen). Gespräche haben „Zurück“ und „Weiter“ und blättern nur noch über diese Knöpfe. Neu sind außerdem die Rückfrage vor dem Neustart, „Schneekugel aussuchen“ und „Letzte Gespräche“; wer mitten in einem Gespräch schließt, kann es beim Weiterspielen nachlesen. Spielstandformat unverändert Fassung 4, der weiteste Stand liegt zusätzlich unter eigenem Schlüssel.
+**Neueste Ergänzung: Kamin** (Zweig `claude/gracious-knuth-59qq03`, aufbauend auf `claude/upbeat-darwin-1s0fvq`, nicht auf main). Sechste Schneekugel für beide Besetzungen aus denselben Quellen. Ruß abschütteln, durch vier Klappen in frühere Kugeln die Butter aus der Kanzlei holen und an der Verhörlampe weich machen, den Sack herausschütteln, mit vier Trittsteinen die Tatnacht ordnen, den Schneedeckel sprengen. Man sieht den Weihnachtsmann zum ersten Mal ganz. Ende: Er und das geschlossene Paket sitzen im Schlitten, es fehlt nur jemand, der zieht. Spielstandfassung 5: Ein Ende der Fassung 4 geht im Kamin weiter, eines der Fassung 3 in der Fabrik, eines der Fassung 1 oder 2 in der Kanzlei. `dist/` ist unverändert.
+
+- **Zwischenstand:** Die vollständigen Browserläufe sind noch nicht abgeschlossen. Drei kleine Textkorrekturen in `src/` sind in den beiden HTML-Dateien noch nicht enthalten.
+- **Ausgeführt:** `npm test` mit je 37 Tests für beide Besetzungen; 20 alte Spielstände im Browser (Ende der Fassungen 1 bis 5, laufend und als weitester Stand, beide Dateien) ohne Neustart und ohne Netzwerkzugriff.
+- **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. Zwischen den Standbildern war das Zeichnen ausgesetzt; Bewegungen wurden an Einzelbildern und berechneten Wegen geprüft, nicht als flüssiger Film.
+- **Nicht ausgeführt:** Tests des Hauptspiels, da `dist/` unverändert ist.
+- **Offen:** echtes iPhone/Safari, Klang der neuen Geräusche (Ruß, Sack, Schneedeckel; erzeugt, nicht angehört), muttersprachliche Prüfung der neuen englischen und arabischen Texte, Humorurteil, Spielzeit.
+- Die Figuren stehen im Kamin auf festen Plätzen; es bewegen sich Sack, Steine, Weihnachtsmann und Paket.
+
+**Davor: Bedienung** (Zweig `claude/upbeat-darwin-1s0fvq`, beide Besetzungen). Gespräche haben „Zurück“ und „Weiter“ und blättern nur noch über diese Knöpfe. Neu sind außerdem die Rückfrage vor dem Neustart, „Schneekugel aussuchen“ und „Letzte Gespräche“; wer mitten in einem Gespräch schließt, kann es beim Weiterspielen nachlesen. Spielstandformat unverändert Fassung 4, der weiteste Stand liegt zusätzlich unter eigenem Schlüssel.
 
 - **Ausgeführt:** `npm test` mit je 30 Tests für beide Besetzungen. Zwölf vollständige Browserdurchläufe (drei Sprachen und Elke & Thomas, je 1100, 390 und 320 px) mit den neuen Prüfungen; einziger Fehler war der Umbruch der Kugelauswahl auf schmalen Bildschirmen. Nach dessen Korrektur zwölf Läufe ab der Geschenkefabrik ohne Fehler, nicht noch einmal ab dem Dorfplatz. Acht alte Spielstände. Der engste Wandabstand der Figuren wird jetzt über den ganzen Lauf gemessen (0,21; Grenze 0,2); frühere Angaben galten nur für die Zeit nach dem letzten Neuladen.
 - **Offen:** wie unten; zusätzlich die neuen arabischen Menütexte muttersprachlich prüfen.

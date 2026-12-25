@@ -6,19 +6,21 @@ import { OUT, IN, EXIT } from '../src/office.js';
 import { fresh, SPOTS } from '../src/state.js';
 import { PARTS, ride, when, BALL, BELT } from '../src/chain.js';
 import { falling } from '../src/factory.js';
+import * as C from '../src/chimney.js';
 import * as N from '../src/nav.js';
 
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const scene = (k, st = {}) => { const S = build[k](); S.sync({ ...fresh(), ...st }); return S; };
 const room = { scene: 'office', intro: true, office: { ...fresh().office, roof: 2 } };
 const works = (o = {}) => ({ scene: 'factory', intro: true, factory: { ...fresh().factory, ...o } }), open = works({ open: true });
+const flue = (at) => ({ scene: 'chimney', intro: true, chimney: { at, steps: [] } });
 const mobile = (S) => Object.values(S.actors).filter((a) => !a.heavy && !a.wall);
 const xz = (a) => [a.home.x, a.home.z], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const solo = (S, id, want) => N.moveAll(S.space, [{ id, from: xz(S.actors[id]), want, r: id === 'bucket' ? 0.24 : 0 }], N.standing(S.actors, [id]))[id];
 
 test('Ausgangsplätze sind frei', () => {
-  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['finale'], ['office'], ['office', room], ['factory', works()], ['factory', open]]) { const S = scene(k, st), all = Object.values(S.actors).filter((a) => !a.wall && a.home.y < 0.3);
-    for (const a of all) { assert.ok(S.space.room(...xz(a)) >= 0.2, `${k} ${a.id} ${S.space.room(...xz(a)).toFixed(2)}`); for (const b of all) if (a !== b) assert.ok(dist(xz(a), xz(b)) >= N.girth(a) + N.girth(b) - 0.04, `${k} ${a.id}/${b.id} ${dist(xz(a), xz(b)).toFixed(2)}`); } }
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['finale'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(4)]]) { const S = scene(k, st), all = Object.values(S.actors).filter((a) => !a.wall && a.home.y < 0.3);
+    for (const a of all) { if (k === 'chimney' && a.id === 'gudrun') continue; /* steckt im Schacht */ assert.ok(S.space.room(...xz(a)) >= 0.2, `${k} ${a.id} ${S.space.room(...xz(a)).toFixed(2)}`); for (const b of all) if (a !== b) assert.ok(dist(xz(a), xz(b)) >= N.girth(a) + N.girth(b) - 0.04, `${k} ${a.id}/${b.id} ${dist(xz(a), xz(b)).toFixed(2)}`); } }
 });
 test('Dorfplatz: 240 Gespräche in zufälliger Folge ohne Durchdringung', () => {
   let S; const ids = [...SPOTS.square, 'gudrun']; let worst = 0, longest = 0, meet = 0, walks = 0, slow = 0;
@@ -49,10 +51,10 @@ test('Kanzlei: alle drei gehen durch die Tür hinein, die Statue geht hinaus, ni
   const law = S.actors.lawyer; assert.ok(S.space.room(law.home.x, law.home.z) >= 0.2); console.log(`# Einzug ${Math.max(...ids.map((id) => N.total(ways[id]))).toFixed(1)} s, größte Überschneidung ${worst.toFixed(2)}`);
 });
 test('Schütteln: 60 Stürze je Kugel, kaum ein Prüfpunkt steckt in Wand, Haus oder Nachbar', () => {
-  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['office'], ['office', room], ['factory', works()], ['factory', open]]) {
-    const S = scene(k, st); let bad = 0, n = 0, hits = 0;
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(3)], ['chimney', flue(4)]]) {
+    const S = scene(k, st); if (k === 'chimney' && st.chimney.at === 3) { S.onShake({ chimney: { at: 4 } }); S.sync({ ...fresh(), ...flue(4) }, true); assert.equal(S.moving().length, 5, 'Sack und vier Steine'); } let bad = 0, n = 0, hits = 0;
     let lying = 0, clash = 0; const chain = (f) => f.slice(1).flatMap((e, i) => [0, 0.5].map((q) => e.map((v, c) => v + (f[i][c] - v) * q)));
-    for (let i = 0; i < 60; i++) { const falls = N.tumbleAll(S.space, S.actors, rnd, k === 'factory' && !st.factory.open ? falling() : []), heavy = Object.values(S.actors).filter((a) => a.heavy && !a.wall && a.home.y < 0.3).map((a) => [0.2, 0.5, 0.8].map((q) => [a.home.x, a.h * q, a.home.z]));
+    for (let i = 0; i < 60; i++) { const falls = N.tumbleAll(S.space, S.actors, rnd, k === 'factory' && !st.factory.open ? falling() : S.moving?.() || []), heavy = Object.values(S.actors).filter((a) => a.heavy && !a.wall && a.home.y < 0.3).map((a) => [0.2, 0.5, 0.8].map((q) => [a.home.x, a.h * q, a.home.z]));
       for (const [, p] of falls) { hits += p.hit; for (const f of p.track) for (const [x, y, z] of f) { n++; if (S.space.room(x, z, Math.max(0, y)) < -0.02) bad++; } }
       falls.forEach(([, p], a) => { lying++; const me = chain(p.track[27]); if ([...falls.slice(0, a).map(([, o]) => chain(o.track[27])), ...heavy].some((o) => o.some((e) => me.some((m) => Math.hypot(m[0] - e[0], m[1] - e[1], m[2] - e[2]) < 0.2)))) clash++; }); }
     console.log(`# ${k}: liegend in einer anderen Figur ${clash} von ${lying}`); assert.ok(clash / lying < 0.02, k + ' liegt in Figur');
@@ -77,4 +79,17 @@ test('Fabrik: Fallende Pakete treffen beim Landen weder Figuren noch einander', 
   const S = scene('factory', open), all = Object.values(S.actors).filter((a) => !a.wall && a.home.y < 0.3), end = falling().map((f) => f.at(-1));
   for (const f of end) for (const [x, , z] of f) for (const a of all) assert.ok(Math.hypot(x - a.home.x, z - a.home.z) > N.girth(a), a.id);
   end.forEach((f, i) => end.slice(0, i).forEach((o) => assert.ok(Math.hypot(f[0][0] - o[0][0], f[0][2] - o[0][2]) > 0.4 || Math.abs(f[0][1] - o[0][1]) > 0.2, 'Pakete ineinander')));
+});
+test('Kamin: Sack, Steine, Weihnachtsmann und Paket bewegen sich frei an Figuren, Schacht und Glas vorbei', () => {
+  const S = scene('chimney', flue(4)), people = ['dina', 'tam', 'rentier'].map((id) => S.actors[id]), { SHAFT: W, STAND, TOP } = C, glass = (p, t) => assert.ok(Math.hypot(p[0], p[1] - 1.45, p[2]) < 3.75, t + ' durchs Glas ' + p.map((v) => v.toFixed(2)));
+  const inside = (p, r, h, t) => { const front = p[2] + r > W.z + W.hd, low = p[1] + h < W.open; if (p[1] < W.rim && Math.abs(p[0]) < W.hw + r && p[2] - r < W.z + W.hd) { assert.ok(Math.abs(p[0]) + r <= W.in + 0.02 || p[1] > W.rim - 0.02, `${t} in der Schachtwand ${p.map((v) => v.toFixed(2))}`); if (front) assert.ok(low, `${t} durch die Vorderwand ${p.map((v) => v.toFixed(2))}`); } };
+  let near = 9; const clear = (p, r, t) => { for (const a of people) if (p[1] - r < a.h) { const d = Math.hypot(p[0] - a.home.x, p[2] - a.home.z) - r - N.girth(a); near = Math.min(near, d); assert.ok(d > 0, `${t} trifft ${a.id} ${d.toFixed(2)}`); } };
+  for (let t = 0; t < 2.6; t += 0.02) { const s = C.sackAt(t).p; clear(s, 0.4, 'Sack'); glass(s, 'Sack'); for (let n = 0; n < 4; n++) for (let i = 0; i < 4; i++) for (const [a, b] of [[C.rungAt(i), C.floorAt(n)], [C.floorAt(n), C.rungAt(i)]]) { const p = C.brickAt(a, b, t / 0.38); clear(p, 0.16, 'Stein'); glass(p, 'Stein'); } }
+  for (let bad = -1; bad < 4; bad++) { let top = 0; for (let t = 0; t <= C.climbTime(bad); t += 0.02) { const u = C.climbAt(bad, t); assert.ok(u.y >= STAND - 1e-6 && u.y <= TOP + 1e-6, 'Aufstieg bleibt zwischen Paket und Deckel'); top = Math.max(top, u.y); } assert.ok(Math.abs(C.climbAt(bad, C.climbTime(bad)).y - (bad < 0 ? TOP : STAND)) < 0.02, 'endet am richtigen Platz ' + bad); if (bad > 0) assert.ok(top > STAND + C.STEP * bad); }
+  for (let t = 0; t <= 1.2; t += 0.02) { const p = C.popAt(t); glass([p[0], p[1] + C.TALL * 0.9 + 0.1, p[2]], 'Mütze'); inside(p, 0.25, 0, 'Weihnachtsmann'); } for (let t = 0; t <= 2.5; t += 0.02) { const p = C.riseAt(t); glass([p[0], p[1] + 0.95, p[2]], 'Paket'); inside(p, 0.36, 0.7, 'Paket'); }
+  const seat = C.popAt(9), ride = C.riseAt(9); assert.ok(seat[0] - ride[0] >= 0.48, 'nebeneinander im Schlitten'); for (const o of S.space.obs) for (const a of people) assert.ok(S.space.room(a.home.x, a.home.z) >= 0.2, a.id); console.log(`# engster Abstand von Sack oder Stein zu einer Figur ${near.toFixed(2)}`);
+});
+test('Kamin: Die Steine im Schacht verraten die Reihenfolge erst nach der Landung', () => {
+  const S = scene('chimney', flue(3)), icons = () => { const l = []; S.root.traverse((o) => { if (o.isMesh && o.visible && o.parent.children.length === 3 && o === o.parent.children[2] && o.position.z > 0.11 && o.position.z < 0.12) l.push(o.parent.position.y); }); return l; };
+  S.update(0.05); assert.equal(icons().length, 0); S.onShake({ chimney: { at: 4 } }); S.sync({ ...fresh(), ...flue(4) }, true); for (let t = 0; t < 3; t += 0.05) { S.update(0.05); for (const y of icons()) assert.ok(y < 0.3, 'Bild schon im Schacht sichtbar ' + y.toFixed(2)); } assert.equal(icons().length, 4);
 });

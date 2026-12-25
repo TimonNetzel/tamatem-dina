@@ -1,4 +1,5 @@
 // Klänge werden erzeugt, keine Audiodateien. Melodie: „O Tannenbaum“ (gemeinfrei), als Spieluhr.
+import { voice } from './copy.js';
 let ctx, out, on = true, timer = 0, sour = 0, noiseBuf;
 const TUNE = [[67, .5], [72, .75], [72, .25], [72, 1], [74, .5], [76, .75], [76, .25], [76, 1.5], [76, .5], [74, .5], [76, .5], [77, 1], [71, 1], [74, 1], [72, 1.5],
   [67, .5], [72, .75], [72, .25], [72, 1], [74, .5], [76, .75], [76, .25], [76, 1.5], [76, .5], [74, .5], [76, .5], [77, 1], [71, 1], [74, 1], [72, 2.5]];
@@ -29,7 +30,7 @@ function tune() {
 }
 const VOICE = { dina: [300, 'triangle'], tam: [430, 'triangle'], rentier: [150, 'square'], king: [125, 'triangle'], snowman: [215, 'sine'], santa: [105, 'sawtooth'], door: [260, 'sawtooth'], elf: [620, 'square'], aunt: [250, 'sawtooth'], lawyer: [370, 'square'], foreman: [520, 'square'], gudrun: [340, 'sawtooth'] };
 export function speak(who, text) {
-  if (!ctx || !on) return; const [f, type] = VOICE[who.startsWith('gu_') ? 'gudrun' : who] || VOICE.dina, n = Math.min(12, Math.max(2, Math.round(text.length / 5)));
+  if (!ctx || !on) return; const [f, type] = VOICE[voice(who)] || VOICE.dina, n = Math.min(12, Math.max(2, Math.round(text.length / 5)));
   let t = ctx.currentTime + 0.02; for (let i = 0; i < n; i++) { const c = text.charCodeAt((i * 7) % text.length) % 7; tone(f * (1 + (c - 3) * 0.045), t, 0.075, { type, g: type === 'square' ? 0.018 : type === 'sawtooth' ? 0.022 : 0.05 }); t += 0.078 + (c === 0 ? 0.06 : 0); }
 }
 export function sfx(n) {
@@ -59,6 +60,10 @@ export function sfx(n) {
   if (n === 'siren') for (let i = 0; i < 4; i++) tone(440, t + i * 0.4, 0.38, { type: 'sawtooth', g: 0.04, to: 760 });
   if (n === 'kick') { tone(120, t, 0.14, { g: 0.3, to: 60 }); tone(260, t + 0.12, 0.4, { type: 'triangle', g: 0.05, to: 700 }); }
   if (n === 'topple') for (let i = 0; i < 5; i++) { tone(150 - i * 12, t + 0.55 + i * 0.11, 0.14, { g: 0.22, to: 55 }); noise(t + 0.55 + i * 0.11, 0.07, 500, 0.2); }
+  if (n === 'soot') for (let i = 0; i < 9; i++) noise(t + 0.15 + i * 0.09, 0.22, 240 + (i % 3) * 90, 0.28, 0.6);
+  if (n === 'slide') { tone(520, t + 0.3, 0.5, { type: 'triangle', g: 0.08, to: 130 }); noise(t + 0.3, 0.4, 700, 0.15, 2, 260); }
+  if (n === 'thud') { tone(95, t, 0.2, { g: 0.34, to: 45 }); noise(t, 0.12, 320, 0.35); }
+  if (n === 'plop') { noise(t + 0.4, 0.12, 1700, 0.5, 0.8); tone(180, t + 0.52, 0.16, { g: 0.32, to: 760 }); tone(420, t + 0.7, 0.9, { type: 'triangle', g: 0.05, to: 210 }); tone(95, t + 1.65, 0.16, { g: 0.26, to: 50 }); }
   if (n === 'switch') { noise(t, 0.03, 2400, 0.4, 2); tone(180, t, 0.08, { type: 'square', g: 0.04 }); }
   if (n === 'lamp') { noise(t, 0.03, 3000, 0.2, 3); tone(110, t, 0.4, { type: 'sawtooth', g: 0.02 }); }
 }
