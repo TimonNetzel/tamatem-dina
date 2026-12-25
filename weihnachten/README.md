@@ -25,6 +25,6 @@ Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prot
 
 ## Nicht enthalten
 
-Geschenkefabrik, Schlittenfahrt, Auflösung mit Gans Gudrun, Schütteln per Bewegungssensor, Sprachaufnahmen.
+Geplant laut [PLAN.md](PLAN.md): Geschenkefabrik, Schlittenfahrt, Auflösung mit Gans Gudrun, Schütteln per Bewegungssensor, Sprachaufnahmen.
 
 Bibliothek: three.js 0.187 (MIT). Schriften: Lalezar und Baloo Bhaijaan 2 (SIL OFL 1.1).

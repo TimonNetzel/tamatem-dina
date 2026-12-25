@@ -23,3 +23,26 @@ Aufgabe:
 Offen und nicht als erledigt auszugeben: echtes iPhone/Safari, mein Urteil zum Aussehen, menschliche Spielzeit, muttersprachliche Prüfung.
 
 Abschluss: docs/STATUS.md und bei Bedarf docs/DECISIONS.md aktualisiert, Prüfungen als ausgeführt, simuliert oder offen gekennzeichnet, Commit und Push in der Antwort genannt, neuer Folgeauftrag in CODEX_STARTPROMPT.md.
+
+---
+
+# Zweiter Auftrag: Weihnachtsspiel (unabhängig vom Auftrag oben, einzeln kopieren)
+
+Baue im Projekt „Tamatem & Dina“ das weihnachtliche 3D-Spiel „Wer hat Weihnachten geschüttelt?“ weiter (Ordner weihnachten/).
+
+Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und ein offenes Ende. Das Hauptspiel in dist/ bleibt unverändert.
+
+Rückmeldungen der Testpersonen (optional): [HIER EINTRAGEN: Ruckelt es? Klingt der Ton gut? Welche Witze zünden nicht? Welche arabischen Stellen klingen falsch?]
+
+Lies zuerst: AGENTS.md, weihnachten/README.md, weihnachten/PLAN.md, weihnachten/HUMOR.md und in docs/CANON.md die Abschnitte zu Tamatem und Dina.
+
+Aufgabe:
+1. Arbeite die Rückmeldungen ein, falls welche oben stehen.
+2. Baue die Lebkuchen-Kanzlei und die Geschenkefabrik nach PLAN.md als neue spielbare Kugeln. Kamin, Schlittenfahrt und Auflösung mit Gans Gudrun folgen danach.
+3. Humor: todernster Slapstick nach HUMOR.md. Jeder Witz muss auf Deutsch, Englisch und Ägyptisch-Arabisch funktionieren, mit eigenem Wortwitz je Sprache.
+4. Spielstände des Prototyps müssen ohne Neustart weiterlaufen.
+5. Prüfe mit npm test und tests/browser.cjs in allen drei Sprachen, auch bei 320 und 390 px Breite, und sieh dir die Szenen als Bilder an.
+
+Aktualisiere die private Seite https://claude.ai/artifact/Bwgyn18E1nBUdwA87JoADB und schicke mir die fertige HTML-Datei. Nicht nach main mergen, kein Pull Request.
+
+Abschluss: docs/STATUS.md und weihnachten/PLAN.md aktualisiert, Prüfungen als ausgeführt, simuliert oder offen gekennzeichnet, Commit und Push genannt.
