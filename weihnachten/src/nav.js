@@ -97,18 +97,31 @@ export function pose(p, t) {
   else { const k = Math.min(1, (t - FLY - HOP - LIE) / UP), s = k * k * (3 - 2 * k), rest = Math.atan2(Math.sin(p.spin), Math.cos(p.spin)); const to = p.back || p.home; x = lerp(p.land[0], to[0], s); z = lerp(p.land[1], to[1], s); y = lerp(p.r, C, s) + Math.sin(k * PI) * 0.25; ex = rest * (1 - s); ry = p.rot + p.turn * (1 - s); }
   return { x, y, z, ex, ez, ry, done: t >= FALL };
 }
-// Prüfpunkte an Füßen, Mitte und Kopf
-export function points(p, q) { const h = p.h * 0.42, u = [-Math.sin(q.ez), Math.cos(q.ez) * Math.cos(q.ex), Math.cos(q.ez) * Math.sin(q.ex)], c = Math.cos(q.ry), s = Math.sin(q.ry), dx = u[0] * c + u[2] * s, dz = -u[0] * s + u[2] * c; return [-1, 0, 1].map((k) => [q.x + dx * h * k, q.y + p.base + u[1] * h * k, q.z + dz * h * k]); }
-export function rehearse(S, a, planned, rnd, ignore = 0) {
-  let best = null, bc = 1e9;
-  for (let n = 0; n < 40; n++) {
-    const dir = rnd() * PI * 2, reach = 0.35 + rnd() * 0.85; let d = 0; while (d < reach && S.room(a.home[0] + Math.sin(dir) * (d + 0.05), a.home[1] + Math.cos(dir) * (d + 0.05), 0.3) > Math.min(0.32, S.room(...a.home, 0.3) - 0.01)) d += 0.05;
+// Fünf Prüfpunkte von den Füßen bis zum Kopf
+export function points(p, q) { const h = p.h * 0.42, u = [-Math.sin(q.ez), Math.cos(q.ez) * Math.cos(q.ex), Math.cos(q.ez) * Math.sin(q.ex)], c = Math.cos(q.ry), s = Math.sin(q.ry), dx = u[0] * c + u[2] * s, dz = -u[0] * s + u[2] * c; return [-1, -0.5, 0, 0.5, 1].map((k) => [q.x + dx * h * k, q.y + p.base + u[1] * h * k, q.z + dz * h * k]); }
+export function rehearse(S, a, planned, rnd, ignore = 0.02) {
+  let best = null, bc = 1e9; const N = 46, LAST = 27; // Bild 27: alle liegen
+  const cost = (p, i) => { let c = 0; const lying = i === LAST ? 6 : 1; for (const [x, y, z] of points(p, pose(p, i * 0.05))) { c += Math.max(0, 0.15 - S.room(x, z, Math.max(0, y))) * lying; for (const o of planned) for (const e of o.track[i]) { const d = 0.3 - hyp(x - e[0], y - e[1], z - e[2]); if (d > 0) c += d * 0.5 * lying; } } return c; };
+  for (let n = 0; n < 160; n++) {
+    const dir = rnd() * PI * 2, reach = (0.35 + rnd() * 0.85) * (n < 60 ? 1 : rnd()); let d = 0; while (d < reach && S.room(a.home[0] + Math.sin(dir) * (d + 0.05), a.home[1] + Math.cos(dir) * (d + 0.05), 0.3) > Math.min(0.32, S.room(...a.home, 0.3) - 0.01)) d += 0.05;
     const hit = d < reach - 0.1, at = (k) => [a.home[0] + Math.sin(dir) * d * k, a.home[1] + Math.cos(dir) * d * k], sgn = rnd() < 0.5 ? -1 : 1;
     const p = { ...a, via: hit ? at(1) : null, land: at(hit ? 0.35 : 1), hit, up: 0.75 + rnd() * 0.45, spin: sgn * (PI / 2 + (rnd() < 0.45 ? PI * 2 : 0)), turn: (rnd() - 0.5) * PI * 2, tilt: (rnd() - 0.5) * 0.8 };
-    p.dir = p.rot + p.turn; let c = 0; for (let i = 0; i < 46; i++) { const t = i * 0.05, q = pose(p, t); for (const [x, y, z] of points(p, q)) { c += Math.max(0, 0.13 - S.room(x, z, Math.max(0, y))); for (const o of planned) for (const e of o.track[i]) c += Math.max(0, 0.26 - hyp(x - e[0], y - e[1], z - e[2])) * 0.5; } }
-    if (c < bc) { bc = c; best = p; } if (c <= ignore) break;
+    p.dir = p.rot + p.turn; let c = cost(p, LAST); for (let i = 0; i < N && c < bc; i++) if (i !== LAST) c += cost(p, i); // schlechte Landeplätze früh verwerfen
+    if (c < bc) { bc = c; best = p; } if (bc <= ignore) break;
   }
-  best.cost = bc; best.track = Array.from({ length: 46 }, (_, i) => points(best, pose(best, i * 0.05))); return best;
+  best.cost = bc; best.track = Array.from({ length: N }, (_, i) => points(best, pose(best, i * 0.05))); return best;
+}
+
+// Alle Stürze einer Kugel: wer nur wankt, bleibt als Hindernis stehen. Große zuerst, die Kleinen finden leichter Platz.
+export function tumbleAll(S, actors, rnd) {
+  const all = Object.values(actors).filter((a) => !a.wall), light = all.filter((a) => !a.heavy).sort((a, b) => b.h - a.h), planned = [], out = [];
+  for (const a of all) if (a.heavy && a.home.y < 0.3) { const h = a.h * a.root.scale.y, pts = [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => [a.home.x, a.home.y + h * k, a.home.z]); planned.push({ track: Array(46).fill(pts) }); }
+  for (const a of light) {
+    const h = a.h * a.root.scale.y, others = light.filter((o) => o !== a).map((o) => [o.home.x, o.home.z, girth(o)]), from = [a.home.x, a.home.z]; let back = from;
+    if (S.room(...from) < 0.2) back = stand(S, from, others); // etwa wenn der Eisblock dorthin rutscht
+    const plan = rehearse(S, { home: from, back, h, r: Math.min(0.28, h * 0.24), base: a.home.y, rot: a.rot }, planned, rnd); planned.push(plan); out.push([a, plan]);
+  }
+  return out;
 }
 
 /* Regeln für die Figuren einer Szene */

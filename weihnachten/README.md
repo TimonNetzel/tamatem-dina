@@ -1,6 +1,6 @@
 # Wer hat Weihnachten geschüttelt?
 
-Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prototyp vom 25. Dezember 2026. Zweite Fassung nach Rückmeldung am selben Tag. Er verändert das Hauptspiel in `dist/` nicht und teilt keine Spielstände mit ihm.
+Komischer 3D-Krimi mit Tamatem & Dina in vier Schneekugeln. Eigenständiges Projekt, begonnen am 25. Dezember 2026; dritte Fassung mit der Lebkuchen-Kanzlei vom selben Tag. Er verändert das Hauptspiel in `dist/` nicht und teilt keine Spielstände mit ihm.
 
 - **Spielen:** `spiel.html` im Browser öffnen. Eine einzige Datei, ohne Netzwerkzugriffe.
 - **Zweite Besetzung:** `spiel-elke-thomas.html` ist dasselbe Spiel mit Elke und Thomas statt Dina und Tamatem, nur auf Deutsch und mit eigenem Spielstand. Beide Dateien entstehen aus denselben Quellen; Namen, Sprachen und Speicherschlüssel stehen in `src/cast.js`, die Figuren in `src/actors.js`.
@@ -15,7 +15,8 @@ Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prot
 | `src/nav.js` | Hindernisse, Wege und vorab geprobte Stürze |
 | `src/kit.js` | Baukasten für Netze, Maserung, Tuschekontur |
 | `src/actors.js` | Figuren, Sprechbewegung, Sturz beim Schütteln |
-| `src/scenes.js` | Dorfplatz, Verhörraum, Wohnzimmer, Finale |
+| `src/scenes.js` | Dorfplatz, Verhörraum, Wohnzimmer (auch Beweiswahl) |
+| `src/office.js` | Lebkuchen-Kanzlei, von außen und innen |
 | `src/audio.js` | erzeugte Klänge und Spieluhr („O Tannenbaum“, gemeinfrei) |
 | `src/main.js` | Kamera, Ablauf, Bedienung |
 
@@ -24,7 +25,8 @@ Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prot
 1. **Dorfplatz:** Spuren am Baum (Mond herunterziehen), Akte im Eis (zweimal schütteln, dann lesen), Kronzeuge auf der Rückseite. Danach spricht man den Schneemann selbst an.
 2. **Verhör:** Reif heißt zu kalt, Tropfen heißt zu heiß. Wer redet, wird warm und braucht weniger Lampe; Zugluft und Schütteln kühlen. Jede falsche Behauptung widerlegt genau ein Beweis vom Dorfplatz.
 3. **Tante:** Schütteln löst die Karte aus dem Sessel. Im Duell darf man nach der richtigen Antwort fragen. Zwei alte Antworten passen am Ende auf neue Fragen.
-4. **Finale:** Drei von fünf Beweisen passen nur auf die Täterin. Mit jedem richtigen schleicht sie näher. Die Geschichte endet offen.
+4. **Beweiswahl:** Drei von fünf Beweisen passen nur auf die Täterin. Mit jedem richtigen schleicht sie näher und flieht am Schluss mit dem Stern.
+5. **Lebkuchen-Kanzlei:** Schütteln löst den Zuckerguss, dann lässt sich das Dach abheben. Innen drei Fragen an den Anwalt: Neue Krümel auf dem Tisch heißen Lüge, also gilt das Gegenteil. Schütteln räumt den Tisch für die nächste Frage. Reihe, Zeichen und Farbe ergeben eine von acht Schubladen. Zuletzt klebt man seinen Arm mit dem Zuckerguss an, der schon das Dach gehalten hat. Die Spur führt zur Geschenkefabrik.
 
 ## Nicht enthalten
 

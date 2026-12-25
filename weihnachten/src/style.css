@@ -18,7 +18,7 @@ header button{pointer-events:auto}
 .orn:before{content:"";position:absolute;left:0;bottom:0;width:26px;height:26px;border-radius:50%;border:2.5px dashed #ffffff88}
 .orn:after{content:"";position:absolute;left:9px;top:0;width:8px;height:8px;border-radius:3px 3px 0 0;background:#ffffff66}
 .orn.on:before{border:2.5px solid var(--ink);background:radial-gradient(circle at 32% 30%,#fff 0 12%,transparent 14%),var(--c,#ffd24a)}.orn.on:after{background:#e0ac3a}
-.orn[data-e=tracks]{--c:#7fc4f0}.orn[data-e=file]{--c:#ff8f9c}.orn[data-e=king]{--c:#ffd24a}.orn[data-e=statement]{--c:#eef4ff}.orn[data-e=map]{--c:#6fcf97}
+.orn[data-e=tracks]{--c:#7fc4f0}.orn[data-e=file]{--c:#ff8f9c}.orn[data-e=king]{--c:#ffd24a}.orn[data-e=statement]{--c:#eef4ff}.orn[data-e=map]{--c:#6fcf97}.orn[data-e=slip]{--c:#c98f52}
 .orn.pop{animation:pop .7s cubic-bezier(.3,1.8,.5,1)}@keyframes pop{0%{transform:translateY(40vh) scale(4)}60%{transform:scale(1.5)}100%{transform:none}}
 #title{position:fixed;z-index:1;inset:0 0 auto;padding:clamp(14px,3.5vh,44px) 20px 0;text-align:center;pointer-events:none}
 h1,h2{font-family:Lalezar,"Baloo Bhaijaan 2",sans-serif;font-weight:400;margin:0;text-wrap:balance}
@@ -34,7 +34,7 @@ button.bubble:hover{background:var(--paper)}button.bubble:active{transform:none}
 .txt{display:block;font-size:clamp(18px,2.4vw,21px);line-height:1.35;padding-inline-end:70px;text-wrap:pretty}
 .still{min-height:0;padding-block:12px}.still .txt{padding:0}
 .more{position:absolute;inset-inline-end:16px;bottom:10px;font-size:15px;font-weight:700;color:#7d1230;text-decoration:underline;text-underline-offset:3px}
-.w-dina{--w:#a83f26}.w-tam{--w:#1b5f62}.w-rentier{--w:#2b4a80}.w-king{--w:#6d2a68}.w-snowman{--w:#2c6d9e}.w-santa{--w:#b32036}.w-elf{--w:#2c7340}.w-aunt{--w:#1a6058}.w-gudrun{--w:#b65a07}.w-door{--w:#5d3c20}
+.w-dina{--w:#a83f26}.w-tam{--w:#1b5f62}.w-rentier{--w:#2b4a80}.w-king{--w:#6d2a68}.w-snowman{--w:#2c6d9e}.w-santa{--w:#b32036}.w-elf{--w:#2c7340}.w-aunt{--w:#1a6058}.w-gudrun{--w:#b65a07}.w-door{--w:#5d3c20}.w-lawyer{--w:#8a4a1a}
 .c-elke .w-dina{--w:#b3286b}.c-elke .w-tam{--w:#1f5fa8}
 .goal{margin:0;font-weight:600;text-align:center;text-wrap:balance;background:#2b0410d9;border-radius:14px;padding:5px 16px}
 .bar{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}.round{width:50px;min-height:50px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -60,3 +60,7 @@ dialog{border:0;background:none;padding:14px;width:min(520px,100%);max-width:non
 @media(max-width:899px){[data-scene=finale] .answers{grid-template-columns:1fr 1fr}[data-scene=finale] .proof{font-size:15px;padding-inline:9px;gap:7px}}
 @media(max-height:680px){.side .bubble~.goal:not(.keep){display:none}.side{gap:7px!important}.answer{min-height:44px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.orn.pop{animation:none}button:active{transform:none}}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.note{background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:5px 8px 7px;text-align:center;line-height:1.15}.note strong{display:block;font:400 20px/1.1 Lalezar,"Baloo Bhaijaan 2",sans-serif;text-transform:capitalize}.note span{font-size:14px;font-weight:600}
+.note.lie{background:radial-gradient(circle,#8a4a1a 0 2.2px,transparent 2.8px) 4px 1px/17px 13px,radial-gradient(circle,#a8632f 0 1.6px,transparent 2.2px) 11px 7px/23px 17px,#ffe9c4}.note.lie strong,.note.lie span{background:#ffe9c4;box-shadow:0 0 0 3px #ffe9c4;border-radius:6px;width:max-content;max-width:100%;margin-inline:auto}
+.cabinet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:400px;padding:8px;background:#7a4420;border:2.5px solid var(--ink);border-radius:16px}.drawer{min-height:50px;padding:0;display:grid;place-items:center;background:#c98f52;border-radius:9px}.drawer svg{width:32px;height:32px;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;overflow:visible}.drawer.red{color:#c2273a}.drawer.white{color:#fff}.drawer path{fill:currentColor}
+@media(hover:hover){.drawer:hover{background:#e0aa6e}}

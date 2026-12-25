@@ -14,9 +14,11 @@ export const NAMES = {
   door: ['Stimme von drinnen', 'Voice from inside', 'صوت من جوّه'],
   elf: ['Putzwichtel', 'Cleaning elf', 'قزم النضافة'],
   aunt: ['Tante Nussknacker', 'Aunt Nutcracker', 'طنط كسّارة البندق'],
+  lawyer: ['Dr. Krümel', 'Mr Crumb', 'الأستاذ فتفوت'],
   gu_square: ['Passantin', 'Passer-by', 'واحدة معدّية'],
   gu_snow: ['Gummibaum', 'Rubber plant', 'زرعة'],
   gu_aunt: ['Stehlampe', 'Floor lamp', 'أباجورة'],
+  gu_office: ['Statue', 'Statue', 'تمثال'],
   gu_end: ['Dame im Mantel', 'Lady in a coat', 'ست لابسة بالطو'],
 };
 
@@ -343,6 +345,172 @@ export const LINES = {
     ['tam', 'Ich seit der Passantin. Warum halten wir sie nicht auf?', 'Since the passer-by, for me. Why aren’t we stopping her?', 'أنا من أيام اللي معدّية. طب ليه ما نوقّفهاش؟'],
     ['dina', 'Weil sie Angst hat. Wir gehen ihr nach. Leise.', 'Because she’s frightened. We’ll follow her. Quietly.', 'عشان خايفة. هنمشي وراها. بالراحة.'],
   ],
+
+  // Lebkuchen-Kanzlei, vor dem Haus
+  'of.intro': [
+    ['tam', 'Hier enden die Spuren. Vor der Tür.', 'The prints stop here. At the door.', 'الآثار بتقف هنا. قدام الباب.'],
+    ['rentier', 'Kanzlei Dr. Krümel. Das ist der Anwalt, den der Schneemann verlangt hat.', 'Mr Crumb’s office. He’s the lawyer the snowman asked for.', 'مكتب الأستاذ فتفوت. ده المحامي اللي راجل التلج طلبه.'],
+    ['lawyer', 'Hier ist keiner! Und eine Gans schon gar nicht!', 'Nobody’s in! And certainly not a goose!', 'مفيش حد هنا! ولا فيه أي وزّة!'],
+    ['@', 'door'],
+    ['dina', 'Nach einer Gans haben wir nicht gefragt.', 'We never mentioned a goose.', 'إحنا ماجبناش سيرة وزّة أصلاً.'],
+    ['tam', 'Und unter der Tür rieseln Krümel heraus.', 'And there are crumbs trickling out under the door.', 'وفيه فتافيت بتنزل من تحت الباب.'],
+  ],
+  'of.door': [
+    ['tam', 'Abgeschlossen. Hier kommen wir nicht hinein.', 'Locked. We’re not getting in this way.', 'مقفول بالمفتاح. مش هندخل من هنا.'],
+    ['lawyer', 'Ich bin im Urlaub!', 'I’m on holiday!', 'أنا في أجازة!'],
+    ['@', 'door'],
+    ['dina', 'Wo denn?', 'Where?', 'فين؟'],
+    ['lawyer', 'Hier!', 'Here!', 'هنا!'],
+  ],
+  'of.window': [
+    ['tam', 'Das Fenster ist aus Zucker. Man sieht nur Umrisse.', 'The window’s made of sugar. You can only see outlines.', 'الشباك من سكر. مش باين غير خيالات.'],
+    ['dina', 'Ein Schreibtisch, ein Anwalt, eine Statue.', 'A desk, a lawyer, a statue.', 'مكتب، ومحامي، وتمثال.'],
+    ['tam', 'Die Statue hat geblinzelt.', 'The statue just blinked.', 'التمثال رمش.'],
+  ],
+  'of.roof0': [
+    ['tam', 'Das Dach ist nur mit Zuckerguss festgeklebt.', 'The roof is only stuck on with icing.', 'السقف ملزوق بعجينة سكر بس.'],
+    ['dina', 'Zuckerguss hält hier alles zusammen.', 'Icing holds everything together here.', 'عجينة السكر هي اللي ماسكة كل حاجة هنا.'],
+    ['rentier', 'Gewalt darf ich nicht anwenden. Höhere Gewalt schon.', 'I can’t use force. An act of God would be another matter.', 'ممنوع أستخدم القوة. إلا لو كانت قوة قاهرة.'],
+  ],
+  'of.crack': [['tam', 'Der Zuckerguss ist gerissen. Das Dach liegt nur noch lose auf.', 'The icing has cracked. The roof is just resting there now.', 'عجينة السكر اتشرخت. والسقف بقى سايب.']],
+  'of.santa0': [
+    ['tam', 'Schon wieder Sie.', 'You again.', 'إنت تاني؟'],
+    ['santa', 'Immer noch ich.', 'Me still.', 'أنا لسه.'],
+  ],
+  'of.rentier0': [['rentier', 'Ich habe angeklopft. Zweimal.', 'I knocked. Twice.', 'أنا خبّطت على الباب. مرتين.']],
+  'of.roof': [
+    ['dina', 'Anheben. Vorsichtig.', 'Lift. Gently.', 'يلا نرفع. بالراحة.'],
+    ['@', 'roof'],
+    ['santa', 'Na endlich. Es geht aufwärts.', 'At last. Things are looking up.', 'أخيراً. مستوايا ارتفع.'],
+    ['lawyer', 'Das ist Einbruch!', 'You can’t just come in here and raise the roof!', 'ده سطو!'],
+    ['rentier', 'Nein. Das ist eine Abhebung.', 'We were very quiet about it, sir.', 'لأ يا أستاذ. ده سطح.'],
+    ['@', 'enter'],
+  ],
+  // drinnen
+  'of.room': [
+    ['lawyer', 'Sie kommen von meinem Mandanten, dem Schneemann. Wie steht es um ihn?', 'You’ve come from my client, the snowman. How is he?', 'إنتو جايين من عند موكّلي، راجل التلج. حالته إيه؟'],
+    ['tam', 'Flüssig.', 'Liquid.', 'سايل.'],
+    ['lawyer', 'Ausgezeichnet. Dann kann er zahlen.', 'Excellent. Then he can pay.', 'عال. يبقى عنده سيولة.'],
+    ['dina', 'Wir suchen eine andere Mandantin von Ihnen. Eine Gans.', 'We’re looking for another client of yours. A goose.', 'بندوّر على موكّلة تانية عندك. وزّة.'],
+    ['lawyer', 'Ich vertrete keine Gans.', 'I represent no goose.', 'أنا ماعنديش موكّلة وزّة.'],
+    ['@', 'crumbs'],
+    ['tam', 'Wenn er lügt, krümelt er. Sagt er die Wahrheit, bleibt der Tisch sauber.', 'When he lies, he sheds crumbs. When he tells the truth, the desk stays clean.', 'لما بيكدب بيفتفت. ولما بيقول الحقيقة المكتب بيفضل نضيف.'],
+    ['dina', 'Dann liegt ihre Akte hier. In einer der acht Schubladen.', 'Then her file is here. In one of those eight drawers.', 'يبقى ملفها هنا. في درج من التمن أدراج دول.'],
+    ['lawyer', 'Drei Fragen. Dann gehen Sie.', 'Three questions. Then you leave.', 'تلات أسئلة. وبعدين تتفضلوا.'],
+  ],
+  'of.dirty0': [
+    ['lawyer', 'Fragen Sie. Ich bin die Ehrlichkeit in Person.', 'Ask away. I am honesty itself.', 'اسألوا. أنا الصراحة نفسها.'],
+    ['tam', 'Da liegen noch die alten Krümel. Neue würden wir nicht erkennen.', 'The old crumbs are still there. We’d never spot new ones.', 'الفتافيت القديمة لسه موجودة. مش هنعرف نميّز الجديدة.'],
+  ],
+  'of.dirty1': [
+    ['lawyer', 'Das sind Streusel.', 'That’s apple crumble.', 'دي بسبوسة.'],
+    ['dina', 'Zuerst muss der Tisch leer sein.', 'The desk has to be empty first.', 'لازم المكتب يفضى الأول.'],
+  ],
+  'of.clean': [['tam', 'Der Tisch ist leer. Jetzt sieht man jeden neuen Krümel.', 'The desk is empty. Now we’ll see every new crumb.', 'المكتب فضي. دلوقتي أي فتفوتة جديدة هتبان.']],
+  'of.ask.row': [
+    ['@', 'crumbs'],
+    ['lawyer', 'Unten. Ehrenwort.', 'The bottom one. Word of honour.', 'اللي تحت. كلمة شرف.'],
+  ],
+  'of.ask.sign': [['lawyer', 'Ein Herz. Mehr sage ich dazu nicht.', 'A heart. That’s all I’ll say about it.', 'قلب. ومش هاقول أكتر من كده.']],
+  'of.ask.color': [
+    ['@', 'crumbs'],
+    ['lawyer', 'Rot. So wahr ich hier stehe.', 'Red. As sure as I’m standing here.', 'أحمر. زي ما أنا واقف قدامك كده.'],
+  ],
+  'of.asked': [['lawyer', 'Das waren drei. Leben Sie wohl.', 'That was three. Farewell.', 'كده تلاتة. مع ألف سلامة.']],
+  'of.d0': [
+    ['@', 'd0'],
+    ['tam', 'Eine Unfallmeldung. Kamin, Dienstag.', 'An accident report. Chimney, Tuesday.', 'بلاغ حادثة. مدخنة، يوم التلات.'],
+    ['lawyer', 'Der Fall steckt fest.', 'That case is stuck.', 'القضية دي محشورة.'],
+  ],
+  'of.d2': [
+    ['@', 'd2'],
+    ['tam', 'Liebesbriefe.', 'Love letters.', 'جوابات غرامية.'],
+    ['dina', 'Alle vom Finanzamt.', 'All from the tax office.', 'كلها من الضرايب.'],
+  ],
+  'of.d3': [
+    ['@', 'd3'],
+    ['tam', 'In der Schublade ist eine kleinere Schublade.', 'There’s a smaller drawer inside the drawer.', 'جوّه الدرج فيه درج أصغر.'],
+    ['dina', 'Und darin?', 'And inside that?', 'وجوّاه إيه؟'],
+    ['tam', 'Der Schlüssel für die große.', 'The key to the big one.', 'مفتاح الدرج الكبير.'],
+  ],
+  'of.d4': [
+    ['@', 'd4'],
+    ['tam', 'Butter. Darauf steht: „Eilig. Für den Kamin.“', 'Butter. It says: “Urgent. For the chimney.”', 'سمنة. مكتوب عليها: «مستعجل. للمدخنة».'],
+    ['lawyer', 'Das liegt zur Prüfung.', 'It’s under review.', 'لسه تحت الدراسة.'],
+  ],
+  'of.d5': [
+    ['@', 'd5'],
+    ['dina', 'Genau die Schublade, die er uns genannt hat.', 'Exactly the drawer he told us.', 'ده بالظبط الدرج اللي قال لنا عليه.'],
+    ['tam', 'Darin liegt ein Zettel: „Reingefallen.“', 'There’s a note inside: “Gotcha.”', 'جوّاه ورقة: «شربتوها».'],
+  ],
+  'of.d6': [
+    ['@', 'd6'],
+    ['tam', 'Die Verteidigung des Schneemanns. Das Blatt ist leer.', 'The snowman’s defence. The page is blank.', 'دفاع راجل التلج. الورقة فاضية.'],
+    ['lawyer', 'Da steht alles. Weiß auf Weiß.', 'It’s all there. In white and white.', 'كله مكتوب. أبيض على أبيض.'],
+  ],
+  'of.d7': [
+    ['@', 'd7'],
+    ['tam', 'Da klemmt etwas.', 'Something’s caught in it.', 'فيه حاجة محشورة.'],
+    ['rentier', 'Das sind meine Finger.', 'Those are my fingers.', 'دي صوابعي.'],
+  ],
+  'of.file': [
+    ['@', 'd1'],
+    ['tam', 'Das ist sie. Mandantin: „Eine Stehlampe.“', 'This is it. Client: “A floor lamp.”', 'هو ده. الموكّلة: «أباجورة».'],
+    ['lawyer', 'Die Akte ist leer! Und die Dame habe ich nie gesehen!', 'That file is empty! And I’ve never seen the lady!', 'الملف ده فاضي! والست دي عمري ما شفتها!'],
+    ['@', 'break'],
+    ['tam', 'Ihr Arm liegt auf der Akte.', 'Your arm is lying on the file.', 'دراعك واقع على الملف.'],
+    ['lawyer', 'Das ist nicht meiner.', 'That’s not mine.', 'ده مش بتاعي.'],
+    ['dina', 'Das hat Ihr Mandant auch gesagt.', 'That’s what your client said.', 'موكّلك قال نفس الكلام.'],
+    ['rentier', 'Ohne rechte Hand kann er nicht schwören. Der Arm muss wieder dran.', 'He can’t take an oath without his right hand. The arm has to go back on.', 'من غير إيده اليمين مايقدرش يحلف. لازم الدراع يرجع مكانه.'],
+  ],
+  'of.armshake': [['lawyer', 'Vorsicht! Am Rest hänge ich.', 'Careful! I’m rather attached to the rest.', 'بالراحة! أنا متمسّك بالباقي.']],
+  'of.fix.bandage': [['rentier', 'Bedaure. Alle in Gebrauch.', 'Sorry. They’re all in use.', 'آسف. كله مستخدم.']],
+  'of.fix.snow': [['lawyer', 'Kein Schnee! Davon werde ich weich. Das kann sich ein Anwalt nicht leisten.', 'Not snow! I’d go soft. No lawyer can afford that.', 'إلا التلج! ده بيخلّيني طري. ومفيش محامي طري بيكسب قضية.']],
+  'of.fix.wax': [
+    ['rentier', 'Das Wachs ist heiß.', 'The wax is hot.', 'الشمع سخن.'],
+    ['dina', 'Das hätten wir Ihnen auch so geglaubt.', 'We’d have taken your word for it.', 'كنا هنصدّقك من غير ما تجرّب.'],
+  ],
+  'of.fix.icing': [
+    ['tam', 'Zuckerguss. Der hat sogar das Dach gehalten.', 'Icing. It even held the roof on.', 'عجينة السكر. دي كانت ماسكة السقف نفسه.'],
+    ['@', 'mend'],
+    ['lawyer', 'Er hält. Danke.', 'It holds. Thank you.', 'مسك. متشكر.'],
+    ['rentier', 'Dann heben Sie die rechte Hand.', 'Then raise your right hand.', 'يبقى ارفع إيدك اليمين.'],
+    ['@', 'oath'],
+    ['@', 'leave'],
+    ['rentier', 'Die Gerechtigkeit hat soeben den Raum verlassen.', 'Justice has just left the room.', 'العدالة لسه خارجة من الباب.'],
+    ['dina', 'Ich weiß. Wohin will sie?', 'I know. Where is she going?', 'عارفة. رايحة على فين؟'],
+    ['lawyer', 'Nach Süden. Als Paket. Der Paketschein liegt in der Akte.', 'South. As a parcel. The slip is in the file.', 'على الجنوب. في طرد. والبوليصة في الملف.'],
+    ['tam', 'Kein Krümel. Er sagt die Wahrheit.', 'Not a crumb. He’s telling the truth.', 'ولا فتفوتة. بيقول الحقيقة.'],
+    ['dina', 'Abzugeben heute Nacht, in der Geschenkefabrik.', 'To be handed in tonight, at the gift factory.', 'التسليم الليلة دي، في مصنع الهدايا.'],
+    ['dina', 'Was haben Sie ihr zum Abschied gesagt?', 'What did you tell her when she left?', 'قلت لها إيه وهي ماشية؟'],
+    ['lawyer', '„Alles wird gut.“', '“Everything will be all right.”', '«كل حاجة هتبقى كويسة».'],
+    ['@', 'crumb'],
+    ['tam', 'Ein Krümel.', 'A crumb.', 'فتفوتة.'],
+    ['lawyer', 'Ich weiß.', 'I know.', 'عارف.'],
+    ['dina', 'Dann sorgen wir dafür, dass es stimmt.', 'Then we’ll see to it that it’s true.', 'يبقى إحنا اللي هنخلّيها حقيقة.'],
+  ],
+  'of.lawyer': [['lawyer', 'Ich bin auf alles vorbereitet. Außer auf Tee.', 'I’m prepared for anything. Except tea.', 'أنا مستعد لأي حاجة. إلا الشاي.']],
+  'of.drawers': [['dina', 'Oben vier, unten vier. Herzen und Sterne, rot und weiß.', 'Four on top, four below. Hearts and stars, red and white.', 'أربعة فوق وأربعة تحت. قلوب ونجوم، أحمر وأبيض.']],
+  'of.diploma': [
+    ['tam', 'Ihr Diplom ist angebissen.', 'There’s a bite out of your diploma.', 'شهادتك مقطوم منها حتة.'],
+    ['lawyer', 'Ich habe mich durchgebissen.', 'I devoured my studies.', 'كنت باكل الكتب أكل.'],
+  ],
+  'of.santa': [
+    ['dina', 'Wie ist es da oben?', 'What’s it like up there?', 'الجو عامل إيه عندك فوق؟'],
+    ['santa', 'Oben gut. Unten zieht es.', 'Fine on top. Draughty below.', 'فوق تمام. تحت فيه تيار هوا.'],
+  ],
+  'of.rentier': [
+    ['rentier', 'Hier fehlt ein Stück Wand.', 'There’s a piece of wall missing.', 'فيه حتة ناقصة من الحيطة.'],
+    ['dina', 'Sie kauen.', 'You’re chewing.', 'إنت بتمضغ.'],
+    ['rentier', 'Beweissicherung.', 'Securing the evidence.', 'باحرّز الأدلة.'],
+  ],
+  'gu.office': [
+    ['gu_office', 'Ich bin die Gerechtigkeit.', 'I am Justice.', 'أنا العدالة.'],
+    ['tam', 'Haben Sie etwas gesehen?', 'Did you see anything?', 'شفتِ حاجة؟'],
+    ['gu_office', 'Ich trage eine Augenbinde.', 'I’m wearing a blindfold.', 'عينيّا متغمّية.'],
+    ['tam', 'Mit zwei Löchern.', 'With two holes in it.', 'بس الغماية فيها خرمين.'],
+    ['dina', 'Danke. Halten Sie durch.', 'Thank you. Hang in there.', 'شكراً. شدّي حيلك.'],
+  ],
 };
 
 export const DUEL_LINES = {
@@ -365,6 +533,19 @@ export const ASK = {
   saw: ['Was haben Sie gesehen?', 'What did you see?', 'شفت إيه؟'],
   said: ['Hat jemand etwas gesagt?', 'Did anyone say anything?', 'حد قال حاجة؟'],
 };
+// Kanzlei: Fragen, notierte Antworten, Merkmale der Schubladen, Klebstoffe
+export const QUIZ = {
+  row: ['Obere oder untere Reihe?', 'Top row or bottom row?', 'الصف اللي فوق ولا اللي تحت؟'],
+  sign: ['Herz oder Stern?', 'Heart or star?', 'قلب ولا نجمة؟'],
+  color: ['Rot oder weiß?', 'Red or white?', 'أحمر ولا أبيض؟'],
+};
+export const MARK = { top: ['oben', 'top', 'فوق'], bottom: ['unten', 'bottom', 'تحت'], heart: ['Herz', 'heart', 'قلب'], star: ['Stern', 'star', 'نجمة'], red: ['rot', 'red', 'أحمر'], white: ['weiß', 'white', 'أبيض'] };
+export const FIX = {
+  bandage: ['Verband vom Wachtmeister', 'One of the constable’s bandages', 'شاش من عند الشاويش'],
+  snow: ['Schnee von draußen', 'Snow from outside', 'تلج من برّه'],
+  icing: ['Zuckerguss vom Dach', 'Icing from the roof', 'عجينة السكر بتاعة السقف'],
+  wax: ['Wachs von der Kerze', 'Wax from the candle', 'شمع من الشمعة'],
+};
 export const LAMP = [['Aus', 'Off', 'مطفي'], ['Lau', 'Mild', 'دافي'], ['Warm', 'Warm', 'سخن'], ['Grill', 'Grill', 'شوّاية']];
 export const EVIDENCE_TEXT = {
   tracks: [['Fußspuren', 'Footprints', 'آثار رجلين'], ['Drei Zehen. Zum Baum hin, aber nicht zurück.', 'Three toes. To the tree, but not back.', 'تلات صوابع. رايحة للشجرة ومش راجعة.']],
@@ -372,12 +553,14 @@ export const EVIDENCE_TEXT = {
   king: [['Kronzeuge', 'Star witness', 'شاهد ملك'], ['Sagt, dem Schneemann entgeht nichts.', 'Says the snowman misses nothing.', 'بيقول إن راجل التلج مابيفوّتش حاجة.']],
   statement: [['Aussage des Eimers', 'The bucket’s statement', 'أقوال الجردل'], ['Dame in Weiß, orange Schuhe, ging nach oben. Sagte „Gak“.', 'Lady in white, orange shoes, left upwards. Said “honk”.', 'ست لابسة أبيض وجزمة برتقالي، مشيت لفوق. وقالت «كاااك».']],
   map: [['Karte nach Süden', 'Map to the south', 'خريطة للجنوب'], ['Alle Restaurants: „meiden“. Hinten drauf: heute Gans.', 'Every restaurant: “avoid”. On the back: goose tonight.', 'كل المطاعم: «ممنوع الاقتراب». وعلى ضهرها: الليلة وزّة.']],
+  slip: [['Paketschein', 'Parcel slip', 'بوليصة شحن'], ['Absenderin: „eine Stehlampe“. Ziel: Süden. Abgabe heute Nacht in der Geschenkefabrik.', 'Sender: “a floor lamp”. Destination: south. To be handed in tonight at the gift factory.', 'الراسل: «أباجورة». الوجهة: الجنوب. التسليم الليلة في مصنع الهدايا.']],
 };
 export const SPOT_NAMES = {
   tracks: ['Schnee beim Baum', 'Snow by the tree', 'التلج اللي جنب الشجرة'], moon: ['Mond', 'Moon', 'القمر'], ice: ['Eisblock', 'Block of ice', 'لوح التلج'],
   oven: ['Maroniofen', 'Chestnut oven', 'فرن أبو فروة'], king: ['König', 'King', 'الملك'], camel: ['Kamel', 'Camel', 'الجمل'], snowman: ['Schneemann', 'Snowman', 'راجل التلج'],
   santa: ['Kamin', 'Chimney', 'المدخنة'], tree: ['Baumspitze', 'Treetop', 'راس الشجرة'], door: ['Haustür', 'Front door', 'باب البيت'], rentier: ['Wachtmeister', 'Constable', 'الشاويش'],
   elf: ['Putzwichtel', 'Cleaning elf', 'قزم النضافة'], aunt: ['Tante', 'Aunt', 'طنط'], tea: ['Teetisch', 'Tea table', 'ترابيزة الشاي'], chair: ['Sessel', 'Armchair', 'الفوتيه'],
+  window: ['Zuckerfenster', 'Sugar window', 'شباك السكر'], roof: ['Dach', 'Roof', 'السقف'], lawyer: ['Anwalt', 'Lawyer', 'المحامي'], drawers: ['Schubladen', 'Drawers', 'الأدراج'], diploma: ['Diplom', 'Diploma', 'الشهادة'],
 };
 export const HINTS = {
   tracks: [
@@ -432,6 +615,26 @@ export const HINTS = {
     ['Ein guter Beweis passt auf die Täterin und auf sonst niemanden.', 'Good evidence fits the culprit and nobody else.', 'الدليل الحلو بيركب على اللي عملها بس، ومش على حد تاني.'],
     ['Weiß und rundlich sind hier mehrere. Und der König hat gar nichts gesehen.', 'Several people here are white and roundish. And the king saw nothing at all.', 'فيه كذا حد هنا أبيض ومدوّر. والملك ماشافش حاجة أصلاً.'],
     ['Fußspuren, Aussage des Eimers, Karte.', 'Footprints, the bucket’s statement, the map.', 'آثار الرجلين، وأقوال الجردل، والخريطة.']],
+  roof: [
+    ['Die Tür bleibt zu. Aber sehen Sie sich an, womit dieses Haus gebaut ist.', 'The door stays shut. But look at what this house is made of.', 'الباب مش هيتفتح. بس بصّ البيت ده معمول من إيه.'],
+    ['Das Dach hält nur mit Zuckerguss. Zuckerguss verträgt keine Erschütterungen.', 'The roof is only held on by icing. Icing doesn’t cope well with tremors.', 'السقف ماسك بعجينة سكر بس. وعجينة السكر مابتستحملش الهز.'],
+    ['Einmal „Schütteln“, dann das Dach antippen.', '“Shake” once, then tap the roof.', '«هزّ» مرة، وبعدين دوس على السقف.']],
+  crumbs: [
+    ['Krümel verraten ihn. Aber auf dem Tisch liegen schon welche.', 'Crumbs give him away. But there are already some on the desk.', 'الفتافيت بتفضحه. بس المكتب عليه فتافيت من الأول.'],
+    ['Eine neue Lüge erkennt man nur auf einem leeren Tisch. Einen Lappen hat hier niemand.', 'You can only spot a new lie on an empty desk. Nobody here has a cloth.', 'الكدبة الجديدة مابتبانش غير على مكتب فاضي. ومحدش هنا معاه فوطة.'],
+    ['Schütteln. Danach fragen.', 'Shake it. Then ask.', 'هزّ الكورة. وبعدين اسأل.']],
+  ask: [
+    ['Fragen Sie ihn. Und sehen Sie dabei auf den Tisch.', 'Ask him. And watch the desk while you do.', 'اسأله. وعينك على المكتب.'],
+    ['Krümel heißt gelogen, sauber heißt wahr. Nach jeder Lüge braucht der Tisch wieder Platz.', 'Crumbs mean a lie, clean means the truth. After every lie, the desk needs clearing again.', 'فتافيت يعني كدب، ونضيف يعني حقيقة. وبعد كل كدبة لازم المكتب يفضى تاني.'],
+    ['Alle drei Fragen stellen. Liegen Krümel da, vorher schütteln.', 'Ask all three questions. If there are crumbs, shake first.', 'اسأل التلات أسئلة. ولو فيه فتافيت، هزّ الأول.']],
+  drawer: [
+    ['Bei jeder Antwort steht, ob er gekrümelt hat.', 'Each answer shows whether he shed crumbs.', 'جنب كل رد مكتوب إذا كان فتفت ولا لأ.'],
+    ['Zwei Antworten waren gelogen. Dort stimmt das Gegenteil.', 'Two of the answers were lies. For those, the opposite is true.', 'ردّين من التلاتة كدب. يعني العكس هو الصح.'],
+    ['Oben, Herz, weiß.', 'Top, heart, white.', 'فوق، قلب، أبيض.']],
+  arm: [
+    ['Womit klebt man Lebkuchen? Dieses Haus weiß es.', 'What do you glue gingerbread with? This house knows.', 'البسكوت بيتلزق بإيه؟ البيت ده عارف.'],
+    ['Denken Sie daran, was das Dach gehalten hat.', 'Think of what was holding the roof on.', 'افتكر إيه اللي كان ماسك السقف.'],
+    ['Zuckerguss.', 'Icing.', 'عجينة السكر.']],
 };
 export const UI = {
   title: ['Wer hat Weihnachten geschüttelt?', 'Who shook Christmas?', 'مين اللي هزّ الكريسماس؟'],
@@ -463,6 +666,14 @@ export const UI = {
   g_case: ['Welche drei Beweise passen nur auf die Täterin?', 'Which three pieces of evidence fit only the culprit?', 'أنهي تلات أدلة راكبين على اللي عملتها بس؟'],
   g_puddle: ['Der Zeuge ist geschmolzen. Er braucht frischen Schnee.', 'The witness has melted. He needs fresh snow.', 'الشاهد ساح. محتاج تلج جديد.'],
   g_aunt: [`Was antwortet ${D_DE}?`, `What does ${D_EN} say?`, `${D_AR} ترد تقول إيه؟`],
+  g_roof: ['Die Tür ist zu. Wie kommt man in ein Haus aus Lebkuchen?', 'The door is locked. How do you get into a house made of gingerbread?', 'الباب مقفول. تدخل بيت من بسكوت إزاي؟'],
+  g_roofoff: ['Das Dach ist lose. Tipp es an.', 'The roof is loose. Tap it.', 'السقف سايب. دوس عليه.'],
+  st_dirty: ['Alte Krümel auf dem Tisch. Neue sieht man so nicht.', 'Old crumbs on the desk. You wouldn’t see new ones.', 'فيه فتافيت قديمة على المكتب. الجديدة مش هتبان.'],
+  st_clean: ['Der Tisch ist leer. Frag ihn und achte auf Krümel.', 'The desk is empty. Ask him and watch for crumbs.', 'المكتب فاضي. اسأله وخلّي بالك من الفتافيت.'],
+  g_drawer: ['Wo liegt die Akte wirklich?', 'Where is the file really?', 'الملف فين بجد؟'],
+  g_arm: ['Womit hält der Arm wieder?', 'What will hold the arm on?', 'الدراع يتلزق بإيه؟'],
+  said_lie: ['gekrümelt', 'crumbs', 'فتفت'], said_true: ['sauber', 'clean', 'نضيف'],
+  p_office: ['Kanzlei Dr. Krümel', 'Crumb & Crumb, Lawyers', 'مكتب الأستاذ فتفوت للمحاماة'],
   p_square: ['Dorfplatz', 'Village square', 'ميدان القرية'],
   p_snow: ['Verhörraum 1', 'Interview room 1', 'أوضة التحقيق رقم ١'],
   p_aunt: ['Bei Tante Nussknacker', 'Aunt Nutcracker’s', 'عند طنط كسّارة البندق'],
@@ -472,7 +683,7 @@ export const UI = {
     'Dear Sir or Madam,\nWe live here.\nYours faithfully,\nThe residents\n\nPS: The piano was borrowed.\nPPS: So was the camel.',
     'السادة المحترمين،\nإحنا ساكنين هنا.\nوتفضلوا بقبول فائق الاحترام،\nالسكان\n\nملحوظة: البيانو كان سلف.\nملحوظة تانية: والجمل كمان.'],
   endTitle: ['Fortsetzung folgt', 'To be continued', 'يُتبع'],
-  endText: ['Der Stern leuchtet unter einem Mantel, eine Gans hat Angst und einen Plan, und jemand im Kamin wartet immer noch auf Butter.', 'The star is glowing under a coat, a goose is frightened and has a plan, and someone in a chimney is still waiting for butter.', 'النجمة بتنوّر تحت بالطو، ووزّة خايفة وعندها خطة، وفيه واحد في المدخنة لسه مستني السمنة.'],
+  endText: ['In der Geschenkefabrik geht heute Nacht ein Paket nach Süden. Es hat einen Paketschein, einen Stern und vermutlich Federn. Der Mann im Kamin hat jetzt wenigstens Aussicht.', 'Tonight a parcel leaves the gift factory for the south. It has a slip, a star and presumably feathers. The man in the chimney at least has a view now.', 'الليلة فيه طرد طالع من مصنع الهدايا على الجنوب. معاه بوليصة، ونجمة، وغالباً ريش. والراجل اللي في المدخنة بقى عنده منظر على الأقل.'],
   st_gudrun: ['Verdächtige Unbeteiligte entdeckt', 'Suspicious bystanders spotted', 'ناس مريبة «مالهاش دعوة» اتكشفت'],
   st_shakes: ['Erdbeben verursacht', 'Earthquakes caused', 'زلازل إنت السبب فيها'],
   st_injuries: ['Verbände am Wachtmeister', 'Bandages on the constable', 'لفّات شاش على الشاويش'],

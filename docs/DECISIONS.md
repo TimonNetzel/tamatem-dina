@@ -121,3 +121,12 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Nutzerfestlegung: Tamatem hat glattes Haar (CANON.md).
 - Nutzerrückmeldung zur ersten Fassung: Figuren steckten in Gebäuden, Rätsel waren teils unlogisch, Humor zu häufig. Umgesetzt und vom Nutzer freigegeben: Fallwichtiges ernst, Witze bei Freiwilligem und beim Scheitern, je Kugel ein stiller Moment, Beweise werden im Verhör und im Finale gebraucht.
 - Nutzerfestlegung: zweite Fassung mit Elke (ältere Frau, glattes grau-blondes Haar bis fast zur Schulter, bequeme pinke Kleidung) und Thomas (älterer Mann, kurzes graues Haar, Brille für Kurzsichtige, grauer Dreitagebart, blaues Hemd, Bluejeans). Nur auf Deutsch. Umgesetzt als zweite Besetzung derselben Quellen statt als Kopie, damit weitere Level in beiden Fassungen landen.
+
+## 25. Dezember 2026 · Weihnachtsspiel, Lebkuchen-Kanzlei
+
+- Nutzerfestlegung: Das Level schließt an die Flucht der Gans an, das Dach lässt sich abheben, der Anwalt krümelt beim Lügen und ist der vom Schneemann verlangte; am Ende steht ein Hinweis auf die Geschenkefabrik. Der bisherige Stil gefällt und bleibt.
+- Krümel zählen nur auf leerem Tisch. So bleibt jede Antwort am Bild ablesbar, und das Schütteln gehört zur Lösung. Drei Ja/Nein-Merkmale ergeben genau eine von acht Schubladen; die vom Anwalt genannte ist absichtlich falsch und hat ihren eigenen Gag.
+- Der Zuckerguss wird zweimal gebraucht: Er hält erst das Dach und danach den Arm. Falsche Schubladen und Klebemittel kosten nichts.
+- Der Anwalt ist ein flacher Keks mit Zuckergusslinien statt einer Holzpuppe, damit Material und Krümel sofort lesbar sind; Kontur und Farben wie bisher.
+- Spielstandfassung 3: Ein bisheriges Ende beginnt vor der Kanzlei, Beweise und Zähler bleiben. Der Paketschein ist ein sechster Fund für die Geschenkefabrik und gehört nicht zur Beweiswahl.
+- Stürze werden für alle Figuren gemeinsam geplant, große zuerst. Die alte Einzelplanung ließ im engeren Raum zu oft Figuren ineinander fallen; die Verbesserung gilt für alle Kugeln.

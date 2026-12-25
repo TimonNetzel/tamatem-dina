@@ -6,7 +6,7 @@ import { build } from './scenes.js';
 import * as G from './state.js';
 import * as T from './copy.js';
 import * as snd from './audio.js';
-import { moveAll, rehearse, stand, around, standing, girth } from './nav.js';
+import { moveAll, tumbleAll, around, standing } from './nav.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (on) e.addEventListener('click', on); return e; };
@@ -68,15 +68,15 @@ function snow(dt) {
   flakes.geometry.attributes.position.needsUpdate = true;
 }
 
-const STAGE = { title: 'square', end: 'finale' }, stageOf = (s) => STAGE[s] || s;
+const STAGE = { title: 'square', end: 'office' }, stageOf = (s) => STAGE[s] || s;
 let S = null, stageKey = '';
 const rnd = Math.random;
 function dispose(o) { o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
 function setStage(key) {
   if (key === stageKey) return; if (S) { inside.remove(S.root); dispose(S.root); }
-  S = build[key](); S.go = go; stageKey = key; inside.add(S.root); S.sync(state); S.snap(); setPlate(); injuries();
+  S = build[key](); S.go = go; S.travel = travel; stageKey = key; inside.add(S.root); S.sync(state); S.snap(); setPlate(); injuries();
 }
-function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
+function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square', office: 'p_office' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
 const injuries = () => S.actors.rentier?.setInjuries(G.injuries(state));
 
 /* ---------- Kamera ---------- */
@@ -86,7 +86,7 @@ addEventListener('resize', resize);
 function camera(dt) {
   const panel = $('panel').getBoundingClientRect(), beside = $('panel').classList.contains('side') && W >= 900, bottom = beside ? 0 : Math.max(0, H - panel.top), side = beside ? (lang === 'ar' ? panel.right : W - panel.left) : 0, top = beside ? 20 : 64, free = Math.max(160, H - bottom - top);
   const th = Math.tan(FOV / 2 * Math.PI / 180), hh = th * free / H, wh = th * (W - side) / H; let d, tx = 0, ty = 1.0, tz = 0;
-  if (want.focus) { d = Math.max(1.75 / wh, 1.5 / hh); ({ x: tx, y: ty, z: tz } = want.focus); } else if (!S.movable && stageKey !== 'finale') { d = Math.max(2.75 / wh, 1.75 / hh) + 1.6; ty = 1.15; } else d = Math.max(3.75 / Math.sin(Math.atan(wh)), 4.0 / Math.sin(Math.atan(hh)));
+  if (want.focus) { d = Math.max(1.75 / wh, 1.5 / hh); ({ x: tx, y: ty, z: tz } = want.focus); } else if (!S.movable && !S.wide && stageKey !== 'finale') { d = Math.max(2.75 / wh, 1.75 / hh) + 1.6; ty = 1.15; } else d = Math.max(3.75 / Math.sin(Math.atan(wh)), 4.0 / Math.sin(Math.atan(hh)));
   const k = calm.matches ? 1 : 1 - Math.exp(-dt * 4.5), dy = Math.atan2(Math.sin(want.yaw - view.yaw), Math.cos(want.yaw - view.yaw));
   view.yaw += dy * (drag ? 1 : k); view.pitch += (want.pitch - view.pitch) * (drag ? 1 : k); view.dist += (d - view.dist) * k; view.tx += (tx - view.tx) * k; view.ty += (ty - view.ty) * k; view.tz += (tz - view.tz) * k; view.shift += ((bottom - top) / 2 - view.shift) * k; view.side += (side / 2 * (lang === 'ar' ? -1 : 1) - view.side) * k;
   const cp = Math.cos(view.pitch); cam.position.set(view.tx + Math.sin(view.yaw) * cp * view.dist, view.ty + Math.sin(view.pitch) * view.dist, view.tz + Math.cos(view.yaw) * cp * view.dist);
@@ -118,14 +118,9 @@ function travel(list, face) {
   for (const s of S.spots) if (s.actor && list.some((m) => m.id === s.actor.id)) { s.p.x = s.actor.home.x; s.p.z = s.actor.home.z; } // antippbare Stelle zieht mit
 }
 const go = (id, x, z, f) => travel([{ id, want: [x, z], r: id === 'bucket' ? 0.24 : 0 }], () => f);
-function tumble() { // Jeder Sturz wird vorher durchgerechnet, damit niemand in einer Wand landet
-  const planned = [], all = Object.values(S.actors), light = all.filter((a) => !a.heavy && !a.wall);
-  for (const a of all) if (!light.includes(a)) a.shake(null);
-  for (const a of light) {
-    const h = a.h * a.root.scale.y, others = light.filter((o) => o !== a).map((o) => [o.home.x, o.home.z, girth(o)]), from = [a.home.x, a.home.z];
-    if (S.space.room(...from) < 0.2) { const t = stand(S.space, from, others); a.home.x = t[0]; a.home.z = t[1]; } // etwa wenn der Eisblock dorthin rutscht
-    const plan = rehearse(S.space, { home: from, back: [a.home.x, a.home.z], h, r: Math.min(0.28, h * 0.24), base: a.home.y, rot: a.rot }, planned, rnd); planned.push(plan); a.shake({ ...plan, h: a.h });
-  }
+function tumble() { // Jeder Sturz wird vorher durchgerechnet, damit niemand in einer Wand oder Figur landet
+  const falls = tumbleAll(S.space, S.actors, rnd), down = falls.map(([a]) => a); for (const a of Object.values(S.actors)) if (!down.includes(a)) a.shake(null);
+  for (const [a, plan] of falls) { a.home.x = plan.back[0]; a.home.z = plan.back[1]; a.shake({ ...plan, h: a.h }); }
 }
 function doShake() {
   snd.sfx('shake'); busy = calm.matches ? 0.5 : 2.5; energy = 1; shakeT = calm.matches ? 9 : 0; S.onShake?.(); S.sync(state); if (!calm.matches) tumble();
@@ -148,7 +143,7 @@ function focusOn(who, a) {
   if (S.gone) p.x += 0.75; want.focus = p; if (sp && S.movable && Math.hypot(sp.p.x, sp.p.z) > 0.8) { want.yaw = sp.yaw ?? Math.atan2(sp.p.x, sp.p.z); } else if (!S.movable || !sp) { if (Math.abs(Math.atan2(Math.sin(want.yaw), Math.cos(want.yaw))) > 0.9 && S.walls.length) want.yaw = 0.1; }
   want.pitch = S.movable ? 0.2 : 0.17;
 }
-function stage(n) { S.act(n); const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack' }[n]; if (s) snd.sfx(s); }
+function stage(n) { S.act(n); const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack', door: 'crumb', crumbs: 'crumb', crumb: 'tick', roof: 'roof', enter: 'hop', break: 'crack', mend: 'hit' }[n] || (/^d\d$/.test(n) ? 'drawer' : null); if (s) snd.sfx(s); }
 function afterStage() { if (!state.intro && G.SPOTS[state.scene] || state.scene === 'finale') act({ type: 'intro' }); }
 function transition(to) {
   busy = 1.6; swap = { t: 0, to, done: false }; snd.sfx('shake'); energy = 1; want.focus = null; render();
@@ -159,7 +154,7 @@ let swap = null;
 function render() {
   document.documentElement.lang = lang === 'ar' ? 'ar-EG' : lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = ui('title');
   document.body.dataset.scene = state.scene; $('title').hidden = state.scene !== 'title' || !!line; $('h1').textContent = ui('title'); $('sub').textContent = ui('sub');
-  const top = state.scene !== 'title'; $('garland').hidden = !top; $('garland').setAttribute('aria-label', `${ui('evidence')}: ${state.evidence.length}/5`);
+  const top = state.scene !== 'title'; $('garland').hidden = !top; $('garland').setAttribute('aria-label', `${ui('evidence')}: ${state.evidence.length}/${G.EVIDENCE.length}`);
   $('garland').replaceChildren(...G.EVIDENCE.map((e) => { const s = el('span', 'orn' + (state.evidence.includes(e) ? ' on' : '')); s.dataset.e = e; return s; }));
   $('menu').setAttribute('aria-label', ui('menu')); $('menu').title = ui('menu');
   const p = $('panel'), keep = document.activeElement?.id; p.className = ''; p.replaceChildren();
@@ -171,7 +166,7 @@ function render() {
     if (saved) { const b = el('button', 'big', ui('resume'), () => { snd.init(); state = saved; saved = null; if (stageOf(state.scene) === stageKey) { S.sync(state); S.snap(); injuries(); render(); afterStage(); } else transition(state.scene); }); b.id = 'resume'; p.append(b, bt('start', ui('restart'), begin, 'soft')); }
     else p.append(bt('start', ui('start'), begin, 'big')); p.append(row);
   } else if (state.scene === 'end') {
-    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', '', ui('endText'))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / 3`], ['st_shakes', state.shakes], ['st_injuries', G.injuries(state)]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } c.append(dl, bt('again', ui('again'), restart, 'big')); p.append(c);
+    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', '', ui('endText'))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / 4`], ['st_shakes', state.shakes], ['st_injuries', G.injuries(state)]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } c.append(dl, bt('again', ui('again'), restart, 'big')); p.append(c);
   } else controls(p);
   if (keep && !line && $(keep)) $(keep).focus({ preventScroll: true });
   drawModal();
@@ -179,7 +174,7 @@ function render() {
 const bt = (id, text, on, cls = '', aria) => { const b = el('button', cls, text, on); b.id = id; if (aria) b.setAttribute('aria-label', aria); return b; };
 const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function controls(p) {
-  if (state.scene !== 'square') p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
+  if (state.scene !== 'square' && !(state.scene === 'office' && !G.inside(state))) p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
   const quote = (who, text) => { const q = el('div', 'bubble still'); q.append(el('strong', 'who w-' + who, tr(T.NAMES[who])), el('span', 'txt', tr(text))); return q; };
   if (state.scene === 'aunt' && !state.duel.found) p.append(el('p', 'goal', ui('g_search')));
   else if (state.scene === 'aunt') {
@@ -194,18 +189,30 @@ function controls(p) {
     if (!state.snow.puddle) { const q = G.question(state), list = el('div', 'answers'); list.append(bt('q-' + q, tr(T.ASK[q]), () => act({ type: 'ask', q }), 'answer')); p.append(list); }
   } else if (state.scene === 'finale') {
     p.append(el('p', 'goal', `${ui('g_case')} (${state.proof.length}/3)`));
-    const list = el('div', 'answers'); for (const e of G.EVIDENCE) { const b = proof(e, () => act({ type: 'prove', e })); if (state.proof.includes(e)) { b.disabled = true; b.classList.add('right'); } list.append(b); } p.append(list);
-  } else p.append(el('p', 'goal', ui(G.ready(state) ? 'g_suspect' : 'g_square')));
+    const list = el('div', 'answers'); for (const e of G.BOARD) { const b = proof(e, () => act({ type: 'prove', e })); if (state.proof.includes(e)) { b.disabled = true; b.classList.add('right'); } list.append(b); } p.append(list);
+  } else if (state.scene === 'office' && !G.inside(state)) p.append(el('p', 'goal', ui(state.office.roof ? 'g_roofoff' : 'g_roof')));
+  else if (state.scene === 'office') office(p);
+  else p.append(el('p', 'goal', ui(G.ready(state) ? 'g_suspect' : 'g_square')));
   const bar = el('div', 'bar'); bar.dir = 'ltr';
   const l = bt('left', null, () => turn(-1), 'round', ui('left')), r = bt('right', null, () => turn(1), 'round', ui('right')); l.innerHTML = arrow('M15 5l-7 7 7 7'); r.innerHTML = arrow('M9 5l7 7-7 7');
   bar.append(l); if (G.SPOTS[state.scene]) bar.append(bt('look', ui('look'), () => { lookOpen = !lookOpen; modal = 'look'; render(); }), bt('shake', ui('shake'), () => act({ type: 'shake' }), 'big')); bar.append(bt('hint', ui('hint'), () => { modal = 'hint'; render(); }), r); p.append(bar);
+}
+// Kanzlei: Fragen, notierte Antworten (mit oder ohne Krümel), Schubladen wie im Bild, Klebstoffe
+const SHAPE = { heart: 'M12 21C5 15.5 2.5 12 2.5 8.3A4.9 4.9 0 0 1 12 6.2 4.9 4.9 0 0 1 21.5 8.3C21.5 12 19 15.5 12 21Z', star: 'M12 1.8l3.1 6.7 7.3.9-5.4 5 1.4 7.2L12 18l-6.4 3.6L7 14.4l-5.4-5 7.3-.9Z' };
+function office(p) {
+  const o = state.office, goal = (k, c = '') => { const g = el('p', 'goal ' + c, ui(k)); g.setAttribute('role', 'status'); p.append(g); }, answers = el('div', 'answers');
+  if (o.file) { goal('g_arm'); for (const k of G.FIXES) answers.append(bt('f-' + k, tr(T.FIX[k]), () => act({ type: 'fix', with: k }), 'answer')); p.append(answers); return; }
+  const all = o.asked.length === 3; if (all) goal('g_drawer', 'keep'); else goal(o.dirty ? 'st_dirty' : 'st_clean', o.dirty ? 't2' : 't1');
+  if (o.asked.length) { const n = el('div', 'notes'); for (const q of G.TOPICS) if (o.asked.includes(q)) { const lie = G.LIES.includes(q), c = el('div', 'note' + (lie ? ' lie' : '')); c.append(el('strong', '', tr(T.MARK[G.SAID[q]])), el('span', '', ui(lie ? 'said_lie' : 'said_true'))); n.append(c); } p.append(n); }
+  if (!all) { for (const q of G.TOPICS) if (!o.asked.includes(q)) answers.append(bt('z-' + q, tr(T.QUIZ[q]), () => act({ type: 'quiz', q }), 'answer')); p.append(answers); return; }
+  const c = el('div', 'cabinet'); c.dir = 'ltr'; G.DRAWERS.forEach((d, i) => { const [row, sign, color] = d, b = bt('o-' + i, null, () => act({ type: 'open', d: i }), 'drawer ' + color, [row, sign, color].map((k) => tr(T.MARK[k])).join(', ')); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPE[sign]}"/></svg>`; c.append(b); }); p.append(c);
 }
 function drawModal() {
   const d = $('modal'); if (!modal) { if (d.open) d.close(); return; } const c = $('sheet'); c.replaceChildren(); c.className = modal;
   const close = bt('close', ui('close'), closeModal, 'big');
   if (modal === 'letter') { c.append(el('h2', '', ui('letterTitle')), el('p', 'letter-text', ui('letter')), close); }
   if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x)))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
-  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.SPOTS[state.scene] || []) g.append(bt('spot-' + id, tr(T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
+  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
   if (modal === 'evidence') { c.append(el('h2', '', ui('evidence'))); if (!state.evidence.length) c.append(el('p', '', ui('noEvidence'))); const u = el('ul'); for (const e of state.evidence) { const [n, t] = T.EVIDENCE_TEXT[e], i = el('li'), o = el('span', 'orn on'); o.dataset.e = e; const w = el('div'); w.append(el('strong', '', tr(n)), el('span', '', tr(t))); i.append(o, w); u.append(i); } c.append(u, close); }
   if (modal === 'menu') { c.append(el('h2', '', ui('menu'))); const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.setAttribute('aria-pressed', k === lang); row.append(b); }); c.append(row, bt('sound', `${ui('sound')}: ${ui(soundOn ? 'on' : 'off')}`, () => { soundOn = !soundOn; store.set(KEY + '-sound', soundOn ? 'on' : 'off'); snd.init(); snd.setOn(soundOn); drawModal(); $('sound').focus(); }, 'soft')); if (state.scene !== 'title') c.append(bt('restart', ui('restart'), restart, 'soft')); c.append(close); }
   if (!d.open) d.showModal();
@@ -235,7 +242,7 @@ function pick(px, py) {
   for (const [x, y, z, r] of S.blockers) { hit.center.set(x, y, z); hit.radius = r; const p = ray.ray.intersectSphere(hit, q); if (p && p.distanceTo(o) < bd - 0.6) return best && ['tree', 'door', 'santa', 'moon'].includes(best) ? best : null; }
   return best;
 }
-function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act({ type: 'tap', id }, { spot: sp }); }
+function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^d\d$/.test(id) ? { type: 'open', d: +id[1] } : { type: 'tap', id }, { spot: sp }); }
 addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && document.activeElement?.id !== 'next' && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
 
 /* ---------- Bildschleife ---------- */
@@ -250,9 +257,9 @@ function frame(ms) {
   shakeT += dt; const q = shakeT < 1.15 ? Math.sin(shakeT / 1.15 * Math.PI) : 0; globe.position.set(Math.sin(shakeT * 31) * 0.42 * q, Math.abs(Math.sin(shakeT * 23)) * 0.4 * q, 0); globe.rotation.z = Math.sin(shakeT * 27 + 1) * 0.13 * q;
   let moving = shakeT < 1.3 || !!swap; for (const a of Object.values(S.actors)) if (a.fly || a.hop) { moving = true; const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) a.update(dt / n, st); } else if (tick && (!calm.matches || a.id === 'snowman')) a.update(1 / 12, st);
   if (moving || tick) renderer.shadowMap.needsUpdate = true;
-  S.update(dt); const L = S.light; hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi; sun.color.set(L.col); sun.intensity = L.dir; sun.position.set(...L.pos).normalize().multiplyScalar(9); sun.target.position.set(0, 0.8, 0);
+  S.update(dt, view); const L = S.light; hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi; sun.color.set(L.col); sun.intensity = L.dir; sun.position.set(...L.pos).normalize().multiplyScalar(9); sun.target.position.set(0, 0.8, 0);
   if (!calm.matches || energy) for (let i = 0, n = Math.ceil(dt / 0.05); i < n; i++) snow(dt / n); camera(dt);
-  inward.set(Math.sin(view.yaw), 0, Math.cos(view.yaw)); for (const w of S.walls) w.g.visible = w.n.dot(inward) > -0.12;
+  inward.set(Math.sin(view.yaw), 0, Math.cos(view.yaw)); for (const w of S.walls) w.g.visible = S.wide || w.n.dot(inward) > -0.12 || w.g.scale.y < 1;
   if (!window.__ohneBild) renderer.render(scene, cam); // Ablauftests dürfen das Zeichnen aussetzen
 }
 async function boot() {

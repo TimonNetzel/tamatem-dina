@@ -199,9 +199,10 @@ export function rentier() {
     new Part().cyl(0.055, 0.055, 0.16, gz, [0.3, y + 0.6, -0.03]).mesh(),
     new Part().cyl(0.15, 0.17, 0.13, gz, [0, 0.94, 0]).mesh(),
     new Part().cyl(0.06, 0.06, 0.14, gz, [-0.44, y + 0.55, 0.01], [0, 0, 0.2]).cyl(0.105, 0.105, 0.24, gz, [0.1, 0.22, 0]).mesh(),
+    new Part().tube([[0.12, 0.93, 0.1], [0.02, 0.8, 0.26], [-0.14, 0.62, 0.36]], 0.026, gz, 8).tube([[0.1, 0.93, -0.1], [-0.12, 0.86, -0.2], [-0.33, 0.66, -0.02]], 0.026, gz, 8).ball(0.17, gz, [-0.2, 0.56, 0.24], [1.15, 0.62, 0.85], [0, -0.6, 0]).mesh(), // Armschlinge
   ];
   const a = new Actor('rentier', group(b.mesh(), f.eyes, f.extra, f.mouth, nose, L, R, ...bandages), { h: 1.95, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.3 } });
-  a.setInjuries = (n) => bandages.forEach((m, i) => { m.visible = i < n; }); a.setInjuries(0);
+  a.setInjuries = (n) => { bandages.forEach((m, i) => { m.visible = i < n; }); L.rotation.set(n > 6 ? -0.85 : -0.1, 0, n > 6 ? 0.5 : -0.25); }; a.setInjuries(0);
   a.idle = (s, st) => { nose.material.emissiveIntensity = Math.floor(st * 3) % 2 ? 2.4 : 0.15; };
   return a;
 }
@@ -306,8 +307,14 @@ export function goose(costume) {
     c.cyl(0.36, 0.4, 0.06, '#7a5230', [0, 0.02, 0]).tube([[0.33, 1.32, 0.3], [0.34, 1.15, 0.32], [0.33, 1.0, 0.3]], 0.008, '#e9b43c', 4).ball(0.03, '#e9b43c', [0.33, 0.98, 0.3]);
     kids.push(at(new Part().lathe([[0.19, 0.33], [0.4, 0.0], [0.42, 0.0], [0.21, 0.35], [0.19, 0.33]], '#e8c46a').ring(0.41, 0.022, '#c2273a', [0, 0, 0]).ring(0.2, 0.02, '#c2273a', [0, 0.35, 0]).mesh(), 0, 1.4, 0.18));
   }
+  if (costume === 'justice') { // Justitia: Laken, Lorbeer, Augenbinde mit zwei Löchern
+    c.lathe([[0.4, 0.14], [0.43, 0.2], [0.36, 0.6], [0.21, 0.86], [0.12, 0.95], [0.001, 0.97]], '#e6e2d4', [0, 0, 0], [0, 0, 0], 24, [1, 1, 1.12]).ring(0.36, 0.028, '#e9b43c', [0, 0.56, 0], [PI / 2, 0, 0], [1, 1.12, 1]).tube([[0.2, 0.86, 0.16], [0.02, 0.76, 0.33], [-0.26, 0.56, 0.32]], 0.05, '#d3cdb9', 10);
+    for (let i = 0; i < 9; i++) { const t = (i / 9) * PI * 2; c.ball(0.05, '#3f8f4f', [Math.sin(t) * 0.13, 1.5, 0.2 + Math.cos(t) * 0.13], [0.55, 0.5, 1.1], [0.3, t + 1.2, 0], 8); }
+    kids.push(at(new Part().cyl(0.148, 0.146, 0.085, '#2f4d7d', [0, 0, 0], [0, 0, 0], 24, [1, 1, 1.12]).tube([[0, 0, -0.15], [0.05, -0.06, -0.24], [0.03, -0.16, -0.28]], 0.022, '#2f4d7d', 6).tube([[0, 0, -0.15], [-0.05, -0.04, -0.24], [-0.07, -0.13, -0.27]], 0.022, '#2f4d7d', 6).mesh(), 0, 1.41, 0.215));
+    const holes = new Part(); for (const s of [-1, 1]) holes.ball(0.045, '#fbfaf4', [s * 0.1, 1.41, 0.335], [1, 1, 0.5], [0, s * 0.65, 0], 12).ball(0.026, '#1d1420', [s * 0.108, 1.41, 0.352], [1, 1, 0.6], [0, s * 0.65, 0], 10); kids.push(holes.mesh({ outline: false }));
+  }
   if (c.list.length) kids.push(c.mesh());
-  if (costume === 'end') { light = at(new Part().ball(0.2, '#ffe27a', [0, 0, 0]).mesh({ material: glow, outline: false, shadow: false }), 0, 0.55, 0.32); light.visible = false; kids.push(light); }
+  if (costume === 'end' || costume === 'justice') { light = at(new Part().ball(0.2, '#ffe27a', [0, 0, 0]).mesh({ material: glow, outline: false, shadow: false }), 0, 0.55, 0.32); light.visible = false; kids.push(light); }
   const act = new Actor('gudrun', group(...kids), { h: 1.5, r: 0.34, parts: a }); act.light = light;
   return act;
 }
@@ -334,4 +341,36 @@ export function bucket() {
   const g = new Part().lathe([[0.001, 0.02], [0.17, 0.02], [0.24, 0.4], [0.215, 0.4], [0.15, 0.05]], '#9fb4c4').ring(0.24, 0.02, '#7c92a4', [0, 0.4, 0]).cyl(0.2, 0.2, 0.02, '#bcdcf2', [0, 0.32, 0]).mesh();
   const h = at(new Part().ring(0.24, 0.016, '#5a6b7a', [0, 0, 0], [0, 0, 0], 1, PI).cap(0.03, 0.08, '#c89a6b', [0, 0.24, 0], [0, 0, PI / 2]).mesh(), 0, 0.4, 0); h.rotation.x = 1.45;
   const a = new Actor('bucket', group(g, h), { h: 0.5, r: 0.24 }); a.handle = h; a.up = false; a.idle = () => { h.rotation.x += ((a.up ? 0 : 1.45) - h.rotation.x) * 0.25; }; return a;
+}
+
+// Waage der Justitia: bleibt stehen, wenn die Gerechtigkeit geht
+export function scales() {
+  const g = '#e9b43c', p = new Part().cyl(0.1, 0.12, 0.03, g, [0, 0.015, 0]).cyl(0.016, 0.016, 0.62, g, [0, 0.33, 0], [0, 0, 0], 8).cap(0.014, 0.42, g, [0, 0.62, 0], [0, 0, PI / 2 + 0.16]).ball(0.032, g, [0, 0.65, 0]);
+  for (const [x, y] of [[-0.21, 0.585], [0.21, 0.655]]) p.cyl(0.004, 0.004, 0.22, '#7a5230', [x - 0.04, y - 0.11, 0], [0, 0, -0.35], 4).cyl(0.004, 0.004, 0.22, '#7a5230', [x + 0.04, y - 0.11, 0], [0, 0, 0.35], 4).lathe([[0.001, 0], [0.07, 0.008], [0.1, 0.035], [0.001, 0.03]], g, [x, y - 0.25, 0]);
+  return p.mesh();
+}
+
+// Der Anwalt: dicker Lebkuchen mit Zuckergussperücke, Robe und abnehmbarem Schwurarm
+export const COOKIE = '#c9853f';
+export const cookieArm = () => new Part().cap(0.08, 0.27, COOKIE, [0, -0.15, 0], [0, 0, 0], [1, 1, 0.8]).ball(0.092, COOKIE, [0, -0.36, 0], [1, 1, 0.8]).ring(0.083, 0.017, '#fbf7ee', [0, -0.27, 0], [PI / 2, 0, 0], [1, 0.82, 1]).ball(0.018, '#c2273a', [0, -0.36, 0.068], 1, [0, 0, 0], 8).mesh();
+export function lawyer() {
+  const c = COOKIE, W = '#fbf7ee', b = new Part(), y = 1.2, r = 0.3, edge = (rx, ry, cy, z, n = 26, skip = () => false) => { for (let i = 0; i < n; i++) { const t = i / n * PI * 2; if (!skip(t)) b.ball(0.02, W, [Math.sin(t) * rx, cy + Math.cos(t) * ry, z], [1, 1, 0.7], [0, 0, 0], 8); } };
+  // flacher, dicker Keks: Scheiben mit runder Kante und Zuckergussrand
+  const disc = (rad, d, cy, sx, sy) => b.lathe([[0.001, -d], [rad * 0.86, -d], [rad * 0.96, -d * 0.7], [rad, 0], [rad * 0.96, d * 0.7], [rad * 0.86, d], [0.001, d]], c, [0, cy, 0], [PI / 2, 0, 0], 32, [sx, 1, sy]);
+  for (const s of [-1, 1]) b.cap(0.115, 0.22, c, [s * 0.14, 0.22, 0], [0, 0, 0], [1, 1, 0.8]).tube([[s * 0.14 - 0.1, 0.17, 0.06], [s * 0.14 - 0.03, 0.2, 0.1], [s * 0.14 + 0.03, 0.15, 0.1], [s * 0.14 + 0.1, 0.18, 0.06]], 0.016, W, 8);
+  disc(0.31, 0.11, 0.66, 0.96, 1.12); b.cyl(0.11, 0.14, 0.12, c, [0, 0.97, 0]); disc(r, 0.12, y, 1.08, 1); edge(r * 0.95, r * 0.87, y, 0.112, 30, (t) => Math.cos(t) > 0.2);
+  b.add(new THREE.LatheGeometry([[0.3, 0.3], [0.345, 0.32], [0.345, 0.62], [0.3, 0.84], [0.16, 0.98], [0.12, 0.96]].map(([x, h]) => new THREE.Vector2(x, h)), 22, 0.72, PI * 2 - 1.44), '#2a2430', [0, 0, 0], [0, 0, 0], [1, 1, 0.7]) // Robe
+    .box(0.075, 0.19, 0.03, '#ffffff', [-0.045, 0.87, 0.15], [-0.08, 0, -0.14], 0.012).box(0.075, 0.19, 0.03, '#ffffff', [0.045, 0.87, 0.15], [-0.08, 0, 0.14], 0.012).ball(0.036, '#c2273a', [0, 0.7, 0.12], [1, 1, 0.6]).ball(0.036, '#3f8f4f', [0, 0.57, 0.12], [1, 1, 0.6]);
+  // Perücke aus Zuckerguss: Wellen über den Kopf, Rollen an den Seiten
+  const h = new Part(); h.ball(r * 1.02, '#efe9dc', [0, y + 0.05, -0.08], [1.1, 1, 0.62]);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const t = (i / 8 - 0.5) * PI * 0.98; h.ball(0.07, (i + j) % 2 ? '#ffffff' : '#f1ebdd', [Math.sin(t) * r * 1.16, y + 0.02 + Math.cos(t) * r * 1.04, 0.1 - j * 0.1], [1.05, 0.85, 1], [0, 0, -t], 10); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) h.cyl(0.055, 0.055, 0.17, i % 2 ? '#ffffff' : '#f1ebdd', [s * (r * 1.17), y - 0.05 - i * 0.1, 0.01], [PI / 2, 0, 0], 14).ring(0.028, 0.009, '#b9b4c4', [s * (r * 1.17), y - 0.05 - i * 0.1, 0.098], [0, 0, 0]);
+  // Gesicht aus Zuckerguss
+  const e = new Part(); for (const s of [-1, 1]) e.ball(0.056, '#ffffff', [s * 0.105, 0, 0], [1, 1.12, 0.45]).ball(0.032, '#1d1420', [s * 0.1, -0.005, 0.02], [1, 1.1, 0.5]).ball(0.011, '#ffffff', [s * 0.1 + 0.012, 0.014, 0.036], 1, [0, 0, 0], 6);
+  const eyes = at(e.mesh({ outline: false }), 0, y + 0.035, 0.13), f = new Part(); for (const s of [-1, 1]) f.tube([[s * 0.045, y + 0.115, 0.128], [s * 0.1, y + 0.145, 0.128], [s * 0.17, y + 0.12, 0.122]], 0.015, W, 8).ball(0.034, '#e8908a', [s * 0.19, y - 0.06, 0.118], [1, 0.8, 0.35]); f.ball(0.032, '#c2273a', [0, y - 0.035, 0.135], [1, 1, 0.8]);
+  const mouth = at(new Part().tube([[-0.075, 0.012, 0], [0, -0.008, 0.006], [0.075, 0.012, 0]], 0.016, '#6b1f24', 8).mesh({ outline: false, shadow: false }), 0, y - 0.13, 0.125);
+  const R = at(cookieArm(), -0.29, 0.88, 0.02), L = at(cookieArm(), 0.29, 0.88, 0.02); R.rotation.set(-0.45, 0, -0.5); L.rotation.set(-0.45, 0, 0.5);
+  const seam = at(new Part().ring(0.09, 0.03, '#ffffff', [0, 0, 0], [PI / 2, 0, 0], [1, 0.85, 1]).ball(0.03, '#ffffff', [-0.07, -0.05, 0.06]).ball(0.022, '#ffffff', [0.02, -0.07, 0.085]).mesh(), -0.33, 0.83, 0.03); seam.rotation.z = -0.6; seam.visible = false;
+  const a = new Actor('lawyer', group(b.mesh(), h.mesh(), eyes, f.mesh({ outline: false }), mouth, R, L, seam), { h: 1.55, parts: { eyes, mouth, arm: L, armZ: 0.5 } });
+  a.right = R; a.seam = seam; a.oath = false; a.idle = () => { const z = a.oath ? -2.35 : -0.5; R.rotation.z += (z - R.rotation.z) * 0.35; R.rotation.x = a.oath ? 0 : -0.45; }; return a;
 }

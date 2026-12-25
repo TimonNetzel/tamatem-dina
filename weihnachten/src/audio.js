@@ -27,7 +27,7 @@ function tune() {
     tone(hz(n + 12) * off, now, 1.3, { g: 0.028 }); tone(hz(n + 24) * off, now, 0.5, { g: 0.009 }); timer = setTimeout(next, d * beat * 1000);
   }; next();
 }
-const VOICE = { dina: [300, 'triangle'], tam: [430, 'triangle'], rentier: [150, 'square'], king: [125, 'triangle'], snowman: [215, 'sine'], santa: [105, 'sawtooth'], door: [260, 'sawtooth'], elf: [620, 'square'], aunt: [250, 'sawtooth'], gudrun: [340, 'sawtooth'] };
+const VOICE = { dina: [300, 'triangle'], tam: [430, 'triangle'], rentier: [150, 'square'], king: [125, 'triangle'], snowman: [215, 'sine'], santa: [105, 'sawtooth'], door: [260, 'sawtooth'], elf: [620, 'square'], aunt: [250, 'sawtooth'], lawyer: [370, 'square'], gudrun: [340, 'sawtooth'] };
 export function speak(who, text) {
   if (!ctx || !on) return; const [f, type] = VOICE[who.startsWith('gu_') ? 'gudrun' : who] || VOICE.dina, n = Math.min(12, Math.max(2, Math.round(text.length / 5)));
   let t = ctx.currentTime + 0.02; for (let i = 0; i < n; i++) { const c = text.charCodeAt((i * 7) % text.length) % 7; tone(f * (1 + (c - 3) * 0.045), t, 0.075, { type, g: type === 'square' ? 0.018 : type === 'sawtooth' ? 0.022 : 0.05 }); t += 0.078 + (c === 0 ? 0.06 : 0); }
@@ -45,5 +45,9 @@ export function sfx(n) {
   if (n === 'drop') { tone(900, t, 0.3, { g: 0.08, to: 180 }); tone(130, t + 0.36, 0.12, { g: 0.2, to: 60 }); }
   if (n === 'puddle') { for (let i = 0; i < 6; i++) tone(500 - i * 50, t + i * 0.09, 0.14, { g: 0.07, to: 900 - i * 90 }); }
   if (n === 'piano') { [36, 37, 43, 48, 49, 54, 61, 66, 70].forEach((m, i) => { tone(hz(m), t + i * 0.012, 2.2, { type: 'triangle', g: 0.09 }); }); noise(t, 0.35, 300, 0.7, 0.5); [84, 79, 71].forEach((m, i) => tone(hz(m), t + 0.9 + i * 0.32, 0.5, { type: 'triangle', g: 0.05 })); }
+  if (n === 'crumb') for (let i = 0; i < 16; i++) noise(t + 0.15 + i * 0.045 + (i % 3) * 0.012, 0.03, 3200 + (i * 7 % 5) * 500, 0.12, 4);
+  if (n === 'tick') noise(t + 0.45, 0.04, 3600, 0.14, 4);
+  if (n === 'drawer') { noise(t, 0.2, 500, 0.25, 1, 1100); noise(t + 0.2, 0.05, 1300, 0.3); }
+  if (n === 'roof') { noise(t, 0.12, 1500, 0.5, 0.8); tone(140, t + 0.1, 1.5, { type: 'triangle', g: 0.07, to: 330 }); for (let i = 0; i < 7; i++) tone(620 + (i % 2) * 70, t + 0.2 + i * 0.2, 0.09, { type: 'triangle', g: 0.03, to: 500 }); }
   if (n === 'lamp') { noise(t, 0.03, 3000, 0.2, 3); tone(110, t, 0.4, { type: 'sawtooth', g: 0.02 }); }
 }

@@ -2,17 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build, SNEAK, AWAY } from '../src/scenes.js';
+import { OUT, IN, EXIT } from '../src/office.js';
 import { fresh, SPOTS } from '../src/state.js';
 import * as N from '../src/nav.js';
 
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const scene = (k, st = {}) => { const S = build[k](); S.sync({ ...fresh(), ...st }); return S; };
+const room = { scene: 'office', intro: true, office: { ...fresh().office, roof: 2 } };
 const mobile = (S) => Object.values(S.actors).filter((a) => !a.heavy && !a.wall);
 const xz = (a) => [a.home.x, a.home.z], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const solo = (S, id, want) => N.moveAll(S.space, [{ id, from: xz(S.actors[id]), want, r: id === 'bucket' ? 0.24 : 0 }], N.standing(S.actors, [id]))[id];
 
 test('Ausgangsplätze sind frei', () => {
-  for (const k of ['square', 'snow', 'aunt', 'finale']) { const S = scene(k), all = Object.values(S.actors).filter((a) => !a.wall && a.home.y < 0.3);
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['finale'], ['office'], ['office', room]]) { const S = scene(k, st), all = Object.values(S.actors).filter((a) => !a.wall && a.home.y < 0.3);
     for (const a of all) { assert.ok(S.space.room(...xz(a)) >= 0.2, `${k} ${a.id} ${S.space.room(...xz(a)).toFixed(2)}`); for (const b of all) if (a !== b) assert.ok(dist(xz(a), xz(b)) >= N.girth(a) + N.girth(b) - 0.04, `${k} ${a.id}/${b.id} ${dist(xz(a), xz(b)).toFixed(2)}`); } }
 });
 test('Dorfplatz: 240 Gespräche in zufälliger Folge ohne Durchdringung', () => {
@@ -36,11 +38,21 @@ test('Regieanweisungen: Eimer, Tante und Gans finden freie Wege', () => {
   const W = [[scene('snow'), 'bucket', [[0.42, 0.85]]], [scene('aunt'), 'aunt', [[-0.98, -0.35]]], [scene('finale'), 'gudrun', [...SNEAK.slice(1), AWAY]]];
   for (const [S, id, stops] of W) for (const to of stops) { const w = solo(S, id, to), e = w.pts[w.pts.length - 1]; assert.ok(!w.blocked, id); assert.ok(dist(e, to) < 0.35, `${id} ${e.map((v) => v.toFixed(2))} statt ${to}`); S.actors[id].home.x = e[0]; S.actors[id].home.z = e[1]; }
 });
+test('Kanzlei: alle drei gehen durch die Tür hinein, die Statue geht hinaus, niemand durch Wand, Tisch oder Figur', () => {
+  const S = scene('office'), ids = ['dina', 'tam', 'rentier'], still = N.standing(S.actors, ids), ways = N.moveAll(S.space, ids.map((id) => ({ id, from: OUT[id], want: IN[id] })), still);
+  const check = (id, w, still) => { assert.ok(!w.blocked, id); let through = false; for (let t = 0; t <= N.total(w) + 0.05; t += 0.03) { const p = N.along(w, t); assert.ok(S.space.room(...p) >= 0.2, `${id} im Hindernis ${S.space.room(...p).toFixed(2)}`); if (Math.abs(p[1] - 1.25) < 0.12 && Math.abs(p[0]) < 2.1) { through = true; assert.ok(Math.abs(p[0] - 0.55) < 0.32, `${id} durch die Tür ${p[0].toFixed(2)}`); } for (const o of still) assert.ok(Math.hypot(p[0] - o[0], p[1] - o[1]) >= o[2] + 0.18, id + ' in Figur'); } assert.ok(through, id); };
+  let worst = 0; for (const id of ids) { check(id, ways[id], still); const e = ways[id].pts.at(-1); assert.ok(dist(e, IN[id]) < 0.35, `${id} ${e}`); for (const o of ids) if (o < id) for (let t = 0; t < 5; t += 0.05) worst = Math.max(worst, 0.46 - dist(N.along(ways[id], t), N.along(ways[o], t))); S.actors[id].home.x = e[0]; S.actors[id].home.z = e[1]; }
+  assert.ok(worst < 0.12, 'Begegnung ' + worst.toFixed(2)); const g = solo(S, 'gudrun', EXIT); check('gudrun', g, N.standing(S.actors, ['gudrun'])); assert.ok(dist(g.pts.at(-1), EXIT) < 0.35);
+  const law = S.actors.lawyer; assert.ok(S.space.room(law.home.x, law.home.z) >= 0.2); console.log(`# Einzug ${Math.max(...ids.map((id) => N.total(ways[id]))).toFixed(1)} s, größte Überschneidung ${worst.toFixed(2)}`);
+});
 test('Schütteln: 60 Stürze je Kugel, kaum ein Prüfpunkt steckt in Wand, Haus oder Nachbar', () => {
-  for (const k of ['square', 'snow', 'aunt']) {
-    const S = scene(k); let bad = 0, n = 0, hits = 0;
-    for (let i = 0; i < 60; i++) { const done = [];
-      for (const a of mobile(S)) { const h = a.h * a.root.scale.y, p = N.rehearse(S.space, { home: xz(a), h, r: Math.min(0.28, h * 0.24), base: a.home.y, rot: a.rot }, done, rnd); done.push(p); hits += p.hit; for (const f of p.track) for (const [x, y, z] of f) { n++; if (S.space.room(x, z, Math.max(0, y)) < -0.02) bad++; } } }
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['office'], ['office', room]]) {
+    const S = scene(k, st); let bad = 0, n = 0, hits = 0;
+    let lying = 0, clash = 0; const chain = (f) => f.slice(1).flatMap((e, i) => [0, 0.5].map((q) => e.map((v, c) => v + (f[i][c] - v) * q)));
+    for (let i = 0; i < 60; i++) { const falls = N.tumbleAll(S.space, S.actors, rnd), heavy = Object.values(S.actors).filter((a) => a.heavy && !a.wall && a.home.y < 0.3).map((a) => [0.2, 0.5, 0.8].map((q) => [a.home.x, a.h * q, a.home.z]));
+      for (const [, p] of falls) { hits += p.hit; for (const f of p.track) for (const [x, y, z] of f) { n++; if (S.space.room(x, z, Math.max(0, y)) < -0.02) bad++; } }
+      falls.forEach(([, p], a) => { lying++; const me = chain(p.track[27]); if ([...falls.slice(0, a).map(([, o]) => chain(o.track[27])), ...heavy].some((o) => o.some((e) => me.some((m) => Math.hypot(m[0] - e[0], m[1] - e[1], m[2] - e[2]) < 0.2)))) clash++; }); }
+    console.log(`# ${k}: liegend in einer anderen Figur ${clash} von ${lying}`); assert.ok(clash / lying < 0.02, k + ' liegt in Figur');
     console.log(`# ${k}: ${(bad / n * 100).toFixed(2)} % der Prüfpunkte im Hindernis, ${hits} Abpraller`); assert.ok(bad / n < 0.005, k);
   }
 });

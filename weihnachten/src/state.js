@@ -1,20 +1,31 @@
 // Reine Spiellogik: step(state, action) -> {s, say, fx}. Keine Darstellung, keine Zufallswerte.
-export const VERSION = 2;
+export const VERSION = 3;
 export const QUESTIONS = ['where', 'saw', 'said'];
 export const PROOF = { where: 'tracks', saw: 'king', said: 'file' }; // widerlegt die jeweilige Behauptung
 export const DUEL = ['hard', 'jumper', 'hard', 'married', 'jumper', 'married'];
 export const REMARKS = ['hard', 'jumper', 'married'];
 export const TWISTS = { hard2: 'hard', jumper2: 'jumper' };
 export const FLOPS = ['um', 'xmas'];
-export const EVIDENCE = ['tracks', 'file', 'king', 'statement', 'map'];
+export const BOARD = ['tracks', 'file', 'king', 'statement', 'map']; // steht im Finale zur Wahl
+export const EVIDENCE = [...BOARD, 'slip'];
 export const CASE = ['tracks', 'statement', 'map']; // passen nur auf die Täterin
 export const CLUES = ['tracks', 'file', 'king'];
+// Kanzlei: acht Schubladen in Bildreihenfolge, oben vier, unten vier. Zwei der drei Antworten sind gelogen.
+export const DRAWERS = [['top', 'star', 'red'], ['top', 'heart', 'white'], ['top', 'heart', 'red'], ['top', 'star', 'white'], ['bottom', 'star', 'white'], ['bottom', 'heart', 'red'], ['bottom', 'heart', 'white'], ['bottom', 'star', 'red']];
+export const TOPICS = ['row', 'sign', 'color'];
+export const SAID = { row: 'bottom', sign: 'heart', color: 'red' }, LIES = ['row', 'color'];
+export const RIGHT = 1;
+export const FIXES = ['bandage', 'snow', 'icing', 'wax'];
 export const SPOTS = {
   square: ['tracks', 'moon', 'ice', 'oven', 'king', 'camel', 'snowman', 'santa', 'tree', 'door', 'rentier'],
   snow: ['snowman', 'elf', 'santa', 'rentier'],
   aunt: ['aunt', 'chair', 'santa', 'tea', 'rentier'],
+  office: ['door', 'window', 'roof', 'santa', 'rentier'], // vor dem Haus
+  room: ['lawyer', 'drawers', 'diploma', 'santa', 'rentier'], // nach dem Abheben des Dachs
 };
-const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'end'];
+const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'end'];
+export const inside = (s) => s.office.roof === 2;
+export const spotsOf = (s) => SPOTS[s.scene === 'office' && inside(s) ? 'room' : s.scene];
 
 export const fresh = () => ({
   v: VERSION, scene: 'title', intro: false, shakes: 0, moon: false, ice: 0,
@@ -22,6 +33,7 @@ export const fresh = () => ({
   snow: { lamp: 0, warm: 0, melt: 0, puddle: false, got: [], claim: false, rebuilt: false },
   duel: { found: false, known: [], score: 0, turn: 0, line: 'hard' },
   proof: [],
+  office: { roof: 0, dirty: false, asked: [], file: false, dirtyN: 0 }, // roof: 0 fest, 1 lose, 2 abgehoben
 });
 
 const list = (a, all) => Array.isArray(a) && a.every((x) => all.includes(x)) && new Set(a).size === a.length;
@@ -29,23 +41,33 @@ const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const bool = (...a) => a.every((x) => typeof x === 'boolean');
 export function valid(s) {
   return !!s && s.v === VERSION && SCENES.includes(s.scene) && int(s.shakes, 1e9) && int(s.ice, 2) && int(s.coldN, 1e9) && bool(s.intro, s.moon)
-    && list(s.evidence, EVIDENCE) && list(s.gudrun, ['square', 'snow', 'aunt']) && list(s.proof, CASE)
+    && list(s.evidence, EVIDENCE) && list(s.gudrun, ['square', 'snow', 'aunt', 'office']) && list(s.proof, CASE)
     && !!s.snow && int(s.snow.lamp, 3) && int(s.snow.warm, 1) && int(s.snow.melt, 4) && list(s.snow.got, QUESTIONS) && s.snow.got.every((q, i) => q === QUESTIONS[i]) && bool(s.snow.puddle, s.snow.claim, s.snow.rebuilt)
     && !!s.duel && bool(s.duel.found) && list(s.duel.known, REMARKS) && int(s.duel.score, 99) && int(s.duel.turn, 1e9)
-    && (REMARKS.includes(s.duel.line) || s.duel.line in TWISTS);
+    && (REMARKS.includes(s.duel.line) || s.duel.line in TWISTS)
+    && !!s.office && int(s.office.roof, 2) && bool(s.office.dirty, s.office.file) && list(s.office.asked, TOPICS) && int(s.office.dirtyN, 1e9)
+    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (s.scene !== 'end' || s.office.file);
 }
 
-// Spielstand des ersten Prototyps (Fassung 1) ohne Neustart weiterführen. Unbekanntes bleibt unverändert und fällt bei valid() durch.
-export function migrate(o) {
+// Ältere Spielstände ohne Neustart weiterführen. Unbekanntes bleibt unverändert und fällt bei valid() durch.
+export const migrate = (o) => office(prototype(o));
+// Fassung 2 endete nach dem Finale: Wer dort war, steht jetzt vor der Kanzlei.
+function office(o) {
+  if (!o || o.v !== 2) return o;
+  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'office' : o.scene, intro: o.scene === 'end' ? false : o.intro, proof: o.scene === 'end' ? [...CASE] : o.proof, office: fresh().office };
+}
+// Fassung 1: erster Prototyp
+function prototype(o) {
   if (!o || o.v !== 1 || !o.snow || !o.duel || !Array.isArray(o.snow.got) || !Array.isArray(o.duel.known) || !Array.isArray(o.evidence)) return o;
   const n = fresh(), late = ['aunt', 'finale', 'end'].includes(o.scene), known = o.duel.known.filter((k) => REMARKS.includes(k)), twist = o.duel.line in TWISTS;
-  return { ...n, scene: o.scene, intro: !!o.intro, shakes: o.shakes, moon: !!o.moon, ice: o.ice === 2 ? 2 : 0, evidence: o.evidence, gudrun: o.gudrun, coldN: o.coldN,
+  return { ...n, v: 2, scene: o.scene, intro: !!o.intro, shakes: o.shakes, moon: !!o.moon, ice: o.ice === 2 ? 2 : 0, evidence: o.evidence, gudrun: o.gudrun, coldN: o.coldN,
     snow: { ...n.snow, lamp: o.snow.lamp, melt: o.snow.melt, puddle: !!o.snow.puddle, rebuilt: !!o.snow.rebuilt, warm: o.snow.got.length ? 1 : 0, got: late ? [...QUESTIONS] : QUESTIONS.slice(0, Math.min(2, o.snow.got.length)) },
     duel: { found: o.duel.turn > 0 || twist, known, score: Math.min(o.duel.score, twist ? 3 : 2), turn: o.duel.turn, line: twist || REMARKS.includes(o.duel.line) ? o.duel.line : 'married' },
     proof: o.scene === 'end' ? [...CASE] : [] };
 }
 
-export const injuries = (s) => Math.min(6, Math.max(0, ['square', 'snow', 'aunt', 'finale', 'end'].indexOf(s.scene)) + s.shakes);
+// In der Kanzlei immer genau ein Verband mehr als am Ende des Finales möglich
+export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); return ['office', 'end'].includes(s.scene) ? Math.min(6, 3 + s.shakes) + 1 : Math.min(6, Math.max(0, i) + s.shakes); };
 export const ready = (s) => CLUES.every((e) => s.evidence.includes(e));
 // -1 bereift, 0 genau richtig, 1 tropft. Wer redet, wird warm und braucht danach weniger Lampe.
 export const temper = (s) => Math.sign(s.snow.lamp + s.snow.warm - 2);
@@ -66,12 +88,12 @@ export function step(state, a) {
   if (a.type === 'start') { if (s.scene === 'title') go('square'); return { s, say, fx }; }
 
   if (a.type === 'intro') {
-    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro' }[s.scene]; if (k) say.push(k); }
+    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
     return { s, say, fx };
   }
 
   if (a.type === 'shake') {
-    if (!['square', 'snow', 'aunt'].includes(s.scene)) return { s, say, fx };
+    if (!['square', 'snow', 'aunt', 'office'].includes(s.scene)) return { s, say, fx };
     s.shakes++; fx.push('shake');
     if (s.scene === 'snow') {
       if (s.snow.puddle || s.snow.melt > 0) {
@@ -85,6 +107,10 @@ export function step(state, a) {
     if (s.shakes === 3) fx.push('letter');
     if (s.scene === 'square' && s.ice < 2) { s.ice++; fx.push('ice'); say.push('sq.slid' + s.ice); }
     if (s.scene === 'aunt' && !s.duel.found) { s.duel.found = true; say.push('au.mapout'); }
+    if (s.scene === 'office') {
+      const o = s.office; if (o.roof === 0) { o.roof = 1; say.push('of.crack'); }
+      else if (o.file) say.push('of.armshake'); else if (o.dirty) { o.dirty = false; if (o.asked.length < 3) say.push('of.clean'); }
+    }
     return { s, say, fx };
   }
 
@@ -103,6 +129,10 @@ export function step(state, a) {
       else if (SPOTS.square.includes(a.id)) say.push('sq.' + a.id);
     } else if (s.scene === 'snow' && SPOTS.snow.includes(a.id)) say.push('sn.' + (a.id === 'snowman' && s.snow.puddle ? 'puddle2' : a.id));
     else if (s.scene === 'aunt' && SPOTS.aunt.includes(a.id)) say.push('au.' + (a.id === 'chair' && s.duel.found ? 'chair2' : a.id));
+    else if (s.scene === 'office' && spotsOf(s).includes(a.id)) {
+      if (a.id === 'roof') { if (s.office.roof === 0) say.push('of.roof0'); else { s.office.roof = 2; s.intro = false; say.push('of.roof'); fx.push('hit'); } }
+      else say.push('of.' + a.id + (!inside(s) && ['santa', 'rentier'].includes(a.id) ? '0' : ''));
+    }
     return { s, say, fx };
   }
 
@@ -125,6 +155,21 @@ export function step(state, a) {
     return { s, say, fx };
   }
 
+  if (s.scene === 'office' && inside(s) && s.intro) {
+    const o = s.office;
+    if (a.type === 'quiz' && TOPICS.includes(a.q) && !o.asked.includes(a.q)) {
+      if (o.dirty) { say.push('of.dirty' + (o.dirtyN++ % 2)); fx.push('sour'); return { s, say, fx }; } // alte Krümel verdecken neue
+      o.asked.push(a.q); o.dirty = LIES.includes(a.q); say.push('of.ask.' + a.q); if (o.asked.length === 3) say.push('of.asked');
+    }
+    if (a.type === 'open' && o.asked.length === 3 && !o.file && int(a.d, 7)) {
+      if (a.d !== RIGHT) { say.push('of.d' + a.d); fx.push('sour'); } else { o.file = o.dirty = true; say.push('of.file'); fx.push('hit'); }
+    }
+    if (a.type === 'fix' && o.file && FIXES.includes(a.with)) {
+      say.push('of.fix.' + a.with); if (a.with !== 'icing') fx.push('sour'); else { o.dirty = false; find('slip'); go('end'); }
+    }
+    return { s, say, fx };
+  }
+
   if (a.type === 'answer' && s.scene === 'aunt' && s.duel.found && answers(s).includes(a.key)) {
     const d = s.duel, twist = TWISTS[d.line];
     if (twist) {
@@ -143,10 +188,10 @@ export function step(state, a) {
     return { s, say, fx };
   }
 
-  if (a.type === 'prove' && s.scene === 'finale' && s.intro && EVIDENCE.includes(a.e) && !s.proof.includes(a.e)) {
+  if (a.type === 'prove' && s.scene === 'finale' && s.intro && BOARD.includes(a.e) && !s.proof.includes(a.e)) {
     say.push('fin.' + a.e); if (!CASE.includes(a.e)) { fx.push('sour'); return { s, say, fx }; }
     s.proof.push(a.e); fx.push('hit', 'sneak');
-    if (s.proof.length === 3) { say.push('fin'); go('end'); }
+    if (s.proof.length === 3) { say.push('fin'); go('office'); }
     return { s, say, fx };
   }
   return { s, say, fx };
@@ -158,5 +203,6 @@ export function goal(s) {
   if (s.scene === 'snow') return s.snow.puddle ? 'puddle' : s.snow.claim ? 'claim.' + question(s) : 'snow';
   if (s.scene === 'aunt') return !s.duel.found ? 'search' : s.duel.line in TWISTS ? 'twist' : 'duel';
   if (s.scene === 'finale') return 'case';
+  if (s.scene === 'office') { const o = s.office; return !inside(s) ? 'roof' : o.file ? 'arm' : o.asked.length === 3 ? 'drawer' : o.dirty ? 'crumbs' : 'ask'; }
   return null;
 }

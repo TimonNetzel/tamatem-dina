@@ -76,6 +76,9 @@ export class Part {
   }
 }
 export const group = (...kids) => { const g = new THREE.Group(); g.add(...kids); return g; };
+// Antippbare Stelle einer Szene
+export const spot = (id, x, y, z, r, extra = {}) => ({ id, p: new THREE.Vector3(x, y, z), r, ...extra });
+export const ease = (a, b, k) => a + (b - a) * k;
 export const at = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); return o; };
 
 export function textTexture(text, { w = 512, h = 96, font = '56px Lalezar', color = '#3a2310', bg = null, rtl = false } = {}) {

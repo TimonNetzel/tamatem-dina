@@ -6,7 +6,7 @@ import * as T from '../src/copy.js';
 const seen = new Set(), run = (s, ...a) => a.reduce((x, y) => { const r = G.step(x, y); r.say.forEach((k) => seen.add(k)); return r.s; }, s);
 const tap = (id) => ({ type: 'tap', id }), shake = { type: 'shake' }, start = { type: 'start' };
 const begun = () => run(G.fresh(), start, { type: 'intro' });
-const lamp = (level) => ({ type: 'lamp', level }), ask = (q) => ({ type: 'ask', q }), show = (e) => ({ type: 'show', e }), answer = (key) => ({ type: 'answer', key }), prove = (e) => ({ type: 'prove', e });
+const lamp = (level) => ({ type: 'lamp', level }), ask = (q) => ({ type: 'ask', q }), show = (e) => ({ type: 'show', e }), answer = (key) => ({ type: 'answer', key }), prove = (e) => ({ type: 'prove', e }), quiz = (q) => ({ type: 'quiz', q }), open = (d) => ({ type: 'open', d }), fix = (w) => ({ type: 'fix', with: w });
 const toSnow = () => run(begun(), tap('moon'), tap('tracks'), shake, shake, tap('ice'), tap('king'), tap('snowman'), { type: 'intro' });
 const toAunt = () => run(toSnow(), lamp(2), ask('where'), show('tracks'), lamp(1), ask('saw'), show('king'), lamp(2), ask('said'), show('file'), { type: 'intro' });
 function solve(s) { // ein gezielter Zug Richtung Ende
@@ -14,9 +14,10 @@ function solve(s) { // ein gezielter Zug Richtung Ende
   if (s.scene === 'square') { const g = G.goal(s); return g === 'tracks' ? run(s, tap('moon'), tap('tracks')) : g === 'file' ? run(s, s.ice < 2 ? shake : tap('ice')) : run(s, tap(g === 'king' ? 'king' : 'snowman')); }
   if (s.scene === 'snow') { const q = G.question(s); return s.snow.puddle ? run(s, shake) : s.snow.claim ? run(s, show(G.PROOF[q])) : run(s, lamp(2 - s.snow.warm), ask(q)); }
   if (s.scene === 'finale') return run(s, prove(G.CASE.find((e) => !s.proof.includes(e))));
+  if (s.scene === 'office') { const o = s.office; return !G.inside(s) ? run(s, o.roof ? tap('roof') : shake) : o.file ? run(s, fix('icing')) : o.asked.length === 3 ? run(s, open(G.RIGHT)) : run(s, o.dirty ? shake : quiz(G.TOPICS.find((q) => !o.asked.includes(q)))); }
   const d = s.duel; return d.found ? run(s, answer(G.TWISTS[d.line] || (d.known.includes(d.line) ? d.line : 'ask'))) : run(s, shake);
 }
-const finish = (s, max = 60) => { let n = 0; while (s.scene !== 'end' && n++ < max) s = solve(s); return [s, n]; };
+const finish = (s, max = 80) => { let n = 0; while (s.scene !== 'end' && n++ < max) s = solve(s); return [s, n]; };
 
 test('Dorfplatz: drei Hinweise in jeder Reihenfolge, danach spricht man den Schneemann selbst an', () => {
   const parts = { t: [tap('moon'), tap('tracks')], i: [shake, shake, tap('ice')], k: [tap('king')] };
@@ -40,18 +41,45 @@ test('Tante: Schütteln löst die Karte, Fragen lehrt die Antwort, alte Antworte
   let s = toAunt(); assert.equal(G.goal(s), 'search'); assert.deepEqual(G.step(s, answer('ask')).say, []); s = run(s, shake); assert.ok(s.duel.found);
   for (const k of ['um', 'xmas']) { const r = G.step(s, answer(k)); assert.deepEqual(r.say, ['du.' + k]); assert.equal(r.s.duel.line, 'hard'); }
   let n = 0; while (s.scene === 'aunt' && n++ < 30) { assert.ok(G.answers(s).length <= 5); s = solve(s); }
-  assert.equal(s.scene, 'finale'); assert.equal(n, 8); assert.deepEqual(s.evidence, G.EVIDENCE);
+  assert.equal(s.scene, 'finale'); assert.equal(n, 8); assert.deepEqual(s.evidence, G.BOARD);
 });
 test('Finale: nur die drei passenden Beweise zählen', () => {
   let s = toAunt(); while (s.scene === 'aunt') s = solve(s); s = run(s, { type: 'intro' });
-  assert.deepEqual(run(s, prove('file'), prove('king')).proof, []); s = run(s, prove('map'), prove('tracks')); assert.equal(s.scene, 'finale'); assert.equal(run(s, prove('statement')).scene, 'end');
+  assert.deepEqual(run(s, prove('file'), prove('king')).proof, []); s = run(s, prove('map'), prove('tracks')); assert.equal(s.scene, 'finale'); s = run(s, prove('statement')); assert.equal(s.scene, 'office'); assert.equal(G.goal(s), 'roof'); assert.ok(!s.intro);
+});
+const toYard = () => { let s = toAunt(); while (s.scene !== 'office') s = solve(s); return run(s, { type: 'intro' }); }, toRoom = () => run(toYard(), shake, tap('roof'), { type: 'intro' });
+test('Kanzlei: Das Dach löst sich nur durch Schütteln, drinnen gibt es andere Stellen als draußen', () => {
+  let s = toYard(); assert.deepEqual(G.step(s, tap('roof')).say, ['of.roof0']); assert.equal(run(s, tap('roof')).office.roof, 0); assert.deepEqual(G.step(s, tap('lawyer')).say, []);
+  s = run(s, shake); assert.equal(s.office.roof, 1); const r = G.step(s, tap('roof')); assert.ok(G.inside(r.s)); assert.ok(!r.s.intro); s = run(r.s, { type: 'intro' }); assert.ok(s.office.dirty); assert.equal(G.goal(s), 'crumbs'); assert.deepEqual(G.step(s, tap('door')).say, []);
+});
+test('Kanzlei: Alte Krümel verdecken neue Lügen, jede Fragenfolge führt zu genau einer Schublade', () => {
+  const s0 = toRoom(); assert.deepEqual(run(s0, quiz('row')).office.asked, []);
+  for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) { let s = s0, shakes = 0;
+    for (const i of order) { const q = G.TOPICS[i]; if (s.office.dirty) { s = run(s, shake); shakes++; } assert.deepEqual(G.step(s, open(G.RIGHT)).say, [], 'erst alle drei Fragen'); s = run(s, quiz(q)); assert.equal(s.office.dirty, G.LIES.includes(q)); assert.equal(T.LINES['of.ask.' + q].some((l) => l[1] === 'crumbs'), G.LIES.includes(q), 'Krümel im Bild genau bei Lügen'); }
+    assert.ok(shakes >= 2); assert.equal(G.goal(s), 'drawer'); }
+  const other = { top: 'bottom', bottom: 'top', heart: 'star', star: 'heart', red: 'white', white: 'red' }, want = G.TOPICS.map((q) => G.LIES.includes(q) ? other[G.SAID[q]] : G.SAID[q]);
+  assert.deepEqual(G.DRAWERS.map((d, i) => d.join() === want.join() ? i : -1).filter((i) => i >= 0), [G.RIGHT]); assert.equal(new Set(G.DRAWERS.map((d) => d.join())).size, 8);
+  assert.equal(G.DRAWERS.findIndex((d) => d.join() === G.TOPICS.map((q) => G.SAID[q]).join()), 5, 'wörtlich geglaubt: eigener Gag'); assert.deepEqual(T.HINTS.drawer[2][0], 'Oben, Herz, weiß.');
+});
+test('Kanzlei: falsche Schubladen und Klebstoffe kosten nichts, Zuckerguss beendet das Level', () => {
+  let s = toRoom(); while (s.office.asked.length < 3) s = solve(s);
+  for (let d = 0; d < 8; d++) if (d !== G.RIGHT) { const r = G.step(s, open(d)); assert.deepEqual(r.say, ['of.d' + d]); assert.deepEqual(r.s, s); }
+  s = run(s, open(G.RIGHT)); assert.equal(G.goal(s), 'arm'); for (const w of ['bandage', 'snow', 'wax']) assert.deepEqual(run(s, fix(w)), s);
+  s = run(s, shake); assert.ok(s.office.file); s = run(s, fix('icing')); assert.equal(s.scene, 'end'); assert.deepEqual(s.evidence, G.EVIDENCE); assert.ok(G.valid(s));
+});
+test('Wachtmeister trägt in der Kanzlei immer einen Verband mehr als im Finale', () => { for (let shakes = 0; shakes < 9; shakes++) assert.equal(G.injuries({ scene: 'office', shakes }), G.injuries({ scene: 'finale', shakes }) + 1); });
+test('Spielstände der zweiten Fassung laufen weiter, auch vom bisherigen Ende aus', () => {
+  const v2 = (s) => { const { office, ...o } = structuredClone(s); return { ...o, v: 2 }; }; let s = begun(), n = 0;
+  while (s.scene !== 'office') { const m = G.migrate(v2(s)); assert.ok(G.valid(m)); assert.deepEqual(m, s); s = solve(s); n++; }
+  const old = { ...v2(s), scene: 'end', intro: false, gudrun: ['square', 'snow', 'aunt'] }, m = G.migrate(JSON.parse(JSON.stringify(old))); assert.ok(n > 15); assert.ok(G.valid(m)); assert.equal(m.scene, 'office'); assert.equal(m.shakes, old.shakes); assert.deepEqual(m.evidence, G.BOARD); assert.deepEqual(m.gudrun, old.gudrun);
+  assert.deepEqual(G.step(m, { type: 'intro' }).say, ['of.intro']); assert.equal(finish(m)[0].scene, 'end');
 });
 test('Zufälliges Spiel: jeder erreichte Stand ist gültig, jede Ausgabe hat Text, kein Stand ist unlösbar', () => {
   seen.clear(); let seed = 7; const rnd = (n) => Math.floor((seed = (seed * 16807) % 2147483647) / 2147483647 * n);
   for (let g = 0; g < 400; g++) {
-    let s = run(G.fresh(), start, { type: 'intro' }); for (let i = rnd(28); i > 0 && s.scene !== 'end'; i--) s = solve(s);
+    let s = run(G.fresh(), start, { type: 'intro' }); for (let i = rnd(42); i > 0 && s.scene !== 'end'; i--) s = solve(s);
     for (let i = 0, m = rnd(300); i < m && s.scene !== 'end'; i++) {
-      const spots = [...(G.SPOTS[s.scene] || []), 'gudrun'], all = [tap(spots[rnd(spots.length)]), lamp(rnd(4)), ask(G.QUESTIONS[rnd(3)]), show(G.CLUES[rnd(3)]), answer(G.answers(s)[rnd(G.answers(s).length)]), prove(G.EVIDENCE[rnd(5)]), { type: 'intro' }]; if (rnd(6) === 0) all.push(shake, shake);
+      const spots = [...(G.spotsOf(s) || []), 'gudrun'], all = [tap(spots[rnd(spots.length)]), lamp(rnd(4)), ask(G.QUESTIONS[rnd(3)]), show(G.CLUES[rnd(3)]), answer(G.answers(s)[rnd(G.answers(s).length)]), prove(G.EVIDENCE[rnd(6)]), quiz(G.TOPICS[rnd(3)]), open(rnd(8)), fix(G.FIXES[rnd(4)]), { type: 'intro' }]; if (rnd(6) === 0) all.push(shake, shake);
       const r = G.step(s, all[rnd(all.length)]); s = r.s; for (const id of r.say) { assert.ok(T.LINES[id], id); seen.add(id); } assert.ok(G.valid(JSON.parse(JSON.stringify(s)))); if (G.goal(s)) assert.ok(T.HINTS[G.goal(s)].length === 3, G.goal(s));
     }
     assert.equal(finish(s)[0].scene, 'end', 'Partie ' + g);
@@ -62,18 +90,18 @@ test('Spielstände des ersten Prototyps laufen ohne Neustart weiter', () => {
   const old = (o) => ({ v: 1, scene: 'square', intro: true, shakes: 2, moon: true, ice: 1, evidence: ['tracks'], gudrun: ['square'], coldN: 1, snow: { lamp: 0, melt: 0, puddle: false, got: [], rebuilt: false }, duel: { known: [], score: 0, turn: 0, line: 'hard' }, ...o });
   const E3 = ['tracks', 'file', 'king'], E4 = [...E3, 'statement'], sn = { lamp: 2, melt: 3, puddle: false, got: ['said', 'where'], rebuilt: true };
   for (const o of [old({}), old({ ice: 2, evidence: ['file', 'king'] }), old({ scene: 'snow', evidence: E3, snow: sn }), old({ scene: 'snow', evidence: E3, snow: { ...sn, melt: 4, puddle: true, got: [] } }), old({ scene: 'aunt', intro: false, evidence: E4 }),
-    old({ scene: 'aunt', evidence: E4, duel: { known: ['hard', 'jumper', 'tired', 'changed'], score: 2, turn: 7, line: 'changed' } }), old({ scene: 'aunt', evidence: E4, duel: { known: ['hard', 'jumper'], score: 4, turn: 8, line: 'hard2' } }), old({ scene: 'finale', intro: false, evidence: G.EVIDENCE }), old({ scene: 'end', intro: false, evidence: G.EVIDENCE })]) {
-    const s = G.migrate(o); assert.ok(G.valid(s), JSON.stringify(o)); assert.equal(s.scene, o.scene); assert.deepEqual(s.evidence, o.evidence); assert.equal(finish(s)[0].scene, 'end');
+    old({ scene: 'aunt', evidence: E4, duel: { known: ['hard', 'jumper', 'tired', 'changed'], score: 2, turn: 7, line: 'changed' } }), old({ scene: 'aunt', evidence: E4, duel: { known: ['hard', 'jumper'], score: 4, turn: 8, line: 'hard2' } }), old({ scene: 'finale', intro: false, evidence: G.BOARD }), old({ scene: 'end', intro: false, evidence: G.BOARD })]) {
+    const s = G.migrate(o); assert.ok(G.valid(s), JSON.stringify(o)); assert.equal(s.scene, o.scene === 'end' ? 'office' : o.scene); assert.deepEqual(s.evidence, o.evidence); assert.equal(finish(s)[0].scene, 'end');
   }
   assert.ok(!G.valid(G.migrate({ v: 1, scene: 'x', snow: { got: [] }, duel: { known: [] }, evidence: [] })));
 });
 test('Beschädigte Spielstände werden abgelehnt', () => {
-  for (const x of [null, {}, { ...G.fresh(), v: 3 }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
+  for (const x of [null, {}, { ...G.fresh(), v: 4 }, { ...G.fresh(), scene: 'end' }, { ...G.fresh(), office: null }, { ...G.fresh(), office: { ...G.fresh().office, file: true } }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
 });
 test('Alle Texte liegen in drei Sprachen vor, Arabisch in arabischer Schrift', () => {
   const ar = /[\u0600-\u06ff]/, tri = (a, k) => { assert.equal(a.length, 3, k); a.forEach((t) => assert.ok(typeof t === 'string' && t.trim(), k)); if (a[2] !== '…' && (T.LANGS.includes('ar') || !['dina', 'tam'].includes(k))) assert.match(a[2], ar, k); }; // Namen einer rein deutschen Besetzung brauchen keine arabische Form
   for (const [k, ls] of Object.entries(T.LINES)) for (const l of ls) { if (l[0] === '@') { assert.equal(l.length, 2); continue; } assert.ok(T.NAMES[l[0]], k); tri(l.slice(1), k); }
-  for (const o of [T.NAMES, T.DUEL_LINES, T.ANSWERS, T.ASK, T.SPOT_NAMES, T.UI]) for (const [k, a] of Object.entries(o)) tri(a, k);
+  for (const o of [T.NAMES, T.DUEL_LINES, T.ANSWERS, T.ASK, T.SPOT_NAMES, T.UI, T.QUIZ, T.MARK, T.FIX]) for (const [k, a] of Object.entries(o)) tri(a, k);
   T.LAMP.forEach((a) => tri(a, 'lamp')); for (const [k, h] of Object.entries(T.HINTS)) h.forEach((a) => tri(a, k)); for (const [k, h] of Object.entries(T.EVIDENCE_TEXT)) h.forEach((a) => tri(a, k));
   for (const k of Object.keys(T.DUEL_LINES)) assert.ok(T.ANSWERS[G.TWISTS[k] || k], k);
 });

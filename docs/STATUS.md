@@ -4,6 +4,14 @@ Stand: 13. November 2026 (Animationen Level 1, Paket 1 und 2 auf Zweig `level1-a
 
 ## Weihnachtlicher 3D-Prototyp (25. Dezember 2026)
 
+**Neueste Ergänzung: Lebkuchen-Kanzlei** (Zweig `claude/jolly-sagan-7yh3s5`, aufbauend auf `claude/optimistic-dirac-pqp5kh`, nicht auf main). Vierte Schneekugel nach der Flucht der Gans, für beide Besetzungen aus denselben Quellen. Dach abheben, drei Fragen an den krümelnden Anwalt, richtige von acht Schubladen, Arm ankleben; Ende mit Hinweis auf die Geschenkefabrik. Spielstandfassung 3: Wer das bisherige Ende erreicht hatte, macht vor der Kanzlei weiter. Stürze werden in allen Kugeln neu geplant, damit Figuren nicht ineinander liegen.
+
+- **Ausgeführt:** `npm test` in `weihnachten/` mit je 22 Tests für beide Besetzungen (Logik, Texte in drei Sprachen, Migration, Laufwege, Stürze); vollständige Browserdurchläufe (Chromium headless) bei 1100, 390 und 320 px: Dina & Tamatem auf Deutsch, Englisch und Arabisch, Elke & Thomas auf Deutsch, also zwölf Läufe ohne Fehler; antippbare Stellen der Kanzlei bei allen drei Breiten; altes Ende der Fassung 2 in beiden Dateien im Browser, ohne Neustart und ohne Netzwerkzugriff; Bilder beider Fassungen angesehen, auch beim Laufen und Schütteln; `npm test` des Hauptspiels 87 von 87.
+- **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. In den Durchläufen war das Zeichnen zwischen den Standbildern ausgesetzt; Bewegungen wurden an Standbildern und berechneten Wegen geprüft, nicht als flüssiger Film.
+- **Offen:** echtes iPhone/Safari, Klang der neuen Geräusche (erzeugt, nicht angehört), muttersprachliche Prüfung der neuen englischen und arabischen Witze, Humorurteil, Spielzeit.
+
+Die folgenden Absätze beschreiben den Stand davor.
+
 Eigenständiges Nebenprojekt in `weihnachten/` („Wer hat Weihnachten geschüttelt?“), Zweig `claude/optimistic-dirac-pqp5kh`, nicht auf main. `dist/`, Spielstände und Veröffentlichung des Hauptspiels sind unverändert. Drei Schneekugeln, offenes Ende, Deutsch/Englisch/Ägyptisch-Arabisch. Aufbau: [../weihnachten/README.md](../weihnachten/README.md), Humorregeln: [../weihnachten/HUMOR.md](../weihnachten/HUMOR.md).
 
 Zweite Fassung nach Nutzerrückmeldung: Figuren laufen um Hindernisse herum, Rätsel sind am Bild ablesbar und nutzen die Beweise, Fallwichtiges wird ernst gesagt. Spielstände der ersten Fassung laufen weiter.

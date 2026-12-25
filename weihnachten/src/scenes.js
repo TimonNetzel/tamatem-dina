@@ -1,13 +1,13 @@
-// Die drei Schneekugeln. Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
+// Die Schneekugeln (die Kanzlei steht in office.js). Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
 import * as THREE from 'three';
-import { Part, group, at, glow } from './kit.js';
+import { Part, group, at, glow, spot, ease } from './kit.js';
+import { officeHouse } from './office.js';
 import * as A from './actors.js';
 import { space } from './nav.js';
 import { temper } from './state.js';
 
 const PI = Math.PI, W = '#f3f7ff';
 export const pol = (deg, r) => [Math.sin(deg * PI / 180) * r, Math.cos(deg * PI / 180) * r];
-const ease = (a, b, k) => a + (b - a) * k;
 
 function house({ wall, roof, wood = '#5d3c20', w = 1.35, d = 1.15, chimney = false, sign = false }) {
   const h = 1.05, b = new Part();
@@ -37,8 +37,6 @@ function tree() {
   b.cyl(0.03, 0.03, 0.12, '#e9b43c', [0, 2.5, 0]);
   return group(b.mesh(), g.mesh(), l.mesh({ material: glow, outline: false, shadow: false }));
 }
-
-const spot = (id, x, y, z, r, extra = {}) => ({ id, p: new THREE.Vector3(x, y, z), r, ...extra });
 
 // Finale: Mit jedem richtigen Beweis steht die Verdächtige ein Stück näher
 export const SNEAK = [[1.95, 0.35], [-1.72, 0.55], [1.55, 1.1], [0.12, 1.42]], AWAY = [2.62, 0.8];
@@ -100,7 +98,7 @@ export function square(finale = false) {
   S.space = space({ round: 3.2, obs }); const iceObs = obs.find((o) => o.id === 'ice');
   S.sync = (st) => {
     S.moonLow = finale || st.moon; S.iceGoal = [0, 0.28, 1][st.ice]; if (iceObs) { const q = Math.min(1, S.iceGoal * 1.8); iceObs.x = ease(ix, jx, q); iceObs.z = ease(iz, jz, q); }
-    if (finale && S.sneak === undefined) { S.sneak = st.scene === 'end' ? 3 : st.proof.length; actors.gudrun.place(...SNEAK[S.sneak], S.sneak === 3 ? 0 : 0.6); if (st.scene === 'end') S.gone = true; if (S.gone) { actors.gudrun.place(...AWAY, 1.25); actors.gudrun.light.visible = true; } }
+    if (finale && S.sneak === undefined) { S.sneak = st.proof.length; actors.gudrun.place(...SNEAK[S.sneak], S.sneak === 3 ? 0 : 0.6); }
   };
   S.snap = () => { S.moonK = S.moonLow ? 1 : 0; S.iceK = S.iceGoal; };
   S.update = (dt) => {
@@ -197,4 +195,4 @@ export function auntRoom() {
   S.act = (n) => { if (n === 'mapout') S.cardGoal = 1; if (n === 'stand') S.go('aunt', -0.98, -0.35, 0.5); if (n === 'jaw') { actors.aunt.jammed = true; actors.aunt.parts.jaw.position.y = actors.aunt.parts.jawY - 0.24; } if (n === 'shiver') S.shiver = 5; };
   return S;
 }
-export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), title: () => square(false), end: () => square(true) };
+export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), office: officeHouse, title: () => square(false) };
