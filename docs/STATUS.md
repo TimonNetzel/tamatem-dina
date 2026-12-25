@@ -6,7 +6,7 @@ Stand: 13. November 2026 (Animationen Level 1, Paket 1 und 2 auf Zweig `level1-a
 
 **Neueste Ergänzung: Kamin** (Zweig `claude/gracious-knuth-59qq03`, aufbauend auf `claude/upbeat-darwin-1s0fvq`, nicht auf main). Sechste Schneekugel für beide Besetzungen aus denselben Quellen. Ruß abschütteln, durch vier Klappen in frühere Kugeln die Butter aus der Kanzlei holen und an der Verhörlampe weich machen, den Sack herausschütteln, mit vier Trittsteinen die Tatnacht ordnen, den Schneedeckel sprengen. Man sieht den Weihnachtsmann zum ersten Mal ganz. Ende: Er und das geschlossene Paket sitzen im Schlitten, es fehlt nur jemand, der zieht. Spielstandfassung 5: Ein Ende der Fassung 4 geht im Kamin weiter, eines der Fassung 3 in der Fabrik, eines der Fassung 1 oder 2 in der Kanzlei. `dist/` ist unverändert.
 
-- **Zwischenstand:** Die vollständigen Browserläufe sind noch nicht abgeschlossen. Drei kleine Textkorrekturen in `src/` sind in den beiden HTML-Dateien noch nicht enthalten.
+- **Zwischenstand:** Die vollständigen Browserläufe sind noch nicht abgeschlossen.
 - **Ausgeführt:** `npm test` mit je 37 Tests für beide Besetzungen; 20 alte Spielstände im Browser (Ende der Fassungen 1 bis 5, laufend und als weitester Stand, beide Dateien) ohne Neustart und ohne Netzwerkzugriff.
 - **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. Zwischen den Standbildern war das Zeichnen ausgesetzt; Bewegungen wurden an Einzelbildern und berechneten Wegen geprüft, nicht als flüssiger Film.
 - **Nicht ausgeführt:** Tests des Hauptspiels, da `dist/` unverändert ist.
