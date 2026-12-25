@@ -1,0 +1,59 @@
+:root{color-scheme:dark;--wine:#6f0f2b;--deep:#2b0410;--ink:#1d1420;--paper:#fffdf8;--star:#ffd24a;--ice:#cfe6fb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--wine);color:var(--paper);font:500 17px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}#stage:active{cursor:grabbing}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;min-height:46px;padding:6px 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){button:hover{background:var(--ice)}#garland:hover{background:none}}button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+button.big{background:var(--star);font:400 23px/1 Lalezar,"Baloo Bhaijaan 2",sans-serif;min-height:52px;padding:8px 24px}button.big:hover{background:#ffe07f}
+button.soft{background:transparent;color:inherit;border-color:currentColor}
+button:disabled{cursor:default;opacity:.55}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:12px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:2}
+header button{pointer-events:auto}
+#garland{background:none;border:0;padding:4px;display:flex;gap:7px;margin-inline-end:auto}
+#menu{width:46px;padding:0;display:grid;place-items:center;margin-inline-start:auto}
+#menu svg,.round svg{width:24px;height:24px;display:block}
+.orn{display:block;width:26px;height:32px;position:relative;flex:none}
+.orn:before{content:"";position:absolute;left:0;bottom:0;width:26px;height:26px;border-radius:50%;border:2.5px dashed #ffffff88}
+.orn:after{content:"";position:absolute;left:9px;top:0;width:8px;height:8px;border-radius:3px 3px 0 0;background:#ffffff66}
+.orn.on:before{border:2.5px solid var(--ink);background:radial-gradient(circle at 32% 30%,#fff 0 12%,transparent 14%),var(--c,#ffd24a)}.orn.on:after{background:#e0ac3a}
+.orn[data-e=tracks]{--c:#7fc4f0}.orn[data-e=file]{--c:#ff8f9c}.orn[data-e=king]{--c:#ffd24a}.orn[data-e=statement]{--c:#eef4ff}.orn[data-e=map]{--c:#6fcf97}
+.orn.pop{animation:pop .7s cubic-bezier(.3,1.8,.5,1)}@keyframes pop{0%{transform:translateY(40vh) scale(4)}60%{transform:scale(1.5)}100%{transform:none}}
+#title{position:fixed;z-index:1;inset:0 0 auto;padding:clamp(14px,3.5vh,44px) 20px 0;text-align:center;pointer-events:none}
+h1,h2{font-family:Lalezar,"Baloo Bhaijaan 2",sans-serif;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,min(10.5vw,8.6vh),76px);line-height:1;text-shadow:0 3px 0 var(--ink)}
+#sub{margin:6px 0 0;font-size:18px;font-weight:600;color:#ffe3ea}
+#panel{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);padding:0 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center}
+#panel.wait{height:120px;pointer-events:none}
+.bubble{position:relative;display:block;width:100%;text-align:start;border-radius:24px;padding:14px 20px 16px;min-height:118px;font-weight:500;color:var(--ink);background:var(--paper);border:3px solid var(--ink)}
+button.bubble:hover{background:var(--paper)}button.bubble:active{transform:none}
+.bubble:before{content:"";position:absolute;top:-17px;left:50%;margin-left:-14px;width:28px;height:18px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bubble:after{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;width:20px;height:14px;background:var(--paper);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.who{display:block;font:400 20px/1.2 Lalezar,"Baloo Bhaijaan 2",sans-serif;color:var(--w,#7d1230)}
+.txt{display:block;font-size:clamp(18px,2.4vw,21px);line-height:1.35;padding-inline-end:70px;text-wrap:pretty}
+.still{min-height:0;padding-block:12px}.still .txt{padding:0}
+.more{position:absolute;inset-inline-end:16px;bottom:10px;font-size:15px;font-weight:700;color:#7d1230;text-decoration:underline;text-underline-offset:3px}
+.w-dina{--w:#a83f26}.w-tam{--w:#1b5f62}.w-rentier{--w:#2b4a80}.w-king{--w:#6d2a68}.w-snowman{--w:#2c6d9e}.w-santa{--w:#b32036}.w-elf{--w:#2c7340}.w-aunt{--w:#1a6058}.w-gudrun{--w:#b65a07}.w-door{--w:#5d3c20}
+.goal{margin:0;font-weight:600;text-align:center;text-wrap:balance;background:#2b0410d9;border-radius:14px;padding:5px 16px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}.round{width:50px;min-height:50px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.bar button:not(.round){padding-inline:clamp(5px,2.4vw,20px);flex:none;white-space:nowrap}
+.langs,.spots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{border-radius:999px}.chip[aria-pressed=true]{background:var(--ice);box-shadow:inset 0 0 0 2px var(--ink)}
+.answers{display:grid;gap:7px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.answer{text-align:start;line-height:1.25;border-radius:14px}
+.answer.done{text-decoration:line-through;background:var(--ice);opacity:.8}
+.lamp{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:0}.heat{border-radius:0;padding:4px;margin-inline-start:-2.5px;background:#5b6b7c;color:#fff}.heat:first-child{border-start-start-radius:16px;border-end-start-radius:16px;margin:0}.heat:last-child{border-start-end-radius:16px;border-end-end-radius:16px}
+.heat[aria-pressed=true].h0{background:var(--ice);color:var(--ink)}.heat[aria-pressed=true].h1{background:#ffe9a8;color:var(--ink)}.heat[aria-pressed=true].h2{background:#ffc23d;color:var(--ink)}.heat[aria-pressed=true].h3{background:#ff6f3d;color:var(--ink)}.heat:not([aria-pressed=true]):hover{background:#74869a}
+.card,#sheet{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:26px;padding:20px 22px;display:grid;gap:12px}
+.card{width:100%;max-width:560px}.card h2,#sheet h2{font-size:32px;line-height:1.05}.card p,#sheet p{margin:0}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;font-size:16px}dd{margin:0;font-weight:700}
+dialog{border:0;background:none;padding:14px;width:min(520px,100%);max-width:none;max-height:100%;color:inherit}dialog::backdrop{background:#2b0410b8}
+#sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#sheet li{display:flex;gap:12px}#sheet li strong{display:block;font:400 20px/1.15 Lalezar,sans-serif}
+.letter-text{white-space:pre-line}#sheet.letter{border-radius:4px;transform:rotate(-1.5deg)}.spots{justify-content:flex-start}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#load,#nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:20px;pointer-events:none}
+@media(min-width:900px){#panel.side{left:auto;inset-inline-end:14px;transform:none;width:432px;bottom:0}.side .bubble:before{left:auto;inset-inline-start:-15px;top:26px;margin:0;width:18px;height:26px;clip-path:polygon(0 50%,100% 0,100% 100%)}.side .bubble:after{left:auto;inset-inline-start:-9px;top:29px;margin:0;width:14px;height:20px;clip-path:polygon(0 50%,100% 0,100% 100%)}[dir=rtl] .side .bubble:before,[dir=rtl] .side .bubble:after{transform:scaleX(-1)}.side .answers{grid-template-columns:1fr}.side .still .txt{font-size:23px}.side .bar{gap:6px}.side .bar button:not(.round){padding-inline:11px}}
+@media(max-height:560px){.bubble{min-height:86px;padding-block:8px 10px}.goal{font-size:15px}#sub{display:none}h1{font-size:34px}#panel{gap:6px}button{min-height:44px}}
+@media(max-width:420px){.bar{gap:5px}.bar button{font-size:15px}.bar button.big{font-size:19px}.round{width:46px;min-height:46px}}
+@media(max-width:360px){.bar{gap:4px}.bar button{font-size:13px}.bar button.big{font-size:16px}.round{width:44px;min-height:44px}#panel{padding-inline:10px}}
+@media(max-height:680px){.side .bubble~.goal{display:none}.side{gap:7px!important}.answer{min-height:44px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.orn.pop{animation:none}button:active{transform:none}}

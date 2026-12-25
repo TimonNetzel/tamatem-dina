@@ -2,6 +2,14 @@
 
 Stand: 13. November 2026 (Animationen Level 1, Paket 1 und 2 auf Zweig `level1-animationen`, siehe die nächsten beiden Abschnitte; Hofpilot Level 2 mit Format 11 auf main). Veröffentlicht bleibt der Stand vom 15. Oktober 2026. Entwicklungsfassung **0.10** enthält alle sieben vollständigen dreisprachigen Level von „Die Lumenblüte“ bis „Die letzte Ausgabe“. Tamatem wächst von sechs bis achtzehn; Dina bleibt ungefähr dreißig und eigenständig spielbar. Technische Implementierung ist keine abgeschlossene externe Gesamtabnahme.
 
+## Weihnachtlicher 3D-Prototyp (25. Dezember 2026)
+
+Eigenständiges Nebenprojekt in `weihnachten/` („Wer hat Weihnachten geschüttelt?“), Zweig `claude/optimistic-dirac-pqp5kh`, nicht auf main. `dist/`, Spielstände und Veröffentlichung des Hauptspiels sind unverändert. Drei Schneekugeln, offenes Ende, Deutsch/Englisch/Ägyptisch-Arabisch. Aufbau: [../weihnachten/README.md](../weihnachten/README.md), Humorregeln: [../weihnachten/HUMOR.md](../weihnachten/HUMOR.md).
+
+- **Ausgeführt:** acht Logik- und Texttests; vollständige Browserdurchläufe (Chromium headless) Deutsch 1100 und 320, Arabisch 390, Englisch 320 px; Erreichbarkeit aller antippbaren Stellen; `npm test` des Hauptspiels 87 von 87.
+- **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. Zwischen den geprüften Standbildern war das Zeichnen ausgesetzt.
+- **Offen:** echtes iPhone/Safari (Flüssigkeit, Wärme, Ton), Klang (nur erzeugt, nicht angehört), muttersprachliche Prüfung der englischen und arabischen Witze, Humorurteil unbeteiligter Personen, Spielzeit.
+
 ## Animationen Level 1 · Paket 2 Übrige Szenen (13. November 2026)
 
 Zweig `level1-animationen`. Nicht auf main, nicht veröffentlicht, kein Workflow gestartet. Nutzerrückmeldung zur Pilotszene: „Passt so“ – der Garten blieb unverändert, die übrigen Szenen folgen demselben Stil. **Freigabe und Merge nach main nur auf ausdrückliche Anweisung des Nutzers.**

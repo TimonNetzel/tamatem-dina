@@ -113,3 +113,9 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Szenenwechsel blenden das vorherige Bild 0,6 s aus; der Morgen und die Bewässerung haben ihre eigene längere Überblendung statt der kurzen.
 - Alle neuen Ebenen liegen als Deckebene über dem beschnittenen Bild (16:10 auf dem Handy, Abschlussansicht); die Lage wird ohne `transform` berechnet, damit vergrößerte Ausschnitte (Überquerung) dieselbe Vergrößerung wie das Bild tragen können.
 - Station 11 (Apparatur) erhält keine neue Ebene: Die vorhandene Lichtanzeige zeigt den Rätselstand bereits; ein zusätzliches gemeinsames Flackern von Glas und Laterne würde Dinas Beobachtung vorwegnehmen.
+
+## 25. Dezember 2026 · Weihnachtlicher 3D-Prototyp
+
+- Eigenes Projekt in `weihnachten/` statt Level 8, damit Spielstände und Ton des Hauptspiels unberührt bleiben. three.js und esbuild gelten nur dort.
+- Nutzerfestlegung: Slapstick nach dem Vorbild von „Die nackte Kanone“ und „Monkey Island“; Witze müssen auch auf Englisch und Ägyptisch-Arabisch funktionieren. Deshalb je Sprache eigene Wortwitze.
+- Nutzerfestlegung: Tamatem hat glattes Haar (CANON.md).

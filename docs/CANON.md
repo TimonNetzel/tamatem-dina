@@ -14,7 +14,7 @@ Stand: Nutzerfestlegungen und Rückmeldungen bis zur Projektübergabe am 15. Okt
 
 ## Tamatem
 
-Sehr blonde Haare, braune Augenbrauen, braune Augen, hellere Haut. Die Augenbrauen bleiben auch bei platinblondem Haar braun. Er ist als Sechsjähriger sichtbar ein Kind und zugleich außergewöhnlich reif und klug. Sein Erwachsenwerden darf nicht auf die Erklärung reduziert werden, dass er erst lernen müsse, intelligent zu sein.
+Sehr blonde, glatte Haare, braune Augenbrauen, braune Augen, hellere Haut. (Glattes Haar: Nutzerfestlegung vom 25. Dezember 2026; ältere Bilder zeigen es teils zerzaust.) Die Augenbrauen bleiben auch bei platinblondem Haar braun. Er ist als Sechsjähriger sichtbar ein Kind und zugleich außergewöhnlich reif und klug. Sein Erwachsenwerden darf nicht auf die Erklärung reduziert werden, dass er erst lernen müsse, intelligent zu sein.
 
 ## Dina
 
