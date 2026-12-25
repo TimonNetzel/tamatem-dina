@@ -18,6 +18,11 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 let lang = store.get(PREF); if (!T.LANGS.includes(lang)) { const n = (navigator.language || 'de').slice(0, 2); lang = T.LANGS.includes(n) ? n : 'de'; }
 let state = G.fresh(), saved = null, soundOn = store.get(KEY + '-sound') !== 'off';
 try { const s = G.migrate(JSON.parse(store.get(KEY))); if (G.valid(s) && s.scene !== 'title') saved = s; } catch { /* unlesbarer Stand: neu beginnen */ }
+let far = null; // weitester Stand, getrennt gespeichert: Neustart und Kugelauswahl löschen ihn nicht
+try { const s = G.migrate(JSON.parse(store.get(KEY + '-weit'))); if (G.valid(s) && s.scene !== 'title') far = s; } catch { /* noch keiner */ }
+if (saved && (!far || G.reach(saved) >= G.reach(far))) far = saved;
+let talks = [], heard = true; // Kennungen der letzten Gespräche; heard: das letzte wurde zu Ende gelesen
+try { const t = JSON.parse(store.get(KEY + '-talk')); if (Array.isArray(t.ids) && t.ids.every((g) => Array.isArray(g) && g.length && g.every((id) => T.LINES[id]))) { talks = t.ids; heard = t.heard !== false; } } catch { /* noch keins */ }
 const li = () => T.LANGS.indexOf(lang), tr = (a) => a[li()], ui = (k) => tr(T.UI[k]);
 
 /* ---------- 3D-Bühne ---------- */
@@ -97,13 +102,18 @@ function camera(dt) {
 /* ---------- Dialog und Ablauf ---------- */
 let queue = [], line = null, busy = 0, gotoAfter = null, modal = null, hintLevel = 0, lookOpen = false, focusSpot = null, freshEvidence = null;
 const V3 = THREE.Vector3;
-function save() { store.set(KEY, JSON.stringify(state)); }
+function save() {
+  store.set(KEY, JSON.stringify(state)); if (state.scene === 'title') return;
+  far = !far || G.reach(state) >= G.reach(far) ? structuredClone(state) : { ...far, gudrun: G.HIDDEN.filter((k) => far.gudrun.includes(k) || state.gudrun.includes(k)) }; store.set(KEY + '-weit', JSON.stringify(far));
+}
+function saveTalk() { store.set(KEY + '-talk', JSON.stringify({ ids: talks, heard })); }
+let past = [], rew = 0, onClose = null; // past: gezeigte Zeilen des laufenden Gesprächs, rew: so viele Zeilen zurückgeblättert
 let verdict = null; // Klang erst, wenn die Kugel angekommen ist
 function act(action, opt = {}) {
   if (busy || (line && action.type !== 'intro')) return; snd.init();
   const before = state, r = G.step(state, action); state = r.s; if (action.type !== 'intro' || r.say.length) save();
   for (const f of r.fx) { const [n, v] = f.split(':'); if (n === 'goto') gotoAfter = v; if (n === 'shake') doShake(); if (n === 'sour') { snd.sfx('sour'); snd.sfx('crack'); } if (n === 'hit') snd.sfx('hit'); if (n === 'set') snd.sfx('set'); if (n === 'won' || n === 'lost') verdict = n === 'won' ? 'hit' : 'sour'; if (n === 'sneak') { stage('sneak'); snd.sfx('hop'); } if (n === 'lamp') snd.sfx('lamp'); if (n === 'letter') queue.push(['letter']); if (n === 'evidence') freshEvidence = v; }
-  const letter = queue.length ? queue.splice(0) : []; for (const id of r.say) queue.push(...T.LINES[id].map((l) => [...l])); queue.push(...letter);
+  const letter = queue.length ? queue.splice(0) : []; for (const id of r.say) queue.push(...T.LINES[id].map((l) => [...l])); queue.push(...letter); if (r.say.length) { talks = [...talks, r.say].slice(-4); heard = false; saveTalk(); }
   if (r.fx.includes('goto:end')) { gotoAfter = 'end'; }
   if (action.type === 'start') { state = r.s; gotoAfter = null; doShake(); hintLevel = 0; }
   if (!r.fx.includes('goto:' + state.scene)) { S.sync(state, queue.length > 0); injuries(); }
@@ -130,13 +140,15 @@ function doShake() {
 }
 let shakeT = 9;
 function next() {
-  stopTalk(); let l = queue.shift();
+  stopTalk(); if (rew) { rew--; say(past[past.length - 1 - rew]); return; } let l = queue.shift();
   while (l && l[0] === '@') { stage(l[1]); l = queue.shift(); }
   if (l && l[0] === 'letter') { modal = 'letter'; line = null; render(); return; }
-  if (!l) { line = null; if (state.scene === 'square' && G.ready(state)) want.yaw = -0.35; // der Schneemann soll im Bild sein
+  if (!l) { line = null; past = []; if (!heard) { heard = true; saveTalk(); } if (state.scene === 'square' && G.ready(state)) want.yaw = -0.35; // der Schneemann soll im Bild sein
     if (gotoAfter) { const g = gotoAfter; gotoAfter = null; if (stageOf(g) === stageKey) { want.focus = null; render(); } else transition(g); return; } want.focus = null; S.sync(state); if (freshEvidence) { snd.sfx('evidence'); popEvidence(); } render(); afterStage(); return; }
-  line = l; const [who] = l; const a = actorOf(who); if (a) a.talking = true; focusOn(who, a); snd.speak(who, tr(l.slice(1))); render();
+  past.push(l); say(l);
 }
+function say(l) { line = l; const [who] = l, a = actorOf(who); if (a) a.talking = true; focusOn(who, a); snd.speak(who, tr(l.slice(1))); render(); }
+function goBack() { if (!line || rew >= past.length - 1) return; stopTalk(); rew++; say(past[past.length - 1 - rew]); } // zeigt nur den Text noch einmal, Handlung und Entscheidungen bleiben
 const actorOf = (who) => S.actors[who.startsWith('gu_') ? 'gudrun' : who];
 function stopTalk() { for (const a of Object.values(S.actors)) a.talking = false; }
 function focusOn(who, a) {
@@ -162,14 +174,14 @@ function render() {
   $('menu').setAttribute('aria-label', ui('menu')); $('menu').title = ui('menu');
   const p = $('panel'), keep = document.activeElement?.id; p.className = ''; p.replaceChildren();
   if (line) {
-    p.className = 'talk'; const b = el('button', 'bubble', null, () => next()); b.id = 'next'; const n = el('strong', 'who w-' + (line[0].startsWith('gu_') ? 'gudrun' : line[0]), tr(T.NAMES[line[0]])), t = el('span', 'txt', tr(line.slice(1)).replace('{n}', state.shakes)); b.append(n, t, el('span', 'more', ui('next'))); p.append(b); $('live').textContent = `${n.textContent}: ${t.textContent}`; b.focus({ preventScroll: true });
+    p.className = 'talk'; const b = el('div', 'bubble'), n = el('strong', 'who w-' + (line[0].startsWith('gu_') ? 'gudrun' : line[0]), tr(T.NAMES[line[0]])), t = el('span', 'txt', tr(line.slice(1)).replace('{n}', state.shakes)), nav = el('div', 'nav'), fw = bt('next', ui('next'), () => next()), bw = bt('back', ui('back'), goBack); fw.insertAdjacentHTML('beforeend', arrow('M9 5l7 7-7 7')); bw.insertAdjacentHTML('afterbegin', arrow('M15 5l-7 7 7 7')); if (rew < past.length - 1) nav.append(bw); nav.append(fw); b.append(n, t, nav); p.append(b); $('live').textContent = `${n.textContent}: ${t.textContent}`; (keep === 'back' && $('back') || fw).focus({ preventScroll: true });
   } else if (busy) { p.className = 'wait'; }
   else if (state.scene === 'title') {
     const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.id = 'lang-' + k; b.setAttribute('aria-pressed', k === lang); row.append(b); });
-    if (saved) { const b = el('button', 'big', ui('resume'), () => { snd.init(); state = saved; saved = null; if (stageOf(state.scene) === stageKey) { S.sync(state); S.snap(); injuries(); render(); afterStage(); } else transition(state.scene); }); b.id = 'resume'; p.append(b, bt('start', ui('restart'), begin, 'soft')); }
-    else p.append(bt('start', ui('start'), begin, 'big')); p.append(row);
+    if (saved) { const b = el('button', 'big', ui('resume'), () => { snd.init(); if (!heard) { modal = 'said'; onClose = () => { heard = true; saveTalk(); $('resume').click(); }; render(); return; } state = saved; saved = null; if (stageOf(state.scene) === stageKey) { S.sync(state); S.snap(); injuries(); render(); afterStage(); } else transition(state.scene); }); b.id = 'resume'; p.append(b, bt('start', ui('restart'), () => { modal = 'restart'; render(); }, 'soft')); }
+    else p.append(bt('start', ui('start'), begin, 'big')); if (far) p.append(bt('globes', ui('globes'), () => { modal = 'globes'; render(); }, 'soft')); p.append(row);
   } else if (state.scene === 'end') {
-    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', '', ui('endText'))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / ${G.HIDDEN.length}`], ['st_shakes', state.shakes], ['st_injuries', G.injuries(state)]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } c.append(dl, bt('again', ui('again'), restart, 'big')); p.append(c);
+    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', '', ui('endText'))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / ${G.HIDDEN.length}`], ['st_shakes', state.shakes], ['st_injuries', G.injuries(state)]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } c.append(dl, bt('again', ui('globes'), () => { modal = 'globes'; render(); }, 'big')); p.append(c);
   } else controls(p);
   if (keep && !line && $(keep)) $(keep).focus({ preventScroll: true });
   drawModal();
@@ -219,23 +231,35 @@ function factory(p) {
   p.append(row, bt('slip', ui('slip'), () => { modal = 'slip'; render(); }, 'slipbtn'));
 }
 function drawModal() {
-  const d = $('modal'); if (!modal) { if (d.open) d.close(); return; } const c = $('sheet'); c.replaceChildren(); c.className = modal;
+  const d = $('modal'); if (!modal) { if (d.open) d.close(); return; } const c = $('sheet'); c.replaceChildren(); c.className = 'm-' + modal; // mit Vorsatz, damit Regeln für den Inhalt nicht die Karte treffen
   const close = bt('close', ui('close'), closeModal, 'big');
   if (modal === 'letter') { c.append(el('h2', '', ui('letterTitle')), el('p', 'letter-text', ui('letter')), close); }
   if (modal === 'slip') { c.append(el('h2', '', tr(T.EVIDENCE_TEXT.slip[0]))); const l = el('dl', 'slip'); for (const [k, v] of Object.values(T.SLIP)) l.append(el('dt', '', tr(k)), el('dd', '', tr(v))); c.append(l, close); }
   if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x)))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
   if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
   if (modal === 'evidence') { c.append(el('h2', '', ui('evidence'))); if (!state.evidence.length) c.append(el('p', '', ui('noEvidence'))); const u = el('ul'); for (const e of state.evidence) { const [n, t] = T.EVIDENCE_TEXT[e], i = el('li'), o = el('span', 'orn on'); o.dataset.e = e; const w = el('div'); w.append(el('strong', '', tr(n)), el('span', '', tr(t))); i.append(o, w); u.append(i); } c.append(u, close); }
-  if (modal === 'menu') { c.append(el('h2', '', ui('menu'))); const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.setAttribute('aria-pressed', k === lang); row.append(b); }); c.append(row, bt('sound', `${ui('sound')}: ${ui(soundOn ? 'on' : 'off')}`, () => { soundOn = !soundOn; store.set(KEY + '-sound', soundOn ? 'on' : 'off'); snd.init(); snd.setOn(soundOn); drawModal(); $('sound').focus(); }, 'soft')); if (state.scene !== 'title') c.append(bt('restart', ui('restart'), restart, 'soft')); c.append(close); }
+  if (modal === 'said') { // im laufenden Gespräch nur, was schon zu sehen war; nach einer Unterbrechung nur das abgebrochene
+    if (onClose) close.textContent = ui('resume'); c.append(el('h2', '', ui(onClose ? 'missed' : 'said'))); const text = (ids) => ids.flatMap((id) => T.LINES[id].filter((l) => l[0] !== '@')), groups = (onClose ? talks.slice(-1) : talks).map(text); if (line) groups.splice(-1, 1, past);
+    const u = el('ul', 'said'); groups.forEach((g, i) => { if (i) u.append(el('li', 'gap')); for (const l of g) { const li = el('li'), w = el('div'); w.append(el('strong', 'who w-' + (l[0].startsWith('gu_') ? 'gudrun' : l[0]), tr(T.NAMES[l[0]])), el('span', '', tr(l.slice(1)).replace('{n}', (saved || state).shakes))); li.append(w); u.append(li); } }); u.tabIndex = 0; c.append(u, close); requestAnimationFrame(() => { u.scrollTop = onClose ? 0 : u.scrollHeight; });
+  }
+  if (modal === 'globes') {
+    const now = G.reach(saved || state); c.append(el('h2', '', ui('globes')), el('p', '', ui('globesText'))); if (G.reach(far) > now) c.append(bt('far', ui('far'), () => jump(far), 'big')); const g = el('div', 'globes');
+    G.GLOBES.forEach((k, i) => { if (G.reach(far) >= i * 1000) { const b = bt('g-' + k, null, () => jump(G.enter(k, far))); b.append(el('b', '', i + 1), el('span', '', ui('p_' + k))); g.append(b); } }); close.className = 'soft'; c.append(g, close);
+  }
+  if (modal === 'restart') { close.textContent = ui('cancel'); c.append(el('h2', '', ui('restartAsk')), el('p', '', ui('restartText')), close, bt('restartyes', ui('restart'), () => { if (state.scene === 'title') { modal = null; $('modal').close(); begin(); } else restart(); }, 'soft')); }
+  if (modal === 'menu') { c.append(el('h2', '', ui('menu'))); const row = el('div', 'langs'); if (T.LANGS.length < 2) row.hidden = true; else [['de', 'Deutsch'], ['en', 'English'], ['ar', 'مصري']].forEach(([k, n]) => { const b = el('button', 'chip', n, () => setLang(k)); b.lang = k; b.setAttribute('aria-pressed', k === lang); row.append(b); }); c.append(row, bt('sound', `${ui('sound')}: ${ui(soundOn ? 'on' : 'off')}`, () => { soundOn = !soundOn; store.set(KEY + '-sound', soundOn ? 'on' : 'off'); snd.init(); snd.setOn(soundOn); drawModal(); $('sound').focus(); }, 'soft')); if (state.scene !== 'title') { if (talks.length) c.append(bt('said', ui('said'), () => { modal = 'said'; drawModal(); $('close').focus(); }, 'soft')); c.append(bt('globes2', ui('globes'), () => { modal = 'globes'; drawModal(); $('close').focus(); }, 'soft'), bt('restart', ui('restart'), () => { modal = 'restart'; drawModal(); $('close').focus(); }, 'soft')); } c.append(close); }
   if (!d.open) d.showModal();
 }
-function closeModal() { const was = modal; modal = null; $('modal').close(); if (was === 'letter') next(); else render(); }
+function closeModal() { const was = modal; modal = null; $('modal').close(); const f = onClose; onClose = null; if (was === 'letter') next(); else render(); f?.(); }
 $('modal').addEventListener('cancel', (e) => { e.preventDefault(); closeModal(); });
 $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
 function popEvidence() { const e = freshEvidence; freshEvidence = null; requestAnimationFrame(() => document.querySelector(`#garland [data-e="${e}"]`)?.classList.add('pop')); }
 function setLang(k) { lang = k; store.set(PREF, k); setPlate(); render(); }
-function begin() { snd.init(); state = G.fresh(); saved = null; act({ type: 'start' }); }
-function restart() { modal = null; swap = null; inside.rotation.y = 0; inside.scale.setScalar(1); if ($('modal').open) $('modal').close(); stopTalk(); queue = []; line = null; gotoAfter = null; busy = 0; state = G.fresh(); saved = null; save(); hintLevel = 0; want.focus = null; want.yaw = 0.1; stageKey === 'square' ? (S.sync(state), S.snap(), home(), injuries(), render()) : transition('title'); }
+function forget() { talks = []; heard = true; saveTalk(); past = []; rew = 0; }
+function begin() { snd.init(); forget(); state = G.fresh(); saved = null; act({ type: 'start' }); }
+function reset(s) { modal = null; swap = null; inside.rotation.y = 0; inside.scale.setScalar(1); if ($('modal').open) $('modal').close(); stopTalk(); queue = []; line = null; gotoAfter = null; freshEvidence = null; focusSpot = null; verdict = null; busy = 0; forget(); state = s; saved = null; save(); hintLevel = 0; want.focus = null; want.yaw = 0.1; }
+function jump(s) { snd.init(); reset(structuredClone(s)); stageKey = ''; transition(state.scene); /* auch dieselbe Kugel neu aufbauen */ }
+function restart() { reset(G.fresh()); stageKey === 'square' ? (S.sync(state), S.snap(), home(), injuries(), render()) : transition('title'); }
 function home() { inside.remove(S.root); dispose(S.root); stageKey = ''; setStage('square'); }
 $('garland').addEventListener('click', () => { if (busy) return; modal = 'evidence'; render(); });
 $('menu').addEventListener('click', () => { modal = 'menu'; render(); });
@@ -245,7 +269,7 @@ function turn(d) { want.yaw += d * Math.PI / 4; want.focus = null; snd.sfx('tap'
 let drag = null; const ray = new THREE.Raycaster(), hit = new THREE.Sphere();
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: want.yaw = view.yaw, pitch: want.pitch, moved: false, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { want.yaw = drag.yaw - dx / Math.min(W, 700) * 4.2; want.pitch = Math.min(0.85, Math.max(0.03, drag.pitch + dy / H * 2.2)); } });
-const up = (e) => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.moved || e.type === 'pointercancel' || modal) return; if (line) { next(); return; } if (busy || !G.SPOTS[state.scene]) return; const id = pick(e.clientX, e.clientY); if (id) tap(id); };
+const up = (e) => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.moved || e.type === 'pointercancel' || modal) return; if (line || busy || !G.SPOTS[state.scene]) return; const id = pick(e.clientX, e.clientY); if (id) tap(id); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 const wallHidden = (w) => w && !w.g.visible;
 function pick(px, py) {
@@ -255,7 +279,7 @@ function pick(px, py) {
   return best;
 }
 function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^d\d$/.test(id) ? { type: 'open', d: +id[1] } : /^s\d$/.test(id) ? { type: 'part', i: +id[1] } : { type: 'tap', id }, { spot: sp }); }
-addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && document.activeElement?.id !== 'next' && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
+addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && !['next', 'back'].includes(document.activeElement?.id) && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
 
 /* ---------- Bildschleife ---------- */
 // Schwächere Geräte: Auflösung stufenweise senken, bis es flüssig läuft

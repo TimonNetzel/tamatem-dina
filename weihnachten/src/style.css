@@ -26,14 +26,15 @@ h1{font-size:clamp(38px,min(10.5vw,8.6vh),76px);line-height:1;text-shadow:0 3px 
 #sub{margin:6px 0 0;font-size:18px;font-weight:600;color:#ffe3ea}
 #panel{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);padding:0 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center}
 #panel.wait{height:120px;pointer-events:none}
-.bubble{position:relative;display:block;width:100%;text-align:start;border-radius:24px;padding:14px 20px 16px;min-height:118px;font-weight:500;color:var(--ink);background:var(--paper);border:3px solid var(--ink)}
-button.bubble:hover{background:var(--paper)}button.bubble:active{transform:none}
+.bubble{position:relative;display:block;width:100%;text-align:start;border-radius:24px;padding:14px 20px 12px;min-height:118px;font-weight:500;color:var(--ink);background:var(--paper);border:3px solid var(--ink)}
 .bubble:before{content:"";position:absolute;top:-17px;left:50%;margin-left:-14px;width:28px;height:18px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .bubble:after{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;width:20px;height:14px;background:var(--paper);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .who{display:block;font:400 20px/1.2 Lalezar,"Baloo Bhaijaan 2",sans-serif;color:var(--w,#7d1230)}
-.txt{display:block;font-size:clamp(18px,2.4vw,21px);line-height:1.35;padding-inline-end:70px;text-wrap:pretty}
+.txt{display:block;font-size:clamp(18px,2.4vw,21px);line-height:1.35;text-wrap:pretty}
 .still{min-height:0;padding-block:12px}.still .txt{padding:0}
-.more{position:absolute;inset-inline-end:16px;bottom:10px;font-size:15px;font-weight:700;color:#7d1230;text-decoration:underline;text-underline-offset:3px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:8px}.nav button{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 14px}.nav svg{width:20px;height:20px;flex:none}[dir=rtl] .nav svg{transform:scaleX(-1)}#next{margin-inline-start:auto;background:var(--star);padding-inline-start:20px}#back{background:transparent;padding-inline-end:20px;border-color:#1d142080}@media(hover:hover){#next:hover{background:#ffe07f}#back:hover{background:var(--ice)}}
+#sheet .said{max-height:calc(100dvh - 210px);overflow-y:auto;gap:8px;padding-inline-end:8px}.said .gap{border-top:2.5px dashed #1d142055;margin-block:4px}#sheet .said strong{font-size:18px;color:var(--w)}
+.globes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.globes button{display:flex;align-items:center;gap:9px;text-align:start;line-height:1.15;padding:5px 11px;background:#ffe9c4}.globes b{flex:none;font:400 24px/1 Lalezar,sans-serif;color:#7d1230}@media(hover:hover){.globes button:hover{background:#ffd98a}}#sheet button.soft{color:var(--ink)}@media(max-width:480px){.globes{grid-template-columns:1fr;gap:6px}.globes button{min-height:44px}#sheet.m-globes h2{font-size:26px}}
 .w-dina{--w:#a83f26}.w-tam{--w:#1b5f62}.w-rentier{--w:#2b4a80}.w-king{--w:#6d2a68}.w-snowman{--w:#2c6d9e}.w-santa{--w:#b32036}.w-elf{--w:#2c7340}.w-aunt{--w:#1a6058}.w-gudrun{--w:#b65a07}.w-door{--w:#5d3c20}.w-lawyer{--w:#8a4a1a}.w-foreman{--w:#2c7340}
 .c-elke .w-dina{--w:#b3286b}.c-elke .w-tam{--w:#1f5fa8}
 .goal{margin:0;font-weight:600;text-align:center;text-wrap:balance;background:#2b0410d9;border-radius:14px;padding:5px 16px}
@@ -49,7 +50,7 @@ button.bubble:hover{background:var(--paper)}button.bubble:active{transform:none}
 dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0;font-size:16px}dd{margin:0;font-weight:700}
 dialog{border:0;background:none;padding:14px;width:min(520px,100%);max-width:none;max-height:100%;color:inherit}dialog::backdrop{background:#2b0410b8}
 #sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#sheet li{display:flex;gap:12px}#sheet li strong{display:block;font:400 20px/1.15 Lalezar,sans-serif}
-.letter-text{white-space:pre-line}#sheet.letter{border-radius:4px;transform:rotate(-1.5deg)}.spots{justify-content:flex-start}
+.letter-text{white-space:pre-line}#sheet.m-letter{border-radius:4px;transform:rotate(-1.5deg)}.spots{justify-content:flex-start}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #load,#nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:20px;pointer-events:none}
 @media(min-width:900px){#panel.side{left:auto;inset-inline-end:14px;transform:none;width:432px;bottom:0}.side .bubble:before{left:auto;inset-inline-start:-15px;top:26px;margin:0;width:18px;height:26px;clip-path:polygon(0 50%,100% 0,100% 100%)}.side .bubble:after{left:auto;inset-inline-start:-9px;top:29px;margin:0;width:14px;height:20px;clip-path:polygon(0 50%,100% 0,100% 100%)}[dir=rtl] .side .bubble:before,[dir=rtl] .side .bubble:after{transform:scaleX(-1)}.side .answers{grid-template-columns:1fr}.side .still .txt{font-size:23px}.side .bar{gap:6px}.side .bar button:not(.round){padding-inline:11px}}

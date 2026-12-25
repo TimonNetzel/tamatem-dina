@@ -124,6 +124,12 @@ test('Spielstände des ersten Prototyps laufen ohne Neustart weiter', () => {
   }
   assert.ok(!G.valid(G.migrate({ v: 1, scene: 'x', snow: { got: [] }, duel: { known: [] }, evidence: [] })));
 });
+test('Kugelauswahl: jede Kugel beginnt gültig und ist lösbar, der weiteste Stand wächst beim Spielen nie rückwärts', () => {
+  let s = begun(), n = 0, r = G.reach(s); assert.equal(G.reach(G.fresh()), -1);
+  while (s.scene !== 'end' && n++ < 90) { s = solve(s); assert.ok(G.reach(s) >= r, `${s.scene} ${r} -> ${G.reach(s)}`); r = G.reach(s); }
+  s.gudrun = ['square', 'factory']; for (const [i, k] of G.GLOBES.entries()) { const e = G.enter(k, s); assert.ok(G.valid(JSON.parse(JSON.stringify(e))), k); assert.equal(e.scene, k); assert.ok(!e.intro); assert.ok(G.reach(e) >= i * 1000 && G.reach(e) < (i + 1) * 1000); assert.deepEqual(e.gudrun, s.gudrun); assert.ok(e.evidence.every((x) => G.EVIDENCE.includes(x))); assert.equal(finish(e, 90)[0].scene, 'end', k); assert.ok(T.UI['p_' + k]); }
+  assert.deepEqual(s.gudrun, ['square', 'factory']);
+});
 test('Beschädigte Spielstände werden abgelehnt', () => {
   for (const x of [null, {}, { ...G.fresh(), v: 5 }, { ...G.fresh(), factory: null }, { ...G.fresh(), scene: 'factory' }, { ...G.fresh(), factory: { ...G.fresh().factory, label: true } }, { ...G.fresh(), factory: { ...G.fresh().factory, set: ['ramp', '', ''] } }, { ...G.fresh(), factory: { ...G.fresh().factory, open: true, set: ['rad', '', ''] } }, { ...G.fresh(), scene: 'end' }, { ...G.fresh(), office: null }, { ...G.fresh(), office: { ...G.fresh().office, file: true } }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
 });

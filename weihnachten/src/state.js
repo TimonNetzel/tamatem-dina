@@ -77,6 +77,23 @@ function prototype(o) {
     proof: o.scene === 'end' ? [...CASE] : [] };
 }
 
+// Kugelauswahl: Wie weit ist jemand, und wie sieht der Beginn einer schon erreichten Kugel aus?
+export const GLOBES = ['square', 'snow', 'aunt', 'finale', 'office', 'factory'];
+export function reach(s) {
+  const o = s.office, f = s.factory, d = s.duel, i = s.scene === 'end' ? GLOBES.length : GLOBES.indexOf(s.scene); if (i < 0) return -1;
+  const part = { square: () => s.evidence.length * 4 + s.moon + s.ice, snow: () => s.snow.got.length * 2 + s.snow.claim, aunt: () => d.found + d.known.length + d.score + (d.line === 'hard2' ? 10 : d.line === 'jumper2' ? 20 : 0), finale: () => s.proof.length, office: () => o.roof * 10 + o.asked.length + (o.file ? 5 : 0), factory: () => (f.open ? 1 : 0) + (f.label ? 5 : 0), end: () => 0 }[s.scene]();
+  return i * 1000 + part;
+}
+export function enter(scene, far) { // frischer Beginn dieser Kugel, mit allem, was man davor gelöst haben muss
+  const s = fresh(), i = GLOBES.indexOf(scene), n = (k) => i > GLOBES.indexOf(k); s.scene = scene; s.gudrun = [...far.gudrun]; if (i > 0) s.shakes = far.shakes;
+  if (n('square')) { s.moon = true; s.ice = 2; s.evidence = [...CLUES]; }
+  if (n('snow')) { s.snow.lamp = 2; s.snow.got = [...QUESTIONS]; s.evidence.push('statement'); }
+  if (n('aunt')) { s.duel = { found: true, known: [...REMARKS], score: 3, turn: 6, line: 'jumper2' }; s.evidence.push('map'); }
+  if (n('finale')) s.proof = [...CASE];
+  if (n('office')) { s.office = { ...s.office, roof: 2, asked: [...TOPICS], file: true }; s.evidence.push('slip'); }
+  return s;
+}
+
 // In Kanzlei und Fabrik immer genau ein Verband mehr als in der Kugel davor
 export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, end: 2 }[s.scene]; return late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
 export const ready = (s) => CLUES.every((e) => s.evidence.includes(e));

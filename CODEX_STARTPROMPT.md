@@ -55,8 +55,9 @@ REGELN
 4. Witze funktionieren in allen drei Sprachen, mit eigenem Wortwitz je Sprache. Keine Witze über Alter, Aussehen oder Körper, auch nicht über den Umfang des Weihnachtsmanns. Jede Zeile muss zu beiden Paaren passen.
 5. Die laufenden Gags gehen weiter: ein Verband mehr am Wachtmeister, Gudrun schlecht verkleidet, der Weihnachtsmann im Kamin (hier wird der Gag eingelöst).
 6. Niemand läuft, rutscht oder fällt durch Wände, Möbel oder andere Figuren.
-7. Spielstände beider Versionen laufen ohne Neustart weiter: Fassung 4 mit erreichtem Ende beginnt im Kamin, Fassung 3 mit Ende weiterhin in der Geschenkefabrik, Fassung 1 und 2 in der Kanzlei.
-8. Alles bleibt je Version eine einzige HTML-Datei ohne Internetzugriff.
+7. Spielstände beider Versionen laufen ohne Neustart weiter: Fassung 4 mit erreichtem Ende beginnt im Kamin, Fassung 3 mit Ende weiterhin in der Geschenkefabrik, Fassung 1 und 2 in der Kanzlei. Das gilt auch für den getrennt gespeicherten weitesten Stand („-weit“). Der Kamin muss außerdem unter „Schneekugel aussuchen“ erscheinen.
+8. Gespräche laufen nur über die Knöpfe „Zurück“ und „Weiter“, nicht durch Tippen ins Bild.
+9. Alles bleibt je Version eine einzige HTML-Datei ohne Internetzugriff.
 
 PRÜFEN
 npm test (läuft für beide Paare) und tests/browser.cjs, um das neue Level erweitert: Dina & Tamatem in drei Sprachen, Elke & Thomas auf Deutsch, bei 1100, 390 und 320 px Breite. Sieh dir das Level in beiden Versionen als Bilder an, auch beim Schütteln und in jeder Bewegung.

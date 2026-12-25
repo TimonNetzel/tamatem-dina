@@ -140,3 +140,9 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Das Paket wird nicht geöffnet, obwohl der Stern darin ist. Das hält das Versprechen aus der Kanzlei ein und lässt die Auflösung offen.
 - Alle Kamine sind ein einziger, sehr langer Kamin. Das erklärt den laufenden Gag und bereitet das Kamin-Level vor.
 - Spielstandfassung 4: Ein Ende der Fassung 3 beginnt in der Fabrik; Beweise und Zähler bleiben.
+
+## 25. Dezember 2026 · Weihnachtsspiel, Bedienung
+
+- Nutzerfestlegung: Neben „Weiter“ gibt es „Zurück“, und Gespräche blättern nur über diese Knöpfe, nicht mehr durch Tippen irgendwo ins Bild. „Zurück“ gilt nur für den Text; Entscheidungen und Bewegungen werden nicht rückgängig gemacht, damit Rätsel nicht durcheinandergeraten.
+- Vorgeschlagen und umgesetzt: Rückfrage vor dem Neustart, Kugelauswahl, letzte Gespräche zum Nachlesen. Der weiteste Stand liegt in einem eigenen Speicherschlüssel; das Spielstandformat bleibt Fassung 4. So muss niemand für ein neues Level alles noch einmal spielen.
+- Zurückgestellt: größere Schrift und getrennte Lautstärkeregler.

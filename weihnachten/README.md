@@ -22,6 +22,12 @@ Komischer 3D-Krimi mit Tamatem & Dina in fünf Schneekugeln. Eigenständiges Pro
 | `src/audio.js` | erzeugte Klänge und Spieluhr („O Tannenbaum“, gemeinfrei) |
 | `src/main.js` | Kamera, Ablauf, Bedienung |
 
+## Bedienung
+
+Gespräche blättern nur über „Zurück“ und „Weiter“ (oder Eingabe- und Leertaste); ein Tipp ins Bild tut währenddessen nichts. „Zurück“ zeigt nur den Text noch einmal, Entscheidungen und Bewegungen bleiben. Im Menü stehen „Letzte Gespräche“ und „Schneekugel aussuchen“. Wer mitten in einem Gespräch schließt, bekommt es beim Weiterspielen zum Nachlesen. Von vorn beginnen fragt nach.
+
+Gespeichert wird im Browser unter dem Schlüssel aus `cast.js`: der laufende Stand, mit `-weit` der weiteste Stand (bleibt bei Neustart und Kugelauswahl erhalten), mit `-talk` die letzten vier Gespräche als Textkennungen.
+
 ## Ablauf
 
 1. **Dorfplatz:** Spuren am Baum (Mond herunterziehen), Akte im Eis (zweimal schütteln, dann lesen), Kronzeuge auf der Rückseite. Danach spricht man den Schneemann selbst an.

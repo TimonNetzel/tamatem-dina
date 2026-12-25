@@ -819,7 +819,12 @@ export const UI = {
   right: ['Kugel nach rechts drehen', 'Turn globe right', 'لفّ الكورة يمين'],
   look: ['Umsehen', 'Look around', 'بصّ حواليك'],
   hint: ['Tipp', 'Hint', 'تلميح'],
-  next: ['Weiter', 'Next', 'كمّل'],
+  next: ['Weiter', 'Next', 'كمّل'], back: ['Zurück', 'Back', 'ارجع'],
+  said: ['Letzte Gespräche', 'Recent conversations', 'آخر كلام اتقال'], missed: ['Hier hast du aufgehört', 'This is where you left off', 'وقفنا هنا'],
+  globes: ['Schneekugel aussuchen', 'Choose a globe', 'اختار كورة'], globesText: ['Dein weitester Stand bleibt erhalten.', 'Your furthest progress is kept.', 'أبعد نقطة وصلت لها محفوظة.'],
+  far: ['Zum weitesten Stand', 'Go to furthest progress', 'روح لأبعد نقطة وصلت لها'],
+  restartAsk: ['Wirklich von vorn beginnen?', 'Really start over?', 'نبدأ من الأول بجد؟'], restartText: ['Das Spiel beginnt wieder auf dem Dorfplatz. Erreichte Kugeln findest du weiterhin unter „Schneekugel aussuchen“.', 'The game goes back to the village square. The globes you’ve reached stay available under “Choose a globe”.', 'اللعبة هترجع لميدان القرية. والكور اللي وصلت لها هتفضل موجودة في «اختار كورة».'],
+  cancel: ['Abbrechen', 'Cancel', 'إلغاء'],
   close: ['Schließen', 'Close', 'اقفل'],
   menu: ['Menü', 'Menu', 'القائمة'],
   evidence: ['Beweise', 'Evidence', 'الأدلة'],
@@ -854,6 +859,7 @@ export const UI = {
   p_square: ['Dorfplatz', 'Village square', 'ميدان القرية'],
   p_snow: ['Verhörraum 1', 'Interview room 1', 'أوضة التحقيق رقم ١'],
   p_aunt: ['Bei Tante Nussknacker', 'Aunt Nutcracker’s', 'عند طنط كسّارة البندق'],
+  p_finale: ['Beweiswahl', 'Choosing the evidence', 'اختيار الأدلة'],
   letterTitle: ['Betreff: Erdbeben Nr. 3', 'Re: Earthquake No. 3', 'الموضوع: الزلزال رقم ٣'],
   letter: [
     'Sehr geehrte Damen und Herren,\nwir wohnen hier.\nMit freundlichen Grüßen\nDie Bewohner\n\nPS: Das Klavier war geliehen.\nPPS: Das Kamel auch.',
@@ -864,6 +870,5 @@ export const UI = {
   st_gudrun: ['Verdächtige Unbeteiligte entdeckt', 'Suspicious bystanders spotted', 'ناس مريبة «مالهاش دعوة» اتكشفت'],
   st_shakes: ['Erdbeben verursacht', 'Earthquakes caused', 'زلازل إنت السبب فيها'],
   st_injuries: ['Verbände am Wachtmeister', 'Bandages on the constable', 'لفّات شاش على الشاويش'],
-  again: ['Noch einmal schütteln', 'Shake it again', 'هزّها تاني'],
   noWebgl: ['Dieser Browser kann leider kein 3D anzeigen (WebGL fehlt).', 'Sorry, this browser can’t show 3D (WebGL is missing).', 'للأسف المتصفح ده مابيعرضش 3D (WebGL مش موجود).'],
 };
