@@ -119,3 +119,4 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Eigenes Projekt in `weihnachten/` statt Level 8, damit Spielstände und Ton des Hauptspiels unberührt bleiben. three.js und esbuild gelten nur dort.
 - Nutzerfestlegung: Slapstick nach dem Vorbild von „Die nackte Kanone“ und „Monkey Island“; Witze müssen auch auf Englisch und Ägyptisch-Arabisch funktionieren. Deshalb je Sprache eigene Wortwitze.
 - Nutzerfestlegung: Tamatem hat glattes Haar (CANON.md).
+- Nutzerrückmeldung zur ersten Fassung: Figuren steckten in Gebäuden, Rätsel waren teils unlogisch, Humor zu häufig. Umgesetzt und vom Nutzer freigegeben: Fallwichtiges ernst, Witze bei Freiwilligem und beim Scheitern, je Kugel ein stiller Moment, Beweise werden im Verhör und im Finale gebraucht.

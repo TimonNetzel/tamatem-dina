@@ -6,7 +6,9 @@ Stand: 13. November 2026 (Animationen Level 1, Paket 1 und 2 auf Zweig `level1-a
 
 Eigenständiges Nebenprojekt in `weihnachten/` („Wer hat Weihnachten geschüttelt?“), Zweig `claude/optimistic-dirac-pqp5kh`, nicht auf main. `dist/`, Spielstände und Veröffentlichung des Hauptspiels sind unverändert. Drei Schneekugeln, offenes Ende, Deutsch/Englisch/Ägyptisch-Arabisch. Aufbau: [../weihnachten/README.md](../weihnachten/README.md), Humorregeln: [../weihnachten/HUMOR.md](../weihnachten/HUMOR.md).
 
-- **Ausgeführt:** acht Logik- und Texttests; vollständige Browserdurchläufe (Chromium headless) Deutsch 1100 und 320, Arabisch 390, Englisch 320 px; Erreichbarkeit aller antippbaren Stellen; `npm test` des Hauptspiels 87 von 87.
+Zweite Fassung nach Nutzerrückmeldung: Figuren laufen um Hindernisse herum, Rätsel sind am Bild ablesbar und nutzen die Beweise, Fallwichtiges wird ernst gesagt. Spielstände der ersten Fassung laufen weiter.
+
+- **Ausgeführt:** 14 Tests für Logik, Texte, Migration, Laufwege und Stürze; vollständige Browserdurchläufe (Chromium headless) Deutsch 1100, Arabisch 390, Englisch 320 px; Erreichbarkeit aller antippbaren Stellen bei 390 und 1100 px; zwei alte Spielstände im Browser; `npm test` des Hauptspiels 87 von 87.
 - **Simuliert:** „Handy“ heißt Chromium mit Touch und schmalem Fenster. Zwischen den geprüften Standbildern war das Zeichnen ausgesetzt.
 - **Offen:** echtes iPhone/Safari (Flüssigkeit, Wärme, Ton), Klang (nur erzeugt, nicht angehört), muttersprachliche Prüfung der englischen und arabischen Witze, Humorurteil unbeteiligter Personen, Spielzeit.
 

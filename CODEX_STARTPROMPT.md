@@ -30,7 +30,7 @@ Abschluss: docs/STATUS.md und bei Bedarf docs/DECISIONS.md aktualisiert, Prüfun
 
 Baue im Projekt „Tamatem & Dina“ das weihnachtliche 3D-Spiel „Wer hat Weihnachten geschüttelt?“ weiter (Ordner weihnachten/).
 
-Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und ein offenes Ende. Das Hauptspiel in dist/ bleibt unverändert.
+Ausgangsstand: Zweig claude/optimistic-dirac-pqp5kh, nicht auf main. Hole ihn zuerst mit git fetch origin claude/optimistic-dirac-pqp5kh und baue darauf auf. Fertig sind Dorfplatz, Verhör, Höflichkeitsduell und Finale mit Beweiswahl (zweite Fassung mit Laufwegen, logischeren Rätseln und ernsten Momenten). Das Hauptspiel in dist/ bleibt unverändert.
 
 Rückmeldungen der Testpersonen (optional): [HIER EINTRAGEN: Ruckelt es? Klingt der Ton gut? Welche Witze zünden nicht? Welche arabischen Stellen klingen falsch?]
 
@@ -39,8 +39,8 @@ Lies zuerst: AGENTS.md, weihnachten/README.md, weihnachten/PLAN.md, weihnachten/
 Aufgabe:
 1. Arbeite die Rückmeldungen ein, falls welche oben stehen.
 2. Baue die Lebkuchen-Kanzlei und die Geschenkefabrik nach PLAN.md als neue spielbare Kugeln. Kamin, Schlittenfahrt und Auflösung mit Gans Gudrun folgen danach.
-3. Humor: todernster Slapstick nach HUMOR.md. Jeder Witz muss auf Deutsch, Englisch und Ägyptisch-Arabisch funktionieren, mit eigenem Wortwitz je Sprache.
-4. Spielstände des Prototyps müssen ohne Neustart weiterlaufen.
+3. Humor: todernster Slapstick nach HUMOR.md, Fallwichtiges ernst, je Kugel ein stiller Moment. Jeder Witz muss auf Deutsch, Englisch und Ägyptisch-Arabisch funktionieren, mit eigenem Wortwitz je Sprache.
+4. Spielstände (Fassung 1 und 2) müssen ohne Neustart weiterlaufen. Figuren dürfen nirgends durch Wände oder Möbel laufen; tests/wege.test.mjs erweitern.
 5. Prüfe mit npm test und tests/browser.cjs in allen drei Sprachen, auch bei 320 und 390 px Breite, und sieh dir die Szenen als Bilder an.
 
 Aktualisiere die private Seite https://claude.ai/artifact/Bwgyn18E1nBUdwA87JoADB und schicke mir die fertige HTML-Datei. Nicht nach main mergen, kein Pull Request.

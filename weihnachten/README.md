@@ -1,6 +1,6 @@
 # Wer hat Weihnachten geschüttelt?
 
-Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prototyp vom 25. Dezember 2026. Er verändert das Hauptspiel in `dist/` nicht und teilt keine Spielstände mit ihm.
+Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prototyp vom 25. Dezember 2026. Zweite Fassung nach Rückmeldung am selben Tag. Er verändert das Hauptspiel in `dist/` nicht und teilt keine Spielstände mit ihm.
 
 - **Spielen:** `spiel.html` im Browser öffnen. Eine einzige Datei, ohne Netzwerkzugriffe.
 - **Ändern:** Quellen liegen in `src/`. Danach `npm install` und `npm run build`; `spiel.html` wird erzeugt und mit eingecheckt.
@@ -10,6 +10,7 @@ Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prot
 |---|---|
 | `src/copy.js` | alle Texte in drei Sprachen, Regeln in [HUMOR.md](HUMOR.md) |
 | `src/state.js` | reine Spiellogik, Spielstand, Teilziele |
+| `src/nav.js` | Hindernisse, Wege und vorab geprobte Stürze |
 | `src/kit.js` | Baukasten für Netze, Maserung, Tuschekontur |
 | `src/actors.js` | Figuren, Sprechbewegung, Sturz beim Schütteln |
 | `src/scenes.js` | Dorfplatz, Verhörraum, Wohnzimmer, Finale |
@@ -18,10 +19,10 @@ Komischer 3D-Krimi mit Tamatem & Dina in drei Schneekugeln. Eigenständiger Prot
 
 ## Ablauf
 
-1. **Dorfplatz:** Spuren (Mond herunterziehen), Akte im Eis (schütteln), Kronzeuge auf der Rückseite.
-2. **Verhör:** Jede Frage braucht die passende Lampenstufe. Zu heiß schmilzt der Zeuge, Schütteln baut ihn wieder auf.
-3. **Höflichkeitsduell:** Verlorene Runden lehren die richtige Antwort. Zwei alte Antworten passen am Ende auf neue Fragen.
-4. **Finale:** Die Verdächtige steht direkt hinter den Ermittlern. Die Geschichte endet offen.
+1. **Dorfplatz:** Spuren am Baum (Mond herunterziehen), Akte im Eis (zweimal schütteln, dann lesen), Kronzeuge auf der Rückseite. Danach spricht man den Schneemann selbst an.
+2. **Verhör:** Reif heißt zu kalt, Tropfen heißt zu heiß. Wer redet, wird warm und braucht weniger Lampe; Zugluft und Schütteln kühlen. Jede falsche Behauptung widerlegt genau ein Beweis vom Dorfplatz.
+3. **Tante:** Schütteln löst die Karte aus dem Sessel. Im Duell darf man nach der richtigen Antwort fragen. Zwei alte Antworten passen am Ende auf neue Fragen.
+4. **Finale:** Drei von fünf Beweisen passen nur auf die Täterin. Mit jedem richtigen schleicht sie näher. Die Geschichte endet offen.
 
 ## Nicht enthalten
 

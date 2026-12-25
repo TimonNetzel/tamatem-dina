@@ -4,7 +4,7 @@ Stand 25. Dezember 2026. Der Nutzer hat das Gesamtkonzept und den Prototyp gelob
 
 ## Fertig
 
-Dorfplatz, Verhör des Schneemanns, Höflichkeitsduell mit Tante Nussknacker, offenes Finale (die Verdächtige steht hinter den Ermittlern, der Stern leuchtet unter ihrem Mantel).
+Dorfplatz, Verhör des Schneemanns, Höflichkeitsduell mit Tante Nussknacker, Finale mit eigener Beweiswahl und offenem Ende. Die Verdächtige hat Angst, weil heute Gans auf der Speisekarte steht. Dina und Tamatem halten sie nicht auf, sondern gehen ihr nach.
 
 ## Vorschlag, in dieser Reihenfolge
 
@@ -25,6 +25,8 @@ Die neuen Kugeln liegen erzählerisch zwischen Prototyp-Ende (Flucht der Gans) u
 
 ## Technische Leitplanken
 
-- Spielstandschlüssel `wer-hat-weihnachten-geschuettelt-v1`: Wer den Prototyp beendet hat (`scene: 'end'`), muss ohne Neustart weiterspielen können. Migration ausdrücklich umsetzen und testen.
+- Neue Szenen bekommen in `scenes.js` ein `space` mit allen Hindernissen; Figuren bewegen sich nur über `S.go` und `moveAll`. `tests/wege.test.mjs` um die neue Kugel erweitern.
+- Jeder gesammelte Beweis muss später gebraucht werden. Der Zustand eines Rätsels ist am Bild ablesbar.
+- Spielstandschlüssel `wer-hat-weihnachten-geschuettelt-v1`: Wer den Prototyp beendet hat (`scene: 'end'`), muss ohne Neustart weiterspielen können. Aktuell gilt Fassung 2; `migrate()` übernimmt Fassung 1. Weitere Migrationen ausdrücklich umsetzen und testen.
 - Alles bleibt in einer Datei ohne Netzwerkzugriffe. Schütteln immer auch als Knopf.
 - Höchstens fünf Antworten gleichzeitig, sonst wird es bei 320 px Breite zu eng.

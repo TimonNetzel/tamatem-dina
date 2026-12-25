@@ -55,5 +55,7 @@ dialog{border:0;background:none;padding:14px;width:min(520px,100%);max-width:non
 @media(max-height:560px){.bubble{min-height:86px;padding-block:8px 10px}.goal{font-size:15px}#sub{display:none}h1{font-size:34px}#panel{gap:6px}button{min-height:44px}}
 @media(max-width:420px){.bar{gap:5px}.bar button{font-size:15px}.bar button.big{font-size:19px}.round{width:46px;min-height:46px}}
 @media(max-width:360px){.bar{gap:4px}.bar button{font-size:13px}.bar button.big{font-size:16px}.round{width:44px;min-height:44px}#panel{padding-inline:10px}}
-@media(max-height:680px){.side .bubble~.goal{display:none}.side{gap:7px!important}.answer{min-height:44px;font-size:15px}}
+.proof{display:flex;align-items:center;gap:10px;padding-block:5px}.proof .orn{width:22px;height:27px}.proof .orn:before{width:22px;height:22px}.proof .orn:after{left:7px}.proof.right{background:#dff3df;opacity:1;color:var(--ink)}.askback{border-style:dashed}.goal.t0{background:#164a70e6}.goal.t1{background:#17633fe6}.goal.t2{background:#8a3410e6}
+@media(max-width:899px){[data-scene=finale] .answers{grid-template-columns:1fr 1fr}[data-scene=finale] .proof{font-size:15px;padding-inline:9px;gap:7px}}
+@media(max-height:680px){.side .bubble~.goal:not(.keep){display:none}.side{gap:7px!important}.answer{min-height:44px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.orn.pop{animation:none}button:active{transform:none}}

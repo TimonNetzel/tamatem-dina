@@ -1,6 +1,7 @@
 // Holz- und Filzfiguren. Jede Figur ist ein Actor mit Heimatplatz, Sprechbewegung und Sturzflug beim Schütteln.
 import * as THREE from 'three';
 import { Part, group, at, glow, thinOutline } from './kit.js';
+import { pose, along } from './nav.js';
 
 const PI = Math.PI;
 export class Actor {
@@ -10,36 +11,26 @@ export class Actor {
     this.home = new THREE.Vector3(); this.rot = 0; this.talking = false; this.t0 = (id.length * 1.7) % 5; this.fly = null; this.blink = 1 + this.t0;
   }
   place(x, z, face = 0, y = 0) { this.home.set(x, y, z); this.root.position.copy(this.home); this.rot = face; this.root.rotation.y = face; return this; }
-  shake(rnd) {
-    if (this.hop) { this.hop = null; this.root.position.copy(this.home); this.root.rotation.y = this.rot; }
-    if (this.heavy) { this.fly = { t: 0, wob: 1 }; return; }
-    const a = rnd() * PI * 2;
-    this.fly = { t: 0, v: new THREE.Vector3(Math.cos(a) * 0.9, 3.4 + rnd() * 2, Math.sin(a) * 0.9), w: new THREE.Vector3((rnd() - 0.5) * 14, (rnd() - 0.5) * 8, (rnd() - 0.5) * 14), p: this.home.clone(), e: new THREE.Euler(), down: 0 };
-  }
-  hopTo(x, z, face, dur = 0.55) { this.hop = { t: 0, dur, a: this.root.position.clone(), b: new THREE.Vector3(x, this.home.y, z), r0: this.root.rotation.y, r1: face }; this.home.set(x, this.home.y, z); this.rot = face; }
+  // Sturz nach geprobtem Plan (siehe nav.js); schwere Figuren wackeln nur
+  shake(plan) { this.hop = null; this.fly = plan ? { t: 0, plan } : { t: 0, wob: 1 }; if (!plan) { this.root.position.copy(this.home); this.root.rotation.y = this.rot; } }
+  // Einem geplanten Weg folgen
+  walk(w, face) { const [x, z] = w.pts[w.pts.length - 1]; this.hop = { t: 0, w, r0: this.root.rotation.y, r1: face, n: Math.max(1, Math.round(w.len / 0.5)) }; this.home.set(x, this.home.y, z); this.rot = face; }
   // dt fest, step = Zeit in 1/12-Sekunden-Rastern (Stop-Motion)
   update(dt, step) {
     const b = this.body, f = this.fly, p = this.parts;
-    if (f && f.wob) { f.t += dt; b.rotation.z = Math.sin(f.t * 22) * 0.07 * Math.max(0, 1 - f.t); if (f.t > 1) { this.fly = null; b.rotation.z = 0; } return; }
+    if (f && f.wob) { f.t += dt; b.rotation.z = Math.sin(f.t * 22) * 0.07 * Math.max(0, 1 - f.t); b.position.y = this.jump ? Math.max(0, Math.sin(f.t * 6)) * this.jump * Math.max(0, 1 - f.t) : 0; if (f.t > 1) { this.fly = null; b.rotation.z = 0; b.position.y = 0; } return; }
     if (f) {
-      f.t += dt;
-      if (!f.down) {
-        f.v.y -= 11 * dt; f.p.addScaledVector(f.v, dt); f.e.x += f.w.x * dt; f.e.y += f.w.y * dt; f.e.z += f.w.z * dt;
-        const rr = Math.hypot(f.p.x, f.p.z); if (rr > 2.9) { f.p.x *= 2.9 / rr; f.p.z *= 2.9 / rr; }
-        if (f.p.y < this.home.y + this.r * 0.8 && f.v.y < 0) {
-          if (Math.abs(f.v.y) > 2.2) { f.v.y *= -0.35; f.w.multiplyScalar(0.4); f.p.y = this.home.y + this.r * 0.8; }
-          else { f.down = f.t; f.from = f.p.clone(); f.fe = f.e.clone(); f.fe.x = PI / 2 * Math.sign(Math.sin(f.fe.x) || 1); f.fe.z = 0; }
-        }
-        this.root.position.copy(f.p); b.rotation.set(f.e.x, f.e.y, f.e.z);
-      } else {
-        const q = f.t - f.down;
-        if (q < 0.7) { this.root.position.copy(f.from); b.rotation.copy(f.fe); }
-        else { const k = Math.min(1, (q - 0.7) / 0.45); this.root.position.lerpVectors(f.from, this.home, k); this.root.position.y += Math.sin(k * PI) * 0.6; b.rotation.set(f.fe.x * (1 - k), f.fe.y * (1 - k), 0); if (k >= 1) { this.fly = null; b.rotation.set(0, 0, 0); } }
-      }
+      f.t += dt; const q = pose(f.plan, f.t), C = f.plan.h / 2; this.root.position.set(q.x, this.home.y, q.z); this.root.rotation.y = q.ry; b.rotation.set(q.ex, 0, q.ez, 'XYZ'); b.scale.set(1, 1, 1);
+      b.position.set(Math.sin(q.ez) * C, q.y - Math.cos(q.ez) * Math.cos(q.ex) * C, -Math.cos(q.ez) * Math.sin(q.ex) * C); // Drehung um die Körpermitte
+      if (q.done) { this.fly = null; b.rotation.set(0, 0, 0); b.position.set(0, 0, 0); this.root.position.copy(this.home); this.root.rotation.y = this.rot; }
       return;
     }
-    if (this.hop) { const h = this.hop; h.t = Math.min(h.dur, h.t + dt); const k = h.t / h.dur, n = Math.max(1, Math.round(h.a.distanceTo(h.b) / 0.7)); this.root.position.lerpVectors(h.a, h.b, k); this.root.position.y = this.home.y + Math.abs(Math.sin(k * n * PI)) * 0.22;
-      const d = Math.atan2(Math.sin(h.r1 - h.r0), Math.cos(h.r1 - h.r0)); this.root.rotation.y = h.r0 + d * k; b.rotation.z = Math.sin(k * n * PI * 2) * 0.09; if (k >= 1) this.hop = null; return; }
+    if (this.hop) {
+      const h = this.hop, w = h.w; h.t += dt; const k = Math.max(0, Math.min(1, (h.t - w.delay) / w.dur)), p0 = along(w, h.t), p1 = along(w, h.t + 0.08); this.root.position.set(p0[0], this.home.y + Math.abs(Math.sin(k * h.n * PI)) * 0.2, p0[1]);
+      const go = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), turn = (a, c, q) => a + Math.atan2(Math.sin(c - a), Math.cos(c - a)) * q;
+      if (k > 0 && k < 1) this.root.rotation.y = w.len > 0.9 && k < 0.85 ? turn(this.root.rotation.y, go, Math.min(1, dt * 14)) : turn(this.root.rotation.y, h.r1, Math.min(1, dt * 12));
+      b.rotation.z = Math.sin(k * h.n * PI * 2) * 0.09; if (h.t >= w.delay + w.dur) { this.hop = null; this.root.position.copy(this.home); this.root.rotation.y = this.rot; } return;
+    }
     const s = step + this.t0;
     if (this.talking) {
       const k = Math.abs(Math.sin(step * 9)); b.position.y = k * 0.055; b.scale.set(1 - k * 0.02, 1 + k * 0.035, 1 - k * 0.02); b.rotation.z = Math.sin(step * 4.5) * 0.05;
@@ -178,9 +169,15 @@ export function snowman() {
   const nose = at(new Part().cone(0.042, 0.26, '#ee7a22', [0, 0, 0.12], [PI / 2, 0, 0], 10).mesh(), 0, -0.01, 0.21);
   head.add(hb.mesh(), eyes, hat, nose);
   const puddle = at(new Part().cyl(0.72, 0.74, 0.03, '#bcdcf2', [0, 0, 0], [0, 0, 0], 28).mesh({ outline: false }), 0, 0.016, 0); puddle.scale.set(0.01, 1, 0.01);
-  const a = new Actor('snowman', group(base, mid, head, puddle), { h: 1.7, parts: { eyes } });
+  // Zustand sichtbar machen: Reif mit Eiszapfen oder Schmelztropfen
+  const f = new Part(), I = '#cdefff'; for (const [x, py, l] of [[-0.6, 1.06, 0.2], [-0.45, 0.94, 0.26], [-0.33, 0.88, 0.17], [0.35, 0.87, 0.18], [0.48, 0.93, 0.27], [0.61, 1.02, 0.2]]) f.cone(0.034, l, I, [x, py - l / 2, 0.05], [PI, 0, 0], 7);
+  for (const [t, l] of [[-0.9, 0.12], [-0.45, 0.17], [0, 0.11], [0.5, 0.18], [0.95, 0.12]]) f.cone(0.028, l, I, [0.02 + Math.sin(t) * 0.24, 1.4 - l / 2, Math.cos(t) * 0.24], [PI, 0, 0], 7);
+  const frost = f.mesh({ shadow: false }), drops = new THREE.Group(); for (let i = 0; i < 9; i++) drops.add(new Part().ball(0.034, '#6db7ec', [0, 0, 0], [0.8, 1.35, 0.8], [0, 0, 0], 9).mesh({ shadow: false })); frost.visible = drops.visible = false;
+  const a = new Actor('snowman', group(base, mid, head, puddle, frost, drops), { h: 1.6, parts: { eyes } }); a.mood = 0;
   a.nose = nose; a.head = head; a.level = 0; a.cur = 0; a.noseMode = 'face';
-  a.idle = () => {
+  a.idle = (_, step) => {
+    const up = a.cur < 3; frost.visible = a.mood < 0 && up; frost.scale.y = 1 - a.cur * 0.1; drops.visible = a.mood > 0 && up;
+    if (drops.visible) drops.children.forEach((d, i) => { const k = (step * 0.9 + i * 0.37) % 1, t = i * 2.4 + 0.3, r = [0.24, 0.33, 0.44][i % 3], y0 = [1.25, 0.95, 0.5][i % 3]; d.position.set(Math.sin(t) * r * (0.9 + k * 0.25), Math.max(0.03, y0 - k * k * 1.2), Math.abs(Math.cos(t)) * r + 0.03); });
     a.cur += (a.level - a.cur) * 0.12; const m = a.cur, q = Math.max(0, 1 - m * (m > 3 ? 0.24 : 0.13));
     base.scale.set(1 + m * 0.07, q, 1 + m * 0.07); mid.scale.set(1 + m * 0.02, q, 1 + m * 0.02); mid.position.y = 0.86 * q; head.position.y = y * q * (m > 3.5 ? 0.75 : 1); mid.visible = m < 3.7; base.visible = m < 3.8;
     hat.position.y = 0.2 - m * 0.012; hat.rotation.z = -0.12 - m * 0.13; head.rotation.z = m * 0.05; puddle.scale.set(0.01 + m * 0.33, 1, 0.01 + m * 0.33);
@@ -240,7 +237,7 @@ export function goose(costume) {
   }
   if (c.list.length) kids.push(c.mesh());
   if (costume === 'end') { light = at(new Part().ball(0.2, '#ffe27a', [0, 0, 0]).mesh({ material: glow, outline: false, shadow: false }), 0, 0.55, 0.32); light.visible = false; kids.push(light); }
-  const act = new Actor('gudrun', group(...kids), { h: 1.75, parts: a }); act.light = light;
+  const act = new Actor('gudrun', group(...kids), { h: 1.5, r: 0.34, parts: a }); act.light = light;
   return act;
 }
 
@@ -259,11 +256,11 @@ export function aunt() {
   const j = at(jaw.mesh(), 0, y - 0.2, 0.24);
   const L = at(armMesh('#1f6b63', '#fbf7ee', 0.34), -0.4, 1.02, 0); L.rotation.set(-0.35, 0, -0.35);
   const R = at(armMesh('#1f6b63', '#fbf7ee', 0.34, (p, h) => p.ball(0.07, '#8d5a34', [0, h - 0.05, 0.06])), 0.4, 1.02, 0); R.rotation.set(-0.7, 0, 0.35);
-  return new Actor('aunt', group(b.mesh(), f.eyes, f.extra, j, L, R), { h: 2.05, r: 0.5, parts: { eyes: f.eyes, jaw: j, jawY: y - 0.2, arm: R, armZ: 0.35 } });
+  const act = new Actor('aunt', group(b.mesh(), f.eyes, f.extra, j, L, R), { h: 2.05, r: 0.36, heavy: true, parts: { eyes: f.eyes, jaw: j, jawY: y - 0.2, arm: R, armZ: 0.35 } }); act.jump = 0.4; return act;
 }
 
 export function bucket() {
   const g = new Part().lathe([[0.001, 0.02], [0.17, 0.02], [0.24, 0.4], [0.215, 0.4], [0.15, 0.05]], '#9fb4c4').ring(0.24, 0.02, '#7c92a4', [0, 0.4, 0]).cyl(0.2, 0.2, 0.02, '#bcdcf2', [0, 0.32, 0]).mesh();
   const h = at(new Part().ring(0.24, 0.016, '#5a6b7a', [0, 0, 0], [0, 0, 0], 1, PI).cap(0.03, 0.08, '#c89a6b', [0, 0.24, 0], [0, 0, PI / 2]).mesh(), 0, 0.4, 0); h.rotation.x = 1.45;
-  const a = new Actor('bucket', group(g, h), { h: 0.6, r: 0.2 }); a.handle = h; a.up = false; a.idle = () => { h.rotation.x += ((a.up ? 0 : 1.45) - h.rotation.x) * 0.25; }; return a;
+  const a = new Actor('bucket', group(g, h), { h: 0.5, r: 0.24 }); a.handle = h; a.up = false; a.idle = () => { h.rotation.x += ((a.up ? 0 : 1.45) - h.rotation.x) * 0.25; }; return a;
 }
