@@ -65,6 +65,7 @@ export function sfx(n) {
   if (n === 'glide') { noise(t, 0.7, 2600, 0.1, 1.4, 1100); tone(1700, t + 0.05, 0.4, { g: 0.012, to: 900 }); }
   if (n === 'sky') { tone(98, t, 2.6, { g: 0.12, to: 82 }); tone(1175, t + 0.4, 2.2, { g: 0.02 }); tone(1245, t + 0.55, 2, { g: 0.014 }); }
   if (n === 'hooks') for (let i = 0; i < 8; i++) tone(hz(72 + [0, 2, 4, 5, 7, 9, 11, 12][i]), t + i * 0.09, 0.4, { g: 0.045 });
+  if (n === 'fly') { for (let i = 0; i < 9; i++) noise(t + 0.7 + i * 0.16, 0.1, 600 + (i % 2) * 300, 0.12, 1.2); [72, 76, 79, 84, 88, 91].forEach((m, i) => tone(hz(m), t + 3.1 + i * 0.1, 1.4, { g: 0.05 })); } // Flügelschläge, dann sitzt der Stern
   if (n === 'thud') { tone(95, t, 0.2, { g: 0.34, to: 45 }); noise(t, 0.12, 320, 0.35); }
   if (n === 'plop') { noise(t + 0.4, 0.12, 1700, 0.5, 0.8); tone(180, t + 0.52, 0.16, { g: 0.32, to: 760 }); tone(420, t + 0.7, 0.9, { type: 'triangle', g: 0.05, to: 210 }); tone(95, t + 1.65, 0.16, { g: 0.26, to: 50 }); }
   if (n === 'switch') { noise(t, 0.03, 2400, 0.4, 2); tone(180, t, 0.08, { type: 'square', g: 0.04 }); }

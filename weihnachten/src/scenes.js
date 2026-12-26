@@ -1,10 +1,11 @@
-// Die Schneekugeln (Kanzlei: office.js, Geschenkefabrik: factory.js, Kamin: chimney.js, Schlittenfahrt: sleigh.js). Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
+// Die Schneekugeln (Kanzlei: office.js, Geschenkefabrik: factory.js, Kamin: chimney.js, Schlittenfahrt: sleigh.js, Heiligabend: eve.js). Jede liefert Figuren, antippbare Stellen, Sichtblocker und Regieanweisungen.
 import * as THREE from 'three';
 import { Part, group, at, glow, spot, ease, room } from './kit.js';
 import { officeHouse } from './office.js';
 import { factoryHall } from './factory.js';
 import { chimneyRoom } from './chimney.js';
 import { roofTop, valley } from './sleigh.js';
+import { evening } from './eve.js';
 import { house, tree } from './props.js';
 import * as A from './actors.js';
 import { space } from './nav.js';
@@ -160,4 +161,4 @@ export function auntRoom() {
   S.act = (n) => { if (n === 'mapout') S.cardGoal = 1; if (n === 'stand') S.go('aunt', -0.98, -0.35, 0.5); if (n === 'jaw') { actors.aunt.jammed = true; actors.aunt.parts.jaw.position.y = actors.aunt.parts.jawY - 0.24; } if (n === 'shiver') S.shiver = 5; };
   return S;
 }
-export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), office: officeHouse, factory: factoryHall, chimney: chimneyRoom, ride: roofTop, valley, title: () => square(false) };
+export const build = { square: () => square(false), snow: snowRoom, aunt: auntRoom, finale: () => square(true), office: officeHouse, factory: factoryHall, chimney: chimneyRoom, ride: roofTop, valley, eve: () => evening(false), feast: () => evening(true), title: () => square(false) };

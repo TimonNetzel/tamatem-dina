@@ -18,7 +18,7 @@ export function house({ wall, roof, wood = '#5d3c20', w = 1.35, d = 1.15, chimne
   return group(b.mesh(), g.mesh({ material: glow, outline: false, shadow: false }), x.mesh({ outline: false }));
 }
 
-export function tree() {
+export function tree(bare = false) { // bare: ohne Kugeln und Lichter, die Haken sind noch frei
   const b = new Part(); b.cyl(0.14, 0.18, 0.4, '#5d3c20', [0, 0.2, 0]);
   const tiers = [[0.95, 0.35, 0.95], [0.76, 0.9, 0.85], [0.56, 1.4, 0.75], [0.36, 1.85, 0.62]];
   tiers.forEach(([r, y, h], i) => {
@@ -29,5 +29,6 @@ export function tree() {
   for (let i = 0; i < 26; i++) { const t = i / 26, y = 0.55 + t * 1.6, r = ease(0.86, 0.2, t) * (0.98), a = i * 2.05; g.ball(0.062, cols[i % 4], [Math.sin(a) * r, y, Math.cos(a) * r], 1, [0, 0, 0], 10); }
   const l = new Part(); for (let i = 0; i < 40; i++) { const t = i / 40, y = 0.48 + t * 1.8, r = ease(0.92, 0.14, t), a = i * 0.72; l.ball(0.026, '#fff0a8', [Math.sin(a) * r, y, Math.cos(a) * r], 1, [0, 0, 0], 6); }
   b.cyl(0.03, 0.03, 0.12, '#e9b43c', [0, 2.5, 0]);
+  if (bare) return group(b.mesh());
   return group(b.mesh(), g.mesh(), l.mesh({ material: glow, outline: false, shadow: false }));
 }

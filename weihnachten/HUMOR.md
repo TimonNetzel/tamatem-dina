@@ -11,7 +11,7 @@ Vorbilder: „Die nackte Kanone“ und „Monkey Island“ (Nutzerwunsch vom 25.
 7. Tamatem und Dina sind nie dumm. Am Ende wussten sie es längst.
 8. Kein Humor über Herkunft, Religion oder Körper.
 9. **Was für den Fall wichtig ist, wird ernst gesagt.** Pointen gehören vor allem zu freiwillig Angetipptem, zu Wiederholungen und zum Scheitern. Ein Hinweis steht nie nur in einem Witz.
-10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel), Fabrik (im Dunkeln: „Es bleibt zu.“ – „Danke.“), Kamin (im Halbdunkel: „Wer hätte mir geglaubt?“ – „Wir.“), Schlittenfahrt (Tee bei der Tante: „Heute bleibt keine Tasse übrig.“).
+10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel), Fabrik (im Dunkeln: „Es bleibt zu.“ – „Danke.“), Kamin (im Halbdunkel: „Wer hätte mir geglaubt?“ – „Wir.“), Schlittenfahrt (Tee bei der Tante: „Heute bleibt keine Tasse übrig.“), Heiligabend („Und wohin möchten Sie jetzt?“ – „Das hat mich noch niemand gefragt.“).
 
 Regeln 9 und 10 gehen auf die Rückmeldung des Nutzers vom 25. Dezember 2026 zurück: Der Humor kam zu häufig.
 
@@ -57,5 +57,16 @@ Jede Sprache bekommt einen eigenen Witz an derselben Stelle, keine Übersetzung.
 | Auf dem Band | befördert | carried away | حسن السير (والسلوك): Band / gute Führung |
 | Leeres Geschenk für den Schichtleiter | Feierabend | evening off | وقت فاضي: freie Zeit, wörtlich „leer“ |
 | Zuckerguss vor der Kanzlei | Mandantenbindung | stick around | الزبون يلزق (der Kunde klebt) |
+| Fragen am Baum | verzweigter Fall | branched out | متفرّعة: verzweigt |
+| Gudrun als Geschenk | mit seinen Gaben wachsen | in the past / present | هدية (Geschenk) / هادية (ruhig) |
+| Aussage des Eimers fällt | auf den Kopf gefallen | landed on my head | أقواله |
+| Akte fällt auf ihn | erdrückender Beweis | weighty evidence | دليل تقيل (schwerer Beweis) |
+| Kamel an Heiligabend | ein Auge zudrücken | turn a blind eye | أغمّض عين |
+| Kamel schweigt | verweigert die Aussage | taking the fifth | يدلي بأقواله |
+| Finger verhaften | keine Handhabe | slip through mine | مالوش إيد: hat keine Hand / keine Schuld |
+| Finger winkt | nur zeigen | make a point | يبصم: Fingerabdruck geben |
+| Neue Karte der Tante | heute mit Gans | goose, to dinner | الوزّة معزومة (die Gans ist eingeladen) |
+| Eimer beim Fest | voll dabei | bucket list | مليان مشاعر (voller Gefühle) |
+| Der Süden wartet | läuft nicht weg | isn’t going anywhere | مش هيطير (fliegt nicht weg) |
 
-Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, سقطت, نلوّنه, وردية / وردي, فيها لمس, طري, ماسك نفسي, دراسة جامدة, سمن على عسل, تقفله, نفسيتي في الأرض, باسحب رخص, مابتجرّش, سطحية, دغري, حسن السير, وقت فاضي, كشّاف, الأولوية, لُقطة, زي الشعرة من السمنة, der Name الأستاذ فتفوت und die Anrede der Tante.
+Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: هادية, متفرّعة, مالوش إيد, يبصم, معزومة, لُقطة, بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, سقطت, نلوّنه, وردية / وردي, فيها لمس, طري, ماسك نفسي, دراسة جامدة, سمن على عسل, تقفله, نفسيتي في الأرض, باسحب رخص, مابتجرّش, سطحية, دغري, حسن السير, وقت فاضي, كشّاف, الأولوية, لُقطة, زي الشعرة من السمنة, der Name الأستاذ فتفوت und die Anrede der Tante.

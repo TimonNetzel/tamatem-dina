@@ -12,7 +12,7 @@ const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2
 
 /* Gespann in Figurengröße, Blick nach +z: vorn das Geschirr, dahinter Weihnachtsmann und Paket, der Sack, hinten die beiden */
 export const PULL = 0.88, REACH = 1.3, SEAT = { santa: [0.235, 0.03, 0.16], gudrun: [-0.235, 0.21, 0.16], sack: [0, 0.47, -0.36], dina: [-0.24, 0.23, -0.79], tam: [0.24, 0.23, -0.79], pot: [0, 0.24, -0.93] };
-function sleigh() {
+export function sleigh() {
   const p = new Part(); for (const s of [-1, 1]) { p.tube([[s * 0.38, 0.04, -1.02], [s * 0.38, 0.03, -0.3], [s * 0.38, 0.03, 0.4], [s * 0.38, 0.16, 0.6], [s * 0.38, 0.34, 0.57]], 0.032, GOLD, 18).box(0.05, 0.3, 1.44, RED, [s * 0.465, 0.37, -0.31], [0, 0, 0], 0.03).box(0.075, 0.045, 1.48, GOLD, [s * 0.465, 0.53, -0.31], [0, 0, 0], 0.02); for (const z of [-0.8, -0.1, 0.36]) p.cyl(0.02, 0.02, 0.16, GOLD, [s * 0.38, 0.11, z], [0, 0, 0], 8); p.cyl(0.022, 0.022, 0.5, GOLD, [s * 0.44, 0.6, -1.0], [0, 0, 0], 8); }
   p.box(0.92, 0.06, 1.5, WINE, [0, 0.2, -0.29], [0, 0, 0], 0.02).box(0.94, 0.4, 0.06, RED, [0, 0.41, 0.44], [0.16, 0, 0], 0.03).box(0.98, 0.05, 0.085, GOLD, [0, 0.61, 0.475], [0.16, 0, 0], 0.02).ring(0.44, 0.024, GOLD, [0, 0.85, -1.0], [0, 0, 0], [1, 0.18, 1], PI);
   p.box(0.9, 0.14, 0.05, WINE, [0, 0.62, -0.08], [0, 0, 0], 0.03); // Rückenlehne
@@ -20,7 +20,7 @@ function sleigh() {
   const on = strap(0.62, PULL, 0.62, PULL), off = strap(0.06, 0.82, 0.05, PULL + 0.08);
   return { g: group(p.mesh(), on, off), harness: (v) => { on.visible = v; off.visible = !v; } };
 }
-function sackMesh() { return new Part().ball(0.4, '#8a5a34', [0, 0, 0], [1.02, 0.72, 0.72], [0, 0, 0], 22).ball(0.16, '#8a5a34', [0.2, 0.24, 0], [1.1, 0.9, 0.9]).ring(0.09, 0.028, GOLD, [0.27, 0.3, 0], [0.9, 0.9, 0]).ball(0.1, '#7a4c2a', [0.33, 0.36, 0], [1.1, 0.8, 1]).ball(0.3, '#ffd95e', [-0.08, 0.12, 0.03], [0.95, 0.6, 0.8]).cap(0.035, 0.2, '#ffd95e', [-0.12, 0.02, 0.27], [0.1, 0, 0]).cap(0.032, 0.12, '#ffd95e', [0.06, 0.08, 0.28], [0.1, 0, 0]).mesh(); }
+export function sackMesh() { return new Part().ball(0.4, '#8a5a34', [0, 0, 0], [1.02, 0.72, 0.72], [0, 0, 0], 22).ball(0.16, '#8a5a34', [0.2, 0.24, 0], [1.1, 0.9, 0.9]).ring(0.09, 0.028, GOLD, [0.27, 0.3, 0], [0.9, 0.9, 0]).ball(0.1, '#7a4c2a', [0.33, 0.36, 0], [1.1, 0.8, 1]).ball(0.3, '#ffd95e', [-0.08, 0.12, 0.03], [0.95, 0.6, 0.8]).cap(0.035, 0.2, '#ffd95e', [-0.12, 0.02, 0.27], [0.1, 0, 0]).cap(0.032, 0.12, '#ffd95e', [0.06, 0.08, 0.28], [0.1, 0, 0]).mesh(); }
 // Gudrun, schlecht verkleidet: Paket mit Zierring und Kennzeichen, also ein Scheinwerfer
 function headlight() {
   const g = A.gooseParcel(), p = new Part().ring(0.215, 0.028, GOLD, [0.06, 0.37, 0.275], [0, 0, 0]); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; p.ball(0.022, '#fff6da', [0.06 + Math.sin(a) * 0.215, 0.37 + Math.cos(a) * 0.215, 0.3], [1, 1, 0.6], [0, 0, 0], 8); }
@@ -58,7 +58,7 @@ function mini(kind) {
   if (kind === 'drift') { p.ball(0.34, W, [0, 0.02, 0], [1, 0.42, 1]).ball(0.2, W, [0.12, 0.1, 0.12], [1, 0.6, 1]); for (const [x, z, h] of [[-0.12, -0.12, 0.55], [0.14, -0.06, 0.42], [-0.04, 0.14, 0.34]]) p.cone(h * 0.28, h * 0.62, '#25603f', [x, 0.12 + h * 0.31, z], [0, x, 0], 12).cone(h * 0.2, h * 0.5, '#2c6e4a', [x, 0.12 + h * 0.62, z], [0, z, 0], 12).ball(h * 0.09, W, [x, 0.12 + h * 0.87, z], [1, 0.6, 1]); }
   const g = group(p.mesh()); if (l.list.length) g.add(lights(l)); return g;
 }
-const present = (c, r) => new Part().box(0.12, 0.1, 0.12, c, [0, 0.05, 0], [0, 0, 0], 0.012).box(0.03, 0.105, 0.125, r, [0, 0.051, 0], [0, 0, 0], 0.004).box(0.125, 0.105, 0.03, r, [0, 0.051, 0], [0, 0, 0], 0.004).ball(0.025, r, [-0.02, 0.115, 0], [1.3, 0.8, 0.8], [0, 0, 0], 8).ball(0.025, r, [0.02, 0.115, 0], [1.3, 0.8, 0.8], [0, 0, 0], 8).mesh();
+export const present = (c, r) => new Part().box(0.12, 0.1, 0.12, c, [0, 0.05, 0], [0, 0, 0], 0.012).box(0.03, 0.105, 0.125, r, [0, 0.051, 0], [0, 0, 0], 0.004).box(0.125, 0.105, 0.03, r, [0, 0.051, 0], [0, 0, 0], 0.004).ball(0.025, r, [-0.02, 0.115, 0], [1.3, 0.8, 0.8], [0, 0, 0], 8).ball(0.025, r, [0.02, 0.115, 0], [1.3, 0.8, 0.8], [0, 0, 0], 8).mesh();
 const place = (g, x, z, y = 0, ry = 0, k = 1) => { g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(k); return g; };
 
 /* ---------- Auf dem Dach ---------- */

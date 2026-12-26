@@ -167,3 +167,14 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Der dritte Tipp nennt den kürzesten Weg vom jetzigen Platz aus, weil es keine feste Lösung gibt.
 - Neuer Beweis „Fingerabdruck“ auf dem Himmel der Schneekugel: Geschüttelt wurde von draußen. Wer es war, bleibt offen.
 - Spielstandfassung 6: Ein Ende der Fassung 5 beginnt auf dem Dach, Beweise und Zähler bleiben.
+
+## 26. Dezember 2026 · Weihnachtsspiel, Finale
+
+- Nutzerfestlegung: acht Beweise als Schmuck am Baum, nur eine schlüssige Kette leuchtet; Gudrun hat gefunden, nicht gestohlen; das Paket geht nur auf, wenn sie es will; der Stern kommt zurück; man entscheidet über ihre Zukunft, jede Wahl endet gut; danach ist das Spiel fertig.
+- Wer hat geschüttelt? Wer vor der Kugel sitzt. Vorbereitet durch den Knopf „Kugel schütteln“ auf dem Titelbild, das Beben, das in der Liste fehlt, und den Finger, so groß wie der Himmel. Niemand ist böse: Die Figuren winken und bitten am Schluss selbst um das letzte Schütteln. So bedeutet Schütteln im Finale „noch einmal schneien“.
+- Rätselart: vier Fragen mit je zwei Hälften statt einer langen Reihenfolge. Jeder Beweis gehört nachweislich an genau einen Zweig; Schütteln prüft, was hält. Kein Rätsel der früheren Kugeln wird wiederholt; nur der Mond vom Dorfplatz kommt mit neuer Bedeutung zurück.
+- „Heute Gans“ wird wörtlich gelöst: Um Mitternacht gilt die Karte nicht mehr.
+- Der Text zum König nennt jetzt zusätzlich, wozu man den Stern braucht; sonst wäre Zweig 4 nicht aus den Beweisen herleitbar.
+- Der Ausweg nach dem Vierundzwanzigsten ist je Paar eigen (`ID` in `cast.js`): 7. Januar in Ägypten bei Dina & Tamatem, der zu frühe König bei Elke & Thomas.
+- Drei Enden: Süden, Tisch der Tante, Sternwache. „Anderes Ende“ führt zurück zur Wahl, damit niemand das Finale wiederholen muss.
+- Spielstandfassung 7: Ein Ende der Fassung 6 beginnt am Heiligabend, Beweise und Zähler bleiben.

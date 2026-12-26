@@ -1,6 +1,6 @@
 // Alle Texte: [Sprecher, Deutsch, Englisch, Ägyptisch-Arabisch]. '@name' ist eine Regieanweisung.
 // Wortwitze sind je Sprache eigenständig geschrieben, nicht übersetzt. Regeln: HUMOR.md.
-import { CAST } from './cast.js';
+import { CAST, ID } from './cast.js';
 const [D_DE, D_EN, D_AR] = CAST.dina, [B_DE, B_EN, B_AR] = CAST.both;
 export const LANGS = CAST.langs;
 
@@ -26,6 +26,9 @@ export const NAMES = {
   gu_chimney: ['Fußboden', 'Floor', 'الأرضية'],
   gu_ride: ['Scheinwerfer', 'Headlight', 'كشّاف'],
   gu_end: ['Dame im Mantel', 'Lady in a coat', 'ست لابسة بالطو'],
+  gu_eve: ['Geschenk', 'Present', 'هدية'],
+  gu_goose: ['Gans', 'Goose', 'وزّة'],
+  gudrun: ['Gudrun', 'Gudrun', 'جودرون'], // ihren Namen sagt sie erst, wenn sie sich nicht mehr verstecken muss
 };
 
 export const LINES = {
@@ -1063,6 +1066,279 @@ export const LINES = {
     ['dina', 'Er hat zwei Plätze. Mal steht er im Weg, mal hält er uns auf.', 'He has two spots. Sometimes he’s in the way, sometimes he’s what stops us.', 'ليه مكانين. مرة بيسدّ السكة، ومرة بيوقّفنا في المكان الصح.'],
   ],
   'va.taken': [['tam', 'Der Schneemann bleibt, wo er ist. Auf seinem anderen Platz stehen gerade wir.', 'The snowman’s staying put. We’re parked on his other spot.', 'راجل التلج مش هيتحرّك. إحنا واقفين على مكانه التاني.']],
+
+  // Heiligabend am Baum: Beweiskette
+  'ev.intro': [
+    ['tam', 'Vier Zweige, acht Haken. Und an jedem Zweig hängt eine Frage.', 'Four branches, eight hooks. And there’s a question on every branch.', 'أربع فروع وتمن علّاقات. وعلى كل فرع سؤال.'],
+    ['rentier', 'Die sind von mir. Der Fall ist verzweigt.', 'Those are mine. The investigation has branched out.', 'دي أسئلتي أنا. القضية متفرّعة.'],
+    ['dina', 'Zu jeder Frage gehören zwei Beweise. Was zusammengehört, hält auch ein Beben aus.', 'Each question takes two pieces of evidence. What belongs together will survive a tremor.', 'كل سؤال ليه دليلين. واللي راكبين على بعض يستحملوا أي زلزال.'],
+    ['gu_eve', 'Und ich?', 'And me?', 'وأنا؟'],
+    ['dina', 'Erst beweisen wir, dass Sie nichts gestohlen haben. Das Paket öffnet niemand außer Ihnen.', 'First we prove you didn’t steal anything. And nobody opens that parcel but you.', 'الأول نثبت إنك ماسرقتيش حاجة. والطرد ده محدش هيفتحه غيرك.'],
+  ],
+  'gu.eve': [
+    ['gu_eve', 'Ich bin ein Geschenk.', 'I’m a present.', 'أنا هدية.'],
+    ['tam', 'Eben waren Sie noch ein Scheinwerfer.', 'You were a headlight a minute ago.', 'إنتِ كنتِ كشّاف من دقيقة.'],
+    ['gu_eve', 'Man wächst mit seinen Gaben.', 'That’s all in the past. I’m a present now.', 'اهدا إنت بس. أنا هادية خالص.'],
+  ],
+  'ev.ok.0': [
+    ['tam', 'Erst kam das Beben, dann fiel der Stern.', 'First the tremor, then the star fell.', 'الأول الزلزال، وبعده النجمة وقعت.'],
+    ['dina', 'Und das Beben kam von draußen.', 'And the tremor came from outside.', 'والزلزال جه من برّه.'],
+  ],
+  'ev.ok.1': [
+    ['tam', 'Zu Fuß hin. Nach oben weg.', 'There on foot. Away through the air.', 'راحت ماشية. ومشيت طايرة.'],
+    ['dina', 'Darum führt keine Spur zurück.', 'That’s why no prints lead back.', 'عشان كده مفيش آثار راجعة.'],
+  ],
+  'ev.ok.2': [
+    ['tam', 'Sie war sehr aufgebracht. Denn heute gibt es Gans.', 'She was very upset. Because there’s goose tonight.', 'كانت متعصّبة جداً. عشان العشا الليلة وزّة.'],
+    ['dina', 'Das ist ein guter Grund.', 'That’s a good reason.', 'عندها حق.'],
+  ],
+  'ev.ok.3': [
+    ['tam', 'Sie wollte in den Süden. Und ohne den Stern findet niemand den Weg.', 'She wanted to go south. And without the star, nobody finds the way.', 'كانت عايزة تروح الجنوب. ومن غير النجمة محدش بيعرف الطريق.'],
+    ['dina', 'Sie wollte ihn nicht behalten. Sie hat ihn gebraucht.', 'She never meant to keep it. She needed it.', 'ماكانتش عايزة تاخدها لنفسها. كانت محتاجاها.'],
+  ],
+  'ev.chain': [
+    ['@', 'lit'],
+    ['tam', 'Alle acht halten. Der Baum leuchtet.', 'All eight are holding. The tree’s lit.', 'التمانية ثابتين. والشجرة نوّرت.'],
+    ['rentier', 'Dann streiche ich „Diebstahl“ und schreibe „Fundsache“.', 'Then I’m crossing out “theft” and writing “lost property”.', 'يبقى هاشطب «سرقة» وهاكتب «لُقطة».'],
+    ['dina', 'Jetzt fehlt nur noch, wer geschüttelt hat.', 'Which only leaves who did the shaking.', 'فاضل بس نعرف مين اللي هزّ.'],
+    ['rentier', 'Dieses erste Beben steht nicht in meiner Liste. Ich habe zu spät angefangen zu zählen.', 'That first tremor isn’t on my list. I started counting too late.', 'الزلزال الأولاني ده مش عندي في الكشف. أنا بدأت أعدّ متأخر.'],
+    ['@', 'sky'],
+    ['tam', 'Aber jemand hat unterschrieben. Mit dem Finger.', 'But somebody signed for it. With a finger.', 'بس فيه حد مضى عليه. بصباعه.'],
+  ],
+  'ev.no.tracks': [['tam', 'Die Spuren sagen nur, wie sie zum Baum kam.', 'The footprints only tell us how she got to the tree.', 'الآثار بتقول بس هي وصلت للشجرة إزاي.']],
+  'ev.no.statement': [
+    ['tam', 'Der Eimer hat gesehen, wie sie wegkam. Nach oben.', 'The bucket saw how she got away. Upwards.', 'الجردل شاف هي مشيت إزاي. لفوق.'],
+    ['rentier', 'Er ist mir auf den Kopf gefallen. Also seine Aussage.', 'It landed on my head. His statement, I mean.', 'وقع على دماغي. أقصد أقواله.'],
+  ],
+  'ev.no.file': [
+    ['rentier', 'Die Akte hat mich getroffen. Der Beweis war erdrückend.', 'The file hit me. It’s a weighty piece of evidence.', 'الملف نزل عليا. ده دليل تقيل.'],
+    ['dina', 'Darin steht, wie es ihr ging. Sehr aufgebracht.', 'It says how she was feeling. Very upset.', 'مكتوب فيه كانت حاسة بإيه. متعصّبة جداً.'],
+  ],
+  'ev.no.map': [['dina', 'Die Karte zeigt nach Süden. Aber wichtiger ist, was hinten draufsteht: heute Gans.', 'The map points south. But what matters is on the back: goose tonight.', 'الخريطة بتشاور على الجنوب. بس الأهم اللي على ضهرها: الليلة وزّة.']],
+  'ev.no.slip': [['tam', 'Auf dem Schein steht nur, wohin sie wollte. In den Süden.', 'The slip only says where she was going. South.', 'البوليصة بتقول بس كانت رايحة فين. الجنوب.']],
+  'ev.no.king': [
+    ['king', 'Ich habe nur gesagt, wozu man den Stern braucht.', 'I only said what one needs the star for.', 'أنا قلت بس النجمة لازمتها إيه.'],
+    ['tam', 'Ohne ihn findet niemand den Weg.', 'Without it, nobody finds the way.', 'من غيرها محدش بيعرف الطريق.'],
+  ],
+  'ev.no.witness': [['santa_free', 'Ich habe nur gehört, was den Stern heruntergeworfen hat. Das Beben.', 'I only heard what knocked the star down. The tremor.', 'أنا سمعت بس إيه اللي وقّع النجمة. الزلزال.']],
+  'ev.no.print': [['tam', 'Der Abdruck sagt nur, woher das Beben kam. Von draußen.', 'The fingerprint only says where the tremor came from. Outside.', 'البصمة بتقول بس الزلزال جه منين. من برّه.']],
+  'ev.alone': [['tam', 'Der Beweis war richtig. Aber einer allein hält nicht.', 'That was the right evidence. But one on its own won’t hold.', 'الدليل صح. بس واحد لوحده مايثبتش.']],
+  'ev.empty': [['rentier', 'Nichts heruntergefallen. Es hing allerdings auch nichts.', 'Nothing fell off. Then again, nothing was on it.', 'مفيش حاجة وقعت. بس برضه ماكانش فيه حاجة متعلّقة.']],
+
+  // Heiligabend: wer geschüttelt hat
+  'ev.answer': [
+    ['@', 'sky'],
+    ['snowman', 'Da. Schon wieder. Etwas Großes vor dem Himmel.', 'There. Again. Something big in front of the sky.', 'أهو. تاني. حاجة كبيرة قدام السما.'],
+    ['tam', 'Genau dort, wo der Fingerabdruck ist.', 'Right where the fingerprint is.', 'مطرح البصمة بالظبط.'],
+  ],
+  'ev.you': [
+    ['@', 'match'],
+    ['tam', 'Er passt genau.', 'It’s a perfect match.', 'راكب مظبوط.'],
+    ['dina', 'Jemand hat eine Schneekugel gesehen und geschüttelt. Das macht man so.', 'Somebody saw a snow globe and shook it. That’s what one does.', 'حد شاف كورة تلج وهزّها. أي حد كان هيعمل كده.'],
+    ['snowman', 'Von draußen. Sagte ich doch.', 'From outside. As I said.', 'من برّه. ما أنا قلت.'],
+    ['rentier', 'Soll ich jemanden verhaften?', 'Shall I arrest somebody?', 'أقبض على حد؟'],
+    ['dina', 'Nein. Winken.', 'No. Wave.', 'لأ. شاور له.'],
+    ['@', 'wave'],
+    ['santa_free', 'Ohne das Rütteln säße ich noch im Kamin.', 'Without all that shaking, I’d still be up that chimney.', 'لولا الهزّ ده كنت لسه محشور في المدخنة.'],
+    ['@', 'parcel'],
+    ['gu_eve', 'Steht da noch Gans auf der Karte?', 'Does the menu still say goose?', 'لسه مكتوب وزّة في المنيو؟'],
+    ['tam', 'Ja. Heute Gans.', 'Yes. Goose tonight.', 'أيوه. الليلة وزّة.'],
+    ['gu_eve', 'Dann komme ich heute nicht heraus.', 'Then I’m not coming out tonight.', 'يبقى مش هاطلع الليلة.'],
+  ],
+
+  // Heiligabend: was „heute“ heißt
+  'ev.clockwork': [
+    ['tam', 'Die Uhr geht noch.', 'The clock’s still going.', 'الساعة لسه شغّالة.'],
+    ['rentier', 'Die ist stoßfest. Anders als ich.', 'It’s shockproof. Unlike some of us.', 'دي ضد الصدمات. مش زيي.'],
+  ],
+  'ev.later': [
+    ['tam', 'Wenn der Mond untergeht, ist heute vorbei.', 'When the moon goes down, tonight is over.', 'لما القمر يغيب، الليلة تخلص.'],
+    ['dina', 'Dann zieh.', 'Then pull it.', 'طب شدّه.'],
+    ['@', 'moonset'],
+    ['rentier', 'Ich notiere: Es ist jetzt morgen.', 'Noted: it is now tomorrow.', 'هاكتب في المحضر: إحنا بقينا بكرة.'],
+    ['dina', 'Die Karte galt nur für gestern. Sie können herauskommen. Wenn Sie möchten.', 'That menu was for last night. You can come out now. If you’d like to.', 'المنيو ده كان بتاع إمبارح. تقدري تطلعي دلوقتي. لو تحبي.'],
+    ['@', 'open'],
+    ['gu_goose', 'Ich bin eine Gans.', 'I’m a goose.', 'أنا وزّة.'],
+    ['rentier', 'Das könnte jeder sein.', 'That could be anyone.', 'ده ممكن يكون أي حد.'],
+    ['gudrun', 'Ich heiße Gudrun.', 'My name is Gudrun.', 'اسمي جودرون.'],
+    ['dina', 'Schön, Sie kennenzulernen.', 'It’s lovely to meet you.', 'اتشرّفنا بيكِ.'],
+    ['tam', 'Jetzt ist der Vierundzwanzigste vorbei. Und wir haben noch gar nicht gefeiert.', 'Now the twenty-fourth is over. And we haven’t celebrated yet.', 'يوم أربعة وعشرين خلص. وإحنا لسه ماعيّدناش.'],
+    ...(ID === 'elke' ? [
+      ['king', 'Wir sind erst am sechsten Januar dran.', 'We’re not due until the sixth of January.', 'إحنا ميعادنا ستة يناير.'],
+      ['dina', 'Solange der König zu früh da ist, ist es für Weihnachten nicht zu spät.', 'As long as the king is early, it isn’t too late for Christmas.', 'طول ما الملك جاي بدري، يبقى الكريسماس ماتأخرش.'],
+    ] : [
+      ['dina', 'In Ägypten feiern viele am siebten Januar. Wir haben noch zwei Wochen.', 'In Egypt, many people celebrate on the seventh of January. We’ve got two weeks.', 'في مصر ناس كتير بتعيّد يوم سبعة يناير. لسه قدامنا أسبوعين.'],
+      ['king', 'Zwei Wochen. Dann sind wir pünktlich.', 'Two weeks. Then we’re right on time.', 'أسبوعين. يبقى إحنا جايين في ميعادنا.'],
+    ]),
+    ['gudrun', 'Der Stern gehört mir nicht. Ich habe ihn nur gefunden.', 'The star isn’t mine. I only found it.', 'النجمة مش بتاعتي. أنا لقيتها بس.'],
+    ['dina', 'Dann geben Sie ihn einfach zurück. Mehr ist es nicht.', 'Then just give it back. That’s all there is to it.', 'يبقى رجّعيها وبس. الموضوع بسيط.'],
+  ],
+  'ev.firm': [['tam', 'Alles hängt noch.', 'Everything’s still up.', 'كله لسه متعلّق.'], ['dina', 'Was zusammengehört, hält.', 'What belongs together, holds.', 'اللي راكبين على بعض بيثبتوا.']],
+  'ev.star': [
+    ['tam', 'Da oben sitzt noch die Vertretung.', 'The temp’s still up there.', 'البديل لسه قاعد فوق.'],
+    ['elf', 'Ist das die Ablösung?', 'Is that my replacement?', 'هو ده البديل بتاعي؟'],
+    ['gudrun', 'Ja. Darf ich?', 'Yes. May I?', 'أيوه. تسمح لي؟'],
+    ['@', 'relief'],
+    ['tam', 'Sie fliegt.', 'She’s flying.', 'طارت.'],
+    ['king', 'Da ist er.', 'There it is.', 'أهي.'],
+    ['rentier', 'Fundsache zurückgegeben. Der Fall ist geschlossen.', 'Lost property returned. Case closed.', 'اللُقطة رجعت. والقضية اتقفلت.'],
+    ['@', 'gudrun'],
+    ['dina', 'Und wohin möchten Sie jetzt?', 'And where would you like to go now?', 'وإنتِ عايزة تروحي فين دلوقتي؟'],
+    ['gudrun', 'Das hat mich noch niemand gefragt.', 'Nobody’s ever asked me that before.', 'محدش سألني السؤال ده قبل كده.'],
+  ],
+  'ev.go.south': [
+    ['dina', 'In den Süden. Wie Sie es wollten.', 'South. Just as you wanted.', 'على الجنوب. زي ما كنتِ عايزة.'],
+    ['santa_free', 'Ihr Platz ist noch frei. Diesmal ohne Karton.', 'Your seat’s still free. No box this time.', 'مكانك لسه فاضي. المرة دي من غير كرتونة.'],
+    ['gudrun', 'Aber erst nach dem Fest.', 'But not until after the party.', 'بس بعد الحفلة.'],
+  ],
+  'ev.go.aunt': [
+    ['dina', 'Bei der Tante ist immer für zwei gedeckt.', 'Aunt always lays the table for two.', 'طنط دايماً بتحط فنجانين.'],
+    ['gudrun', 'Und was gibt es dort?', 'And what’s on the table?', 'وبتقدّم إيه؟'],
+    ['tam', 'Tee.', 'Tea.', 'شاي.'],
+    ['gudrun', 'Dann gern.', 'Then I’d love to.', 'يبقى بكل سرور.'],
+  ],
+  'ev.go.duty': [
+    ['rentier', 'Der Stern braucht eine Wache. Jemanden, der fliegen kann und nicht auffällt.', 'The star needs a guard. Someone who can fly and doesn’t stand out.', 'النجمة محتاجة حراسة. حد بيطير ومابيلفتش النظر.'],
+    ['gudrun', 'Ich falle überhaupt nicht auf.', 'I don’t stand out at all.', 'أنا مابالفتش النظر خالص.'],
+    ['rentier', 'Eben. Ich habe Sie nie bemerkt.', 'Exactly. I never noticed you once.', 'بالظبط. أنا عمري ما خدت بالي منك.'],
+  ],
+
+  // Heiligabend: Umsehen
+  'ev.tree': [
+    ['elf', 'Kommt die Ablösung bald?', 'Is my replacement coming soon?', 'البديل بتاعي جاي قريب؟'],
+    ['tam', 'Heute noch.', 'Any moment now.', 'خلاص، قرّب.'],
+    ['elf', 'Das sagen sie seit gestern.', 'That’s what they said yesterday.', 'قالوا لي كده إمبارح.'],
+  ],
+  'ev.tree.who': [
+    ['elf', 'Ich habe ihn gesehen. Den Finger. Ich winkte noch.', 'I saw it. The finger. I even waved.', 'أنا شفته. الصباع. وشاورت له كمان.'],
+    ['rentier', 'Warum steht das nirgends?', 'Why isn’t that written down anywhere?', 'وليه الكلام ده مش مكتوب؟'],
+    ['elf', 'Sie haben die Spitze nie befragt.', 'You never questioned the top.', 'إنت ماسألتش اللي فوق.'],
+  ],
+  'ev.tree.late': [['tam', 'Jetzt leuchtet er wieder.', 'It’s shining again.', 'رجعت تنوّر.'], ['king', 'Und alle finden nach Hause.', 'And everybody finds their way home.', 'وكل واحد هيعرف يرجع بيته.']],
+  'ev.king': [
+    ['king', 'Ohne den Stern findet niemand den Weg. Das gilt für Könige wie für Gänse.', 'Without the star, nobody finds the way. That goes for kings and for geese.', 'من غير النجمة محدش بيعرف الطريق. لا الملوك ولا الوزّ.'],
+    ['rentier', 'Welche Gans?', 'What goose?', 'وزّة إيه؟'],
+  ],
+  'ev.king.who': [
+    ['king', 'Sterne folgen Regeln. Über Finger weiß ich nichts.', 'Stars follow rules. Fingers are beyond me.', 'النجوم ليها قواعد. الصوابع مش تخصصي.'],
+    ['dina', 'Er zeigt jedenfalls auf uns.', 'Well, this one’s pointing at us.', 'المهم إنه بيشاور علينا.'],
+  ],
+  'ev.king.late': [['dina', 'Ziehen Sie jetzt weiter?', 'Will you be moving on now?', 'هتكمّلوا طريقكم دلوقتي؟'], ['king', 'Wir bleiben. So früh waren wir noch nie da.', 'We’re staying. We’ve never been this early.', 'قاعدين. دي أول مرة نوصل بدري كده.']],
+  'ev.camel': [
+    ['rentier', 'Es parkt schon wieder.', 'He’s parked again.', 'راكن تاني.'],
+    ['tam', 'Es ist Heiligabend.', 'It’s Christmas Eve.', 'دي ليلة الكريسماس.'],
+    ['rentier', 'Dann drücke ich ein Auge zu. Das andere bekomme ich gerade nicht auf.', 'Then I’ll turn a blind eye. The other one won’t open anyway.', 'يبقى هاغمّض عين. التانية مقفولة لوحدها.'],
+  ],
+  'ev.camel.who': [['tam', 'Das Kamel schaut nach oben.', 'The camel’s looking up.', 'الجمل بيبصّ لفوق.'], ['rentier', 'Es verweigert die Aussage.', 'He’s taking the fifth.', 'رافض يدلي بأقواله.']],
+  'ev.snowman': [
+    ['snowman', 'Ich lese gerade den April.', 'I’m reading April.', 'أنا باقرا في أبريل.'],
+    ['tam', 'Und?', 'And?', 'وإيه الأخبار؟'],
+    ['snowman', 'Dreißig Tage. So lang hatte ich ihn mir nicht vorgestellt.', 'Thirty days. I never pictured it being that long.', 'تلاتين يوم. ماكنتش متخيّله طويل كده.'],
+  ],
+  'ev.snowman.who': [
+    ['dina', 'Wann kam das Große das letzte Mal?', 'When did the big thing last come?', 'الحاجة الكبيرة دي جات آخر مرة إمتى؟'],
+    ['snowman', 'Eben. Als alles gewackelt hat. Es kommt immer dann.', 'Just now. When everything shook. That’s always when it comes.', 'دلوقتي حالاً. لما كل حاجة اتهزّت. بتيجي ساعتها كل مرة.'],
+  ],
+  'ev.santa': [
+    ['rentier', 'Sie stehen im Halteverbot.', 'You’re standing in a no-stopping zone.', 'إنت واقف في الممنوع.'],
+    ['santa_free', 'Ich sitze.', 'I’m sitting.', 'أنا قاعد.'],
+  ],
+  'ev.santa.who': [
+    ['santa_free', 'Von draußen? Dann hat dieser Finger mich aus dem Kamin geholt.', 'From outside? Then that finger got me out of the chimney.', 'من برّه؟ يبقى الصباع ده هو اللي طلّعني من المدخنة.'],
+    ['dina', 'Dann meint er es gut.', 'Then it means well.', 'يبقى نيّته خير.'],
+  ],
+  'ev.santa.late': [['santa_free', 'Kurz nach Mitternacht. Sonst bin ich da erst beim Buchstaben C.', 'Just past midnight. I’m usually only up to the letter C.', 'عدّينا نص الليل بشوية. في العادة بابقى لسه في حرف التاء.']],
+  'ev.clock': [['tam', 'Fünf vor zwölf.', 'Five to twelve.', 'اتناشر إلا خمسة.'], ['dina', 'Dann ist Heiligabend fast vorbei.', 'Then Christmas Eve is almost over.', 'يعني ليلة الكريسماس قرّبت تخلص.']],
+  'ev.clock.menu': [
+    ['tam', 'Fünf vor zwölf. So lange ist noch heute.', 'Five to twelve. It’s tonight until then.', 'اتناشر إلا خمسة. لحد ساعتها إحنا لسه الليلة.'],
+    ['rentier', 'Die Uhr hier geht nach dem Mond.', 'The clock here runs by the moon.', 'الساعة هنا ماشية على القمر.'],
+  ],
+  'ev.clock.late': [['tam', 'Kurz nach zwölf.', 'Just past twelve.', 'اتناشر وشوية.'], ['rentier', 'Morgen ist jetzt heute. Ich habe es zweimal überprüft.', 'Tomorrow is now today. I’ve checked twice.', 'بكرة بقى النهارده. أنا اتأكدت مرتين.']],
+  'ev.moon': [
+    ['rentier', 'Wenn er noch tiefer sinkt, ist der Abend vorbei.', 'If it sinks any lower, the evening’s over.', 'لو نزل أكتر من كده، الليلة هتخلص.'],
+    ['dina', 'Dann lassen wir ihn noch hängen.', 'Then let’s leave it hanging for now.', 'يبقى نسيبه متعلّق شوية.'],
+  ],
+  'ev.print': [['tam', 'Der Fingerabdruck. Außen auf dem Glas.', 'The fingerprint. On the outside of the glass.', 'البصمة. على الإزاز من برّه.'], ['dina', 'Erst die Beweise. Dann der Finger.', 'Evidence first. Then the finger.', 'الأول الأدلة. وبعدها الصباع.']],
+  'ev.print.late': [['tam', 'Ich glaube, er hat zurückgewunken.', 'I think it waved back.', 'أظن إنه شاور لنا.'], ['rentier', 'Ein Finger kann nicht winken. Er kann höchstens zeigen.', 'One finger can’t wave. It can only make a point.', 'صباع واحد مايعرفش يسلّم. آخره يبصم.']],
+  'ev.door': [
+    ['door', 'Hier ist niemand!', 'There’s nobody here!', 'مفيش حد هنا!'],
+    ['tam', 'Es ist Heiligabend.', 'It’s Christmas Eve.', 'دي ليلة الكريسماس.'],
+    ['door', 'Hier ist trotzdem niemand!', 'There’s still nobody here!', 'برضه مفيش حد هنا!'],
+  ],
+  'ev.door.who': [
+    ['rentier', 'Wer hat geschüttelt?', 'Who did the shaking?', 'مين اللي هزّ؟'],
+    ['door', 'Niemand!', 'Nobody!', 'محدش!'],
+    ['tam', 'Und wer ist da drin?', 'And who’s in there?', 'ومين اللي جوّه؟'],
+    ['door', 'Niemand!', 'Nobody!', 'محدش!'],
+    ['rentier', 'Das ist ein Geständnis.', 'That’s a confession.', 'ده اعتراف صريح.'],
+  ],
+  'ev.rentier': [['tam', 'Ist der Verband an der Mütze neu?', 'Is that bandage on your cap new?', 'الشاش اللي على الكاب ده جديد؟'], ['rentier', 'Ja. Sie hat den Schlitten mitgezogen.', 'Yes. It helped pull the sleigh.', 'أيوه. ما هو سحب الزلاجة معايا.']],
+  'ev.rentier.who': [['tam', 'Können Sie einen Finger verhaften?', 'Can you arrest a finger?', 'تقدر تقبض على صباع؟'], ['rentier', 'Nein. Dafür fehlt mir jede Handhabe.', 'No. It would slip right through mine.', 'لأ. ده مالوش إيد في الموضوع.']],
+  'ev.gudrun.who': [['gu_eve', 'War das wieder das Große?', 'Was that the big thing again?', 'دي الحاجة الكبيرة تاني؟'], ['dina', 'Ja. Ich glaube, es meint es gut.', 'Yes. I think it means well.', 'أيوه. أظن إن نيّتها خير.']],
+  'ev.gudrun.menu': [
+    ['gu_eve', 'Was gibt es heute?', 'What’s for dinner tonight?', 'العشا الليلة إيه؟'],
+    ['tam', 'Heute noch Gans.', 'Tonight, still goose.', 'الليلة لسه وزّة.'],
+    ['gu_eve', 'Dann bin ich heute noch ein Geschenk.', 'Then tonight I’m still a present.', 'يبقى الليلة أنا لسه هدية.'],
+  ],
+  'ev.gudrun.star': [['gudrun', 'Ich bringe ihn selbst zurück. Er gehört ganz nach oben.', 'I’ll take it back myself. It belongs right at the top.', 'هارجّعها بنفسي. مكانها فوق خالص.']],
+  'ev.gudrun.way': [['gudrun', 'Darf ich mir das aussuchen?', 'I get to choose?', 'يعني أنا اللي أختار؟'], ['dina', 'Ja.', 'Yes.', 'أيوه.']],
+
+  // Das Fest
+  'fe.intro': [
+    ['aunt', 'Ich habe den Tisch mitgebracht. Und alle, die am Weg standen.', 'I’ve brought the table. And everyone I met on the way.', 'أنا جبت الترابيزة معايا. وكل اللي قابلتهم في السكة.'],
+    ['lawyer', 'Alles ist gut geworden.', 'Everything turned out well.', 'كله بقى تمام.'],
+    ['tam', 'Er krümelt nicht.', 'He isn’t crumbling.', 'مافتفتش.'],
+    ['rentier', 'Ich auch nicht mehr. Die Verbände hängen am Baum.', 'Neither am I. My bandages are on the tree.', 'ولا أنا. الشاش اللي كان عليا بقى زينة للشجرة.'],
+    ['santa_free', 'Und der Sack ist leer. Für jeden war eins drin.', 'And the sack’s empty. There was one for everybody.', 'والشوال فضي. كان فيه هدية لكل واحد.'],
+  ],
+  'fe.south': [
+    ['snowman', 'Schreiben Sie mir, wie der April ist?', 'Will you write and tell me what April’s like?', 'هتكتبي لي أبريل عامل إزاي؟'],
+    ['gudrun', 'Im Süden fängt er früher an. Ich schicke Ihnen im Februar einen.', 'It starts early down south. I’ll send you one in February.', 'في الجنوب بيبدأ بدري. هابعت لك واحد في فبراير.'],
+  ],
+  'fe.aunt': [
+    ['aunt', 'Ich habe die Karte geändert. Aus „heute Gans“ wurde „heute mit Gans“.', 'I’ve corrected the menu. It said “goose for dinner”. Now it says “goose, to dinner”.', 'أنا صلّحت المنيو. كان مكتوب «وزّة على العشا». بقى «الوزّة معزومة على العشا».'],
+    ['gudrun', 'Danke für den Tee, Tante.', 'Thank you for the tea, Aunt.', 'تسلم إيدك على الشاي يا طنط.'],
+  ],
+  'fe.duty': [
+    ['rentier', 'Ihre Dienstmütze. Dienst ist, sobald es dunkel wird.', 'Your official cap. You’re on duty whenever it gets dark.', 'ده الكاب الرسمي. الوردية بتبدأ أول ما الدنيا تضلّم.'],
+    ['gudrun', 'Muss ich mich verkleiden?', 'Do I have to wear a disguise?', 'لازم أتنكّر؟'],
+    ['dina', 'Nein. Nie wieder.', 'No. Never again.', 'لأ. ولا مرة تانية.'],
+  ],
+  'fe.hold': [
+    ['tam', 'Jetzt fehlt nur noch Schnee.', 'All we need now is snow.', 'ناقصنا التلج بس.'],
+    ['rentier', 'Ich halte mich schon mal fest.', 'I’ll just hold on to something.', 'أنا هامسك في حاجة من دلوقتي.'],
+    ['@', 'sky'],
+    ['dina', 'Einmal noch. Bitte.', 'Once more. Please.', 'مرة كمان. لو سمحت.'],
+  ],
+  'fe.last': [
+    ['rentier', 'Nummer {n}. Das war das schönste.', 'Number {n}. That was the best one yet.', 'رقم {n}. ده كان أحلى واحد.'],
+    ['tam', 'Frohe Weihnachten.', 'Merry Christmas.', 'كل سنة وإنتو طيبين.'],
+    ['@', 'sky'],
+    ['dina', 'Auch nach draußen.', 'And to you out there, too.', 'وإنت كمان طيب، يا اللي برّه.'],
+  ],
+  'fe.gudrun.south': [['tam', 'Ist die Sonnenbrille wieder eine Verkleidung?', 'Are the sunglasses another disguise?', 'نضّارة الشمس دي تنكّر تاني؟'], ['gudrun', 'Nein. Das ist Urlaub.', 'No. That’s a holiday.', 'لأ. دي أجازة.']],
+  'fe.gudrun.aunt': [['tam', 'Wie ist es so?', 'How is it?', 'الدنيا عاملة إيه؟'], ['gudrun', 'Der Tee ist heiß. Und mich hat noch niemand angestarrt.', 'The tea’s hot. And nobody’s stared at me.', 'الشاي سخن. ومحدش بحلق فيا.']],
+  'fe.gudrun.duty': [['gudrun', 'Von da oben kann man den Süden sehen.', 'You can see the south from up there.', 'من فوق الواحد بيشوف الجنوب.'], ['dina', 'Und?', 'And?', 'وبعدين؟'], ['gudrun', 'Er läuft nicht weg.', 'It isn’t going anywhere.', 'مش هيطير.']],
+  'fe.table': [['tam', 'Sie lächeln ja.', 'You’re smiling.', 'حضرتك بتضحكي.'], ['aunt', 'Das ist mein Gesicht, Kind. Aber es stimmt.', 'That’s just my face, dear. But yes, I am.', 'ده وشّي يا حبيبي. بس فعلاً بضحك.']],
+  'fe.king': [['dina', 'Was machen Sie bis Januar?', 'What will you do until January?', 'هتعمل إيه لحد يناير؟'], ['king', 'Da sein. Das kennen wir noch gar nicht.', 'Be here. We’ve never tried that before.', 'هنقعد. دي حاجة ماجرّبناهاش قبل كده.']],
+  'fe.camel': [['rentier', 'Ich habe ihm einen Parkausweis ausgestellt.', 'I issued him a parking permit.', 'أنا طلّعت له تصريح ركنة.'], ['tam', 'Wo ist der?', 'Where is it?', 'هو فين؟'], ['rentier', 'Er hat geschmeckt.', 'He says it was delicious.', 'كله. وعجبه.']],
+  'fe.snowman': [['dina', 'Der April riecht nach Regen und nach Flieder.', 'April smells of rain and lilac.', 'أبريل ريحته مطر وورد.'], ['snowman', 'Danke. Dann weiß ich das jetzt.', 'Thank you. Now I know.', 'شكراً. دلوقتي عرفت.']],
+  'fe.santa': [['tam', 'Und nächstes Jahr wieder durch den Kamin?', 'Back down the chimney next year?', 'والسنة الجاية من المدخنة تاني؟'], ['santa_free', 'Durch die Tür. Ich habe eine Fußmatte gesehen.', 'Through the door. I saw a doormat.', 'لأ، من الباب. أنا شفت دوّاسة.']],
+  'fe.lawyer': [['lawyer', 'Ich nehme heute kein Honorar. Nur Tee.', 'No fee tonight. Just tea.', 'مفيش أتعاب الليلة. شاي بس.'], ['tam', 'Bitte nicht eintunken.', 'Please don’t dunk anything.', 'بس من غير تغميس، لو سمحت.']],
+  'fe.foreman': [['foreman', 'Ich habe seit zehn Minuten Feierabend.', 'I’ve been off duty for ten minutes.', 'أنا بقالي عشر دقايق فاضي.'], ['dina', 'Und?', 'And?', 'وبعدين؟'], ['foreman', 'Ich überlege noch, wie man ihn einpackt.', 'I’m still working out how to wrap it.', 'لسه بافكّر ألفّه إزاي.']],
+  'fe.elf': [['elf', 'Probezeit bestanden.', 'I passed my probation.', 'نجحت في فترة الاختبار.'], ['tam', 'Als Stern?', 'As a star?', 'كنجمة؟'], ['elf', 'Als Vertretung. Jetzt darf ich wieder wischen.', 'As a temp. Now I’m allowed to mop again.', 'كبديل. ودلوقتي رجعت أمسح تاني.']],
+  'fe.bucket': [['tam', 'Der Eimer ist auch gekommen.', 'The bucket came too.', 'الجردل جه هو كمان.'], ['rentier', 'Er ist voll dabei.', 'It was on his bucket list.', 'طبعاً. ده مليان مشاعر.']],
+  'fe.tree': [['tam', 'Die weiße Girlande sieht gut aus.', 'The white garland looks nice.', 'الزينة البيضا شكلها حلو.'], ['rentier', 'Danke. Elf Unfälle.', 'Thank you. Eleven accidents.', 'شكراً. دي حداشر إصابة.']],
+  'fe.print': [['dina', 'Wollen Sie ihn nicht abwischen?', 'Aren’t you going to wipe it off?', 'مش هتمسح البصمة دي؟'], ['elf', 'Nein. Der bleibt.', 'No. That one stays.', 'لأ. دي هتفضل.']],
+  'fe.door': [
+    ['door', 'Hier ist niemand!', 'There’s nobody here!', 'مفيش حد هنا!'],
+    ['aunt', 'Dann bekommt niemand ein Stück Kuchen.', 'Then nobody gets a slice of cake.', 'يبقى محدش هياخد حتة كيك.'],
+    ['door', 'Niemand kommt sofort!', 'Nobody’s on his way!', 'محدش جاي حالاً!'],
+  ],
+  'fe.rentier': [
+    ['dina', 'Frohe Weihnachten. Und Sie sind wirklich kein Rentner?', 'Merry Christmas, Reindeer.', 'حد يرد على الموبايل ده.'],
+    ['rentier', 'Rentier. Ab morgen arbeite ich wieder.', 'It’s snow, actually.', 'المرة دي موبايل بجد.'],
+  ],
 };
 
 export const DUEL_LINES = {
@@ -1108,10 +1384,16 @@ export const SLIP = {
 // Kamin: die vier geritzten Steine
 export const BRICK = { shake: ['Beben', 'Tremor', 'زلزال'], fall: ['Stern fällt', 'Star falls', 'النجمة بتقع'], steps: ['Schritte', 'Footsteps', 'خطوات'], away: ['Flügel', 'Wings', 'جناحات'] };
 export const LAMP = [['Aus', 'Off', 'مطفي'], ['Lau', 'Mild', 'دافي'], ['Warm', 'Warm', 'سخن'], ['Grill', 'Grill', 'شوّاية']];
+export const TAG = { tracks: ['Spuren', 'Prints', 'الآثار'], file: ['Akte', 'File', 'الملف'], king: ['König', 'King', 'الملك'], statement: ['Eimer', 'Bucket', 'الجردل'], map: ['Karte', 'Map', 'الخريطة'], slip: ['Schein', 'Slip', 'البوليصة'], witness: ['Zeuge', 'Witness', 'الشاهد'], print: ['Finger', 'Finger', 'البصمة'] }; // Kurzname am Haken
+export const WAY = {
+  south: ['Mit dem Schlitten in den Süden', 'Take the sleigh south', 'تركب الزلاجة للجنوب'],
+  aunt: ['An den Tisch der Tante', 'Take the other seat at Aunt’s table', 'تقعد على ترابيزة طنط'],
+  duty: ['Hinauf zum Stern, als Sternwache', 'Stay with the star, as its keeper', 'تفضل مع النجمة، حارسة ليها'],
+};
 export const EVIDENCE_TEXT = {
   tracks: [['Fußspuren', 'Footprints', 'آثار رجلين'], ['Drei Zehen. Zum Baum hin, aber nicht zurück.', 'Three toes. To the tree, but not back.', 'تلات صوابع. رايحة للشجرة ومش راجعة.']],
   file: [['Akte, aufgetaut', 'File, thawed', 'ملف القضية بعد ما ساح'], ['Weiß, rundlich, sehr aufgebracht.', 'White, roundish, very upset.', 'أبيض، مدوّر، ومتعصّب جداً.']],
-  king: [['Kronzeuge', 'Star witness', 'شاهد ملك'], ['Sagt, dem Schneemann entgeht nichts.', 'Says the snowman misses nothing.', 'بيقول إن راجل التلج مابيفوّتش حاجة.']],
+  king: [['Kronzeuge', 'Star witness', 'شاهد ملك'], ['Ohne den Stern findet niemand den Weg. Und dem Schneemann entgeht nichts.', 'Without the star, nobody finds the way. And the snowman misses nothing.', 'من غير النجمة محدش بيعرف الطريق. وراجل التلج مابيفوّتش حاجة.']],
   statement: [['Aussage des Eimers', 'The bucket’s statement', 'أقوال الجردل'], ['Dame in Weiß, orange Schuhe, ging nach oben. Sagte „Gak“.', 'Lady in white, orange shoes, left upwards. Said “honk”.', 'ست لابسة أبيض وجزمة برتقالي، مشيت لفوق. وقالت «كاااك».']],
   map: [['Karte nach Süden', 'Map to the south', 'خريطة للجنوب'], ['Alle Restaurants: „meiden“. Hinten drauf: heute Gans.', 'Every restaurant: “avoid”. On the back: goose tonight.', 'كل المطاعم: «ممنوع الاقتراب». وعلى ضهرها: الليلة وزّة.']],
   slip: [['Paketschein', 'Parcel slip', 'بوليصة شحن'], ['Absenderin: „eine Stehlampe“. Ziel: Süden. Abgabe heute Nacht in der Geschenkefabrik.', 'Sender: “a floor lamp”. Destination: south. To be handed in tonight at the gift factory.', 'الراسل: «أباجورة». الوجهة: الجنوب. التسليم الليلة في مصنع الهدايا.']],
@@ -1119,6 +1401,7 @@ export const EVIDENCE_TEXT = {
   print: [['Fingerabdruck am Himmel', 'Fingerprint on the sky', 'بصمة على السما'], ['Außen auf dem Glas. Seit dem Beben in der Nacht, als der Stern fiel. Der Schneemann hat etwas Großes vor dem Himmel gesehen.', 'On the outside of the glass. There since the tremor on the night the star fell. The snowman saw something big in front of the sky.', 'على الإزاز من برّه. من ساعة الزلزال، ليلة ما النجمة وقعت. وراجل التلج شاف حاجة كبيرة قدام السما.']],
 };
 export const SPOT_NAMES = {
+  gudrun: ['Gudrun', 'Gudrun', 'جودرون'],
   tracks: ['Schnee beim Baum', 'Snow by the tree', 'التلج اللي جنب الشجرة'], moon: ['Mond', 'Moon', 'القمر'], ice: ['Eisblock', 'Block of ice', 'لوح التلج'],
   oven: ['Maroniofen', 'Chestnut oven', 'فرن أبو فروة'], king: ['König', 'King', 'الملك'], camel: ['Kamel', 'Camel', 'الجمل'], snowman: ['Schneemann', 'Snowman', 'راجل التلج'],
   santa: ['Kamin', 'Chimney', 'المدخنة'], tree: ['Baumspitze', 'Treetop', 'راس الشجرة'], door: ['Haustür', 'Front door', 'باب البيت'], rentier: ['Wachtmeister', 'Constable', 'الشاويش'],
@@ -1127,6 +1410,7 @@ export const SPOT_NAMES = {
   board: ['Maschine', 'Machine', 'المكنة'], parcels: ['Pakete', 'Parcels', 'الطرود'], foreman: ['Schichtleiter', 'Shift manager', 'رئيس الوردية'], switch: ['Lichtschalter', 'Light switch', 'مفتاح النور'],
   f0: ['Klappe oben links', 'Top left flap', 'الفتحة اللي فوق على الشمال'], f1: ['Klappe oben rechts', 'Top right flap', 'الفتحة اللي فوق على اليمين'], f2: ['Klappe unten links', 'Bottom left flap', 'الفتحة اللي تحت على الشمال'], f3: ['Klappe unten rechts', 'Bottom right flap', 'الفتحة اللي تحت على اليمين'],
   fire: ['Holzscheite', 'Logs', 'الخشب'], sleigh: ['Schlitten', 'Sleigh', 'الزلاجة'],
+  clock: ['Uhr', 'Clock', 'الساعة'], print: ['Fingerabdruck', 'Fingerprint', 'البصمة'], bucket: ['Eimer', 'Bucket', 'الجردل'],
   sign: ['Schild', 'Sign', 'اليافطة'], chimney: ['Kamin mit Sack', 'Chimney with the sack', 'المدخنة والشوال'],
 };
 export const HINTS = {
@@ -1274,6 +1558,42 @@ export const HINTS = {
     ['Das Kamel hat umgeparkt. Der vorderste Weg ist frei.', 'The camel has moved. The front road is clear.', 'الجمل غيّر الركنة. والطريق اللي قدام خالص فضي.'],
     ['Erst ganz nach vorn, dann hält der Baum Sie auf.', 'All the way to the front first, then the tree will stop you.', 'الأول انزل لقدام خالص، وبعدها الشجرة هتوقّفك.'],
     ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  q0: [
+    ['Jede Frage hat zwei Hälften, und zu jeder Hälfte gehört ein Beweis. Was in den Beweisen steht, kannst du oben links nachlesen.', 'Every question has two halves, and each half needs one piece of evidence. You can read them again at the top left.', 'كل سؤال نصّين، وكل نص ليه دليل. وتقدر تقرا الأدلة تاني من فوق.'],
+    ['Zwei Beweise erzählen vom Beben. Der eine sagt, was danach fiel, der andere, woher es kam.', 'Two pieces of evidence mention the tremor. One says what fell, the other where it came from.', 'فيه دليلين بيتكلموا عن الزلزال. واحد بيقول إيه اللي وقع، والتاني بيقول جه منين.'],
+    ['An Zweig 1 gehören der Zeuge im Kamin und der Fingerabdruck. Dann schütteln.', 'Branch 1 takes the witness in the chimney and the fingerprint. Then shake.', 'الفرع ١ عليه شاهد المدخنة والبصمة. وبعدها هزّ.']],
+  q1: [
+    ['Sie kam auf einem Weg und verschwand auf einem anderen.', 'She came one way and left another.', 'جات من طريق ومشيت من طريق تاني.'],
+    ['Im Schnee führt etwas zum Baum hin, aber nicht zurück. Und jemand aus dem Verhörraum hat gesehen, in welche Richtung sie ging.', 'Something in the snow leads to the tree but not back. And someone in the interview room saw which way she left.', 'فيه حاجة على التلج رايحة للشجرة ومش راجعة. وفيه حد في أوضة التحقيق شاف هي مشيت في أنهي اتجاه.'],
+    ['An Zweig 2 gehören die Fußspuren und die Aussage des Eimers. Dann schütteln.', 'Branch 2 takes the footprints and the bucket’s statement. Then shake.', 'الفرع ٢ عليه آثار الرجلين وأقوال الجردل. وبعدها هزّ.']],
+  q2: [
+    ['In einem Beweis steht, in welcher Stimmung sie war.', 'One piece of evidence says what mood she was in.', 'فيه دليل مكتوب فيه كانت حالتها إيه.'],
+    ['Aufgebracht war sie laut Akte. Der Grund steht auf der Rückseite eines anderen Beweises.', 'She was upset, says the file. The reason is on the back of something else.', 'الملف بيقول كانت متعصّبة. والسبب مكتوب على ضهر دليل تاني.'],
+    ['An Zweig 3 gehören die Akte und die Karte nach Süden. Dann schütteln.', 'Branch 3 takes the file and the map to the south. Then shake.', 'الفرع ٣ عليه الملف وخريطة الجنوب. وبعدها هزّ.']],
+  q3: [
+    ['Ein Paket braucht ein Ziel. Und wer unterwegs ist, braucht etwas, das den Weg zeigt.', 'A parcel needs a destination. And a traveller needs something to show the way.', 'الطرد لازم يكون ليه وجهة. والمسافر محتاج حاجة تورّيه الطريق.'],
+    ['Das Ziel hat sie selbst aufgeschrieben. Wozu der Stern gut ist, weiß einer, der Sternen folgt.', 'She wrote down the destination herself. What the star is for, somebody who follows stars can tell you.', 'الوجهة هي اللي كتبتها بإيدها. ولازمة النجمة يعرفها اللي ماشي وراها.'],
+    ['An Zweig 4 gehören der Paketschein und der Kronzeuge. Dann schütteln.', 'Branch 4 takes the parcel slip and the star witness. Then shake.', 'الفرع ٤ عليه بوليصة الشحن والشاهد الملك. وبعدها هزّ.']],
+  who: [
+    ['Wer kann etwas schütteln, in dem alle anderen drinstecken?', 'Who can shake something that everybody else is inside of?', 'مين يقدر يهزّ حاجة كل الباقيين جوّاها؟'],
+    ['Das allererste Beben war vor dem Dorfplatz. Weißt du noch, auf welchen Knopf du da gedrückt hast?', 'The very first tremor came before the village square. Do you remember which button you pressed?', 'أول زلزال خالص كان قبل ميدان القرية. فاكر دوست على أنهي زرار؟'],
+    ['Den Fingerabdruck am Himmel antippen. Am besten mit dem Finger.', 'Tap the fingerprint on the sky. Preferably with a finger.', 'دوس على البصمة اللي في السما. ويا ريت بصباعك.']],
+  menu: [
+    ['Auf der Karte steht „heute Gans“. Es kommt auf das Wort „heute“ an.', 'The menu says “goose tonight”. The word that matters is “tonight”.', 'المنيو مكتوب فيه «الليلة وزّة». المهم هنا كلمة «الليلة».'],
+    ['Um Mitternacht ist „heute“ vorbei. Und auf dem Dorfplatz ist es schon einmal schneller später geworden.', 'At midnight, “tonight” is over. And it’s got late in a hurry on this square before.', 'نص الليل «الليلة» بتخلص. والوقت في الميدان ده اتأخر بسرعة قبل كده.'],
+    ['Den Mond antippen.', 'Tap the moon.', 'دوس على القمر.']],
+  star: [
+    ['Der Stern gehört dorthin, wo er heruntergefallen ist.', 'The star belongs where it fell from.', 'النجمة مكانها المطرح اللي وقعت منه.'],
+    ['Dort oben wartet jemand seit gestern auf seine Ablösung.', 'Somebody up there has been waiting for a replacement since yesterday.', 'فيه حد فوق مستني البديل من إمبارح.'],
+    ['Die Baumspitze antippen.', 'Tap the treetop.', 'دوس على راس الشجرة.']],
+  way: [
+    ['Hier gibt es keine falsche Antwort.', 'There’s no wrong answer here.', 'هنا مفيش إجابة غلط.'],
+    ['Jeder Weg führt zu einem eigenen Ende. Du kannst danach noch einmal wählen.', 'Each way leads to its own ending. You can choose again afterwards.', 'كل طريق ليه نهاية لوحده. وتقدر تختار تاني بعدها.'],
+    ['Wähle, was du Gudrun wünschst.', 'Choose what you’d wish for Gudrun.', 'اختار اللي تتمناه لجودرون.']],
+  last: [
+    ['In einer Schneekugel kommt der Schnee nicht von allein.', 'In a snow globe, snow doesn’t fall by itself.', 'في كورة التلج، التلج مابينزلش لوحده.'],
+    ['Alle halten sich schon fest.', 'Everybody’s already holding on.', 'كلهم ماسكين نفسهم من دلوقتي.'],
+    ['Schütteln. Ein letztes Mal.', 'Shake it. One last time.', 'هزّ الكورة. آخر مرة.']],
 };
 export const UI = {
   title: ['Wer hat Weihnachten geschüttelt?', 'Who shook Christmas?', 'مين اللي هزّ الكريسماس؟'],
@@ -1351,8 +1671,25 @@ export const UI = {
     'Sehr geehrte Damen und Herren,\nwir wohnen hier.\nMit freundlichen Grüßen\nDie Bewohner\n\nPS: Das Klavier war geliehen.\nPPS: Das Kamel auch.',
     'Dear Sir or Madam,\nWe live here.\nYours faithfully,\nThe residents\n\nPS: The piano was borrowed.\nPPS: So was the camel.',
     'السادة المحترمين،\nإحنا ساكنين هنا.\nوتفضلوا بقبول فائق الاحترام،\nالسكان\n\nملحوظة: البيانو كان سلف.\nملحوظة تانية: والجمل كمان.'],
-  endTitle: ['Fortsetzung folgt', 'To be continued', 'يُتبع'],
-  endText: ['Der Schlitten steht am Baum auf dem Dorfplatz. Das Paket bleibt zu. Acht Haken sind frei, für jeden Beweis einer. Und dann bleibt die Frage, wer in jener Nacht geschüttelt hat. Von draußen.', 'The sleigh has reached the tree in the village square. The parcel stays shut. There are eight empty hooks, one for each piece of evidence. Which leaves the question of who did the shaking that night. From outside.', 'الزلاجة وصلت للشجرة في ميدان القرية. والطرد هيفضل مقفول. فيه تمن علّاقات فاضية، واحدة لكل دليل. ويفضل السؤال: مين اللي هزّ الكورة في الليلة دي؟ من برّه.'],
+  g_q0: ['Zweig 1: Was hat den Stern heruntergeworfen, und woher kam es?', 'Branch 1: What knocked the star down, and where did it come from?', 'الفرع ١: إيه اللي وقّع النجمة، وجه منين؟'],
+  g_q1: ['Zweig 2: Wie kam sie zum Baum, und wie kam sie wieder weg?', 'Branch 2: How did she get to the tree, and how did she get away?', 'الفرع ٢: وصلت للشجرة إزاي، ومشيت إزاي؟'],
+  g_q2: ['Zweig 3: Wie ging es ihr, und warum?', 'Branch 3: How was she feeling, and why?', 'الفرع ٣: كانت حاسة بإيه، وليه؟'],
+  g_q3: ['Zweig 4: Wohin wollte sie, und wozu brauchte sie den Stern?', 'Branch 4: Where was she going, and what did she need the star for?', 'الفرع ٤: كانت رايحة فين، ومحتاجة النجمة في إيه؟'],
+  g_who: ['Wer hat geschüttelt? Der Finger hat am Himmel einen Abdruck hinterlassen.', 'Who did the shaking? The finger left a print on the sky.', 'مين اللي هزّ؟ الصباع ساب بصمة على السما.'],
+  g_menu: ['Solange auf der Karte „heute Gans“ steht, kommt sie nicht heraus.', 'She won’t come out while the menu says “goose tonight”.', 'طول ما المنيو مكتوب فيه «الليلة وزّة» مش هتطلع.'],
+  g_star: ['Der Stern muss zurück an seinen Platz.', 'The star needs to go back where it belongs.', 'النجمة لازم ترجع مكانها.'],
+  g_way: ['Wie geht es für Gudrun weiter?', 'What’s next for Gudrun?', 'جودرون تعمل إيه بعد كده؟'],
+  g_last: ['Alle sind da. Es fehlt nur noch Schnee.', 'Everyone’s here. All that’s missing is snow.', 'الكل هنا. ناقص التلج بس.'],
+  p_eve: ['Heiligabend', 'Christmas Eve', 'ليلة الكريسماس'], p_feast: ['Frohe Weihnachten', 'Merry Christmas', 'كل سنة وإنتو طيبين'],
+  twig: ['Zweig', 'Branch', 'الفرع'], twig_lit: ['leuchtet', 'lit', 'منوّر'], hung: ['hängt an Zweig', 'on branch', 'متعلّق على الفرع'],
+  read: ['Beweise nachlesen', 'Read the evidence', 'اقرا الأدلة'],
+  snowfall: ['Schneien lassen', 'Let it snow', 'نزّل التلج'], rethink: ['Anderes Ende', 'Another ending', 'نهاية تانية'],
+  endTitle: ['Fall gelöst', 'Case closed', 'القضية اتحلّت'],
+  endYou: ['Wer hat Weihnachten geschüttelt? Du. Danke.', 'Who shook Christmas? You did. Thank you.', 'مين اللي هزّ الكريسماس؟ إنت. شكراً.'],
+  end_south: ['Gudrun fährt in den Süden, auf dem besten Platz im Schlitten. Den Mantel, den Lampenschirm und den Karton lässt sie da. Im Februar kommt ein Umschlag für den Schneemann. Darin liegt ein Stück April.', 'Gudrun is off to the south, in the best seat on the sleigh. She leaves the coat, the lampshade and the box behind. In February an envelope arrives for the snowman. Inside is a little bit of April.', 'جودرون مسافرة الجنوب، وقاعدة في أحسن مكان في الزلاجة. سابت البالطو والأباجورة والكرتونة. وفي فبراير هيوصل ظرف لراجل التلج. وجوّاه حتة من أبريل.'],
+  end_aunt: ['Bei der Tante war immer für zwei gedeckt. Jetzt sitzt dort jeden Nachmittag jemand auf dem zweiten Platz und hält den Rücken gerade. Auf der Karte steht seitdem nur noch Kuchen.', 'Aunt always laid the table for two. Now, every afternoon, somebody sits in the second seat and keeps her back straight. These days the menu only ever says cake.', 'طنط كانت دايماً بتحط فنجانين. ودلوقتي كل يوم العصر فيه حد قاعد في المكان التاني وفارد ضهره. ومن يومها المنيو مافيهوش غير كيك.'],
+  end_duty: ['Jeden Abend, wenn es dunkel wird, fliegt Gudrun hinauf und sieht nach dem Stern. Verkleiden muss sie sich nicht mehr. Der Wachtmeister meldet: keine besonderen Vorkommnisse, nur eine Gans.', 'Every evening, when it gets dark, Gudrun flies up to check on the star. She doesn’t need a disguise any more. The constable reports: nothing unusual, just a goose.', 'كل يوم أول ما الدنيا تضلّم، جودرون بتطير تطمّن على النجمة. ومابقتش محتاجة تتنكّر. والشاويش بيكتب في التقرير: مفيش حاجة غريبة، وزّة بس.'],
+  st_wraps: ['Verbände, jetzt am Baum', 'Bandages, now on the tree', 'لفّات شاش بقت زينة'],
   st_gudrun: ['Verdächtige Unbeteiligte entdeckt', 'Suspicious bystanders spotted', 'ناس مريبة «مالهاش دعوة» اتكشفت'],
   st_shakes: ['Erdbeben verursacht', 'Earthquakes caused', 'زلازل إنت السبب فيها'],
   st_injuries: ['Verbände am Wachtmeister', 'Bandages on the constable', 'لفّات شاش على الشاويش'],

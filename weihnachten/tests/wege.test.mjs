@@ -11,18 +11,22 @@ import * as L from '../src/sleigh.js';
 import * as V from '../src/slide.js';
 import { Box3, Vector3 } from 'three';
 import * as N from '../src/nav.js';
+import * as E from '../src/eve.js';
+import { CHAIN } from '../src/links.js';
 
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const scene = (k, st = {}) => { const S = build[k](); S.sync({ ...fresh(), ...st }); return S; };
 const room = { scene: 'office', intro: true, office: { ...fresh().office, roof: 2 } };
 const works = (o = {}) => ({ scene: 'factory', intro: true, factory: { ...fresh().factory, ...o } }), open = works({ open: true });
 const flue = (at) => ({ scene: 'chimney', intro: true, chimney: { at, steps: [] } }), sled = (o = {}) => ({ scene: 'ride', intro: true, ride: { ...fresh().ride, ...o } });
+const hung = (o = {}) => { const at = o.at ?? 0; return { scene: o.way ? 'feast' : 'eve', intro: true, eve: { at, hooks: at ? CHAIN.flat() : Array(8).fill(''), lit: Array(4).fill(at > 0), sel: 0, way: '', ...o } }; };
+const EVES = [['eve', hung()], ['eve', hung({ at: 3 })], ['eve', hung({ at: 4 })], ...['south', 'aunt', 'duty'].map((way) => ['feast', hung({ at: 4, way })])];
 const mobile = (S) => Object.values(S.actors).filter((a) => !a.heavy && !a.wall);
 const xz = (a) => [a.home.x, a.home.z], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const solo = (S, id, want) => N.moveAll(S.space, [{ id, from: xz(S.actors[id]), want, r: id === 'bucket' ? 0.24 : 0 }], N.standing(S.actors, [id]))[id];
 
 test('Ausgangsplätze sind frei', () => {
-  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['finale'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(4)], ['ride', sled()], ['ride', sled({ at: 2 })]]) { const S = scene(k, st), all = Object.values(S.actors).filter((a) => !a.wall && !(k === 'ride' && ['santa', 'gudrun'].includes(a.id)) && (k === 'ride' || a.home.y < 0.3)); /* zwei sitzen schon im Schlitten */
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['finale'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(4)], ['ride', sled()], ['ride', sled({ at: 2 })], ...EVES]) { const S = scene(k, st), all = Object.values(S.actors).filter((a) => !a.wall && !(k === 'ride' && ['santa', 'gudrun'].includes(a.id)) && (k === 'ride' || a.home.y < 0.3) && !(['eve', 'feast'].includes(k) && a.home.y > 0)); /* wer im Schlitten sitzt oder auf der Spitze, steht nicht im Schnee */
     for (const a of all) { if (k === 'ride' && a.heavy) continue; /* im Geschirr */ if (k === 'chimney' && a.id === 'gudrun') continue; /* steckt im Schacht */ assert.ok(S.space.room(...xz(a)) >= 0.2, `${k} ${a.id} ${S.space.room(...xz(a)).toFixed(2)}`); for (const b of all) if (a !== b) assert.ok(dist(xz(a), xz(b)) >= N.girth(a) + N.girth(b) - 0.04, `${k} ${a.id}/${b.id} ${dist(xz(a), xz(b)).toFixed(2)}`); } }
 });
 test('Dorfplatz: 240 Gespräche in zufälliger Folge ohne Durchdringung', () => {
@@ -54,10 +58,10 @@ test('Kanzlei: alle drei gehen durch die Tür hinein, die Statue geht hinaus, ni
   const law = S.actors.lawyer; assert.ok(S.space.room(law.home.x, law.home.z) >= 0.2); console.log(`# Einzug ${Math.max(...ids.map((id) => N.total(ways[id]))).toFixed(1)} s, größte Überschneidung ${worst.toFixed(2)}`);
 });
 test('Schütteln: 60 Stürze je Kugel, kaum ein Prüfpunkt steckt in Wand, Haus oder Nachbar', () => {
-  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(3)], ['chimney', flue(4)], ['ride', sled()], ['ride', sled({ at: 2 })]]) {
-    const S = scene(k, st); if (k === 'chimney' && st.chimney.at === 3) { S.onShake({ chimney: { at: 4 } }); S.sync({ ...fresh(), ...flue(4) }, true); assert.equal(S.moving().length, 5, 'Sack und vier Steine'); } if (k === 'ride') assert.equal(N.tumbleAll(S.space, S.actors, rnd, []).length, st.ride.at ? 2 : 3); let bad = 0, n = 0, hits = 0;
+  for (const [k, st] of [['square'], ['snow'], ['aunt'], ['office'], ['office', room], ['factory', works()], ['factory', open], ['chimney', flue(0)], ['chimney', flue(3)], ['chimney', flue(4)], ['ride', sled()], ['ride', sled({ at: 2 })], ...EVES]) {
+    const S = scene(k, st); if (k === 'chimney' && st.chimney.at === 3) { S.onShake({ chimney: { at: 4 } }); S.sync({ ...fresh(), ...flue(4) }, true); assert.equal(S.moving().length, 5, 'Sack und vier Steine'); } if (k === 'eve') assert.equal(N.tumbleAll(S.space, S.actors, rnd, []).length, st.eve.at < 4 ? 6 : 8); if (k === 'ride') assert.equal(N.tumbleAll(S.space, S.actors, rnd, []).length, st.ride.at ? 2 : 3); let bad = 0, n = 0, hits = 0;
     let lying = 0, clash = 0; const chain = (f) => f.slice(1).flatMap((e, i) => [0, 0.5].map((q) => e.map((v, c) => v + (f[i][c] - v) * q)));
-    for (let i = 0; i < 60; i++) { const falls = N.tumbleAll(S.space, S.actors, rnd, k === 'factory' && !st.factory.open ? falling() : S.moving?.() || []), heavy = Object.values(S.actors).filter((a) => a.heavy && !a.wall && a.home.y < 0.3 && k !== 'ride').map((a) => [0.2, 0.5, 0.8].map((q) => [a.home.x, a.h * q, a.home.z]));
+    for (let i = 0; i < 60; i++) { const falls = N.tumbleAll(S.space, S.actors, rnd, k === 'factory' && !st.factory.open ? falling() : S.moving?.() || []), heavy = Object.values(S.actors).filter((a) => a.heavy && !a.wall && a.home.y < 0.3 && !['ride', 'eve', 'feast'].includes(k) || a.heavy && ['eve', 'feast'].includes(k) && a.id === 'gudrun' && a.home.y === 0).map((a) => [0.2, 0.5, 0.8].map((q) => [a.home.x, a.h * q, a.home.z]));
       for (const [, p] of falls) { hits += p.hit; for (const f of p.track) for (const [x, y, z] of f) { n++; if (S.space.room(x, z, Math.max(0, y)) < -0.02) bad++; } }
       falls.forEach(([, p], a) => { lying++; const me = chain(p.track[27]); if ([...falls.slice(0, a).map(([, o]) => chain(o.track[27])), ...heavy].some((o) => o.some((e) => me.some((m) => Math.hypot(m[0] - e[0], m[1] - e[1], m[2] - e[2]) < 0.2)))) clash++; }); }
     console.log(`# ${k}: liegend in einer anderen Figur ${clash} von ${lying}`); assert.ok(clash / lying < 0.02, k + ' liegt in Figur');
@@ -120,4 +124,19 @@ test('Tal: König und Kamel finden von jedem Halt aus ihren Platz, ohne Haus, Sc
 test('Dach: Sack und Schneehaube berühren weder Figuren noch das Glas', () => {
   const S = scene('ride', sled({ at: 2 })), people = ['dina', 'tam'].map((id) => S.actors[id]); for (let t = 0; t < 2; t += 0.02) for (const [p, r] of [[L.sackUp(t).p, 0.38], [L.capAt(t).p, 0.32]]) { assert.ok(Math.hypot(p[0], p[1] - 1.45, p[2]) < 3.4); for (const a of people) assert.ok(Math.hypot(p[0] - a.home.x, p[2] - a.home.z) > r + N.girth(a), a.id); }
   const s = L.sackUp(9).p, f = L.sackUp(0).p; assert.ok(f[1] < L.ROOF.rim - 0.5, 'liegt zuerst tief im Schornstein'); for (let t = 0; t < 1.5; t += 0.02) { const p = L.sackUp(t).p; if (p[1] < L.ROOF.rim + 0.2) assert.ok(Math.hypot(p[0] - f[0], p[2] - f[2]) < 0.02 || p[0] > f[0] + L.ROOF.hw + 0.2, 'durch die Schornsteinwand'); } assert.ok(s[1] > L.ROOF.y);
+});
+
+test('Heiligabend: Auf beiden Wegen zur Spitze und zurück kommt Gudrun niemandem und nichts in die Quere', () => {
+  const S = scene('eve', hung({ at: 4 })), others = Object.values(S.actors).filter((a) => !['gudrun', 'santa'].includes(a.id)), cone = (y) => y < 0.3 ? 0.2 : Math.max(0, 0.95 * (2.5 - y) / 2.2), glass = new Vector3(0, 1.45, 0);
+  const check = (n, f, dur) => { for (let t = 0; t <= dur; t += 0.03) { const [x, y, z] = f(t), r = Math.hypot(x, z); assert.ok(y >= -0.01, n);
+    for (const h of [0.3, 0.7, 1.1]) assert.ok(r - cone(y + h) >= 0.16 || y + h > 2.4, `${n} im Baum t=${t.toFixed(2)} ${(r - cone(y + h)).toFixed(2)}`); assert.ok(new Vector3(x, y + 1.35, z).distanceTo(glass) < 3.55, `${n} im Glas`);
+    for (const a of others) { const top = a.home.y + (a.h || 1.5) * a.root.scale.y; if (y < top) { const d = dist([x, z], xz(a)) - N.girth(a) - 0.24; assert.ok(d >= -0.02, `${n} in ${a.id} t=${t.toFixed(2)} ${d.toFixed(2)}`); } } } };
+  check('Flug', E.flyAt, E.FLIGHT); check('Aussteigen', E.outAt, 1);
+  assert.deepEqual(E.flyAt(0), E.LAND); assert.deepEqual(E.flyAt(E.FLIGHT), E.LAND); const p = E.flyAt(E.PUT); assert.ok(Math.hypot(p[0], p[2]) < 0.75, 'der Stern ist in Reichweite'); assert.ok(p[1] > 1.4);
+  for (let t = 0; t <= E.HOP; t += 0.02) { const [x, y, z] = E.hopAt(t); if (t > 0.3) assert.ok(Math.hypot(x, z) - cone(y) >= 0.05, `Wichtel im Baum t=${t.toFixed(2)} ${(Math.hypot(x, z) - cone(y)).toFixed(2)}`); for (const a of others) if (a.id !== 'elf' && y < (a.h || 1.5)) assert.ok(dist([x, z], xz(a)) >= N.girth(a) + 0.12, 'Wichtel in ' + a.id); }
+  assert.deepEqual(E.hopAt(E.HOP).map((v) => +v.toFixed(3)), E.ELF);
+});
+test('Heiligabend: Acht Haken liegen am Rand der Tanne nach vorn und weit genug auseinander, Heruntergefallenes trifft niemanden', () => {
+  const S = scene('eve', hung()), h = Array.from({ length: 8 }, (_, i) => E.hookAt(i)); h.forEach((a, i) => { assert.ok(a[2] > 0.3); h.forEach((b, j) => { if (i < j) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 0.4, i + '/' + j); }); });
+  h.forEach((a, i) => { for (const o of Object.values(S.actors)) if (o.home.y < 0.3) assert.ok(dist([a[0] + (i % 2 ? 1 : -1) * (0.5 + (i >> 1) * 0.12) * 0.32, a[2] + 0.42], xz(o)) > N.girth(o) + 0.1, i + ' trifft ' + o.id); });
 });

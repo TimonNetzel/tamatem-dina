@@ -205,6 +205,7 @@ export function rentier() {
   ];
   const a = new Actor('rentier', group(b.mesh(), f.eyes, f.extra, f.mouth, nose, L, R, ...bandages), { h: 1.95, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.3 } });
   const paw = new Part().ball(0.095, gz, [0, -0.36, 0], [1, 1.1, 1]).ring(0.075, 0.03, gz, [0, -0.28, 0]).ball(0.035, gz, [0.07, -0.44, 0.03]).mesh(); R.add(paw); bandages.push(paw); // vom Dach gefallen: verbundene Hand
+  const cap = new Part().ring(0.25, 0.034, gz, [0, y + 0.31, 0], [PI / 2 + 0.16, 0, 0], [1, 1, 1.5]).box(0.15, 0.05, 0.02, gz, [-0.13, y + 0.36, 0.25], [-0.1, -0.45, 0.7], 0.01).box(0.15, 0.05, 0.02, gz, [-0.13, y + 0.36, 0.26], [-0.1, -0.45, -0.7], 0.01).mesh(); a.body.add(cap); bandages.push(cap); // die Mütze hat den Schlitten mitgezogen
   a.setInjuries = (n) => { bandages.forEach((m, i) => { m.visible = i < n; }); L.rotation.set(n > 6 ? -0.85 : -0.1, 0, n > 6 ? 0.5 : -0.25); }; a.setInjuries(0);
   a.idle = (s, st) => { nose.material.emissiveIntensity = Math.floor(st * 3) % 2 ? 2.4 : 0.15; };
   return a;
@@ -373,9 +374,18 @@ export function goose(costume) {
     kids.push(at(new Part().cyl(0.148, 0.146, 0.085, '#2f4d7d', [0, 0, 0], [0, 0, 0], 24, [1, 1, 1.12]).tube([[0, 0, -0.15], [0.05, -0.06, -0.24], [0.03, -0.16, -0.28]], 0.022, '#2f4d7d', 6).tube([[0, 0, -0.15], [-0.05, -0.04, -0.24], [-0.07, -0.13, -0.27]], 0.022, '#2f4d7d', 6).mesh(), 0, 1.41, 0.215));
     const holes = new Part(); for (const s of [-1, 1]) holes.ball(0.045, '#fbfaf4', [s * 0.1, 1.41, 0.335], [1, 1, 0.5], [0, s * 0.65, 0], 12).ball(0.026, '#1d1420', [s * 0.108, 1.41, 0.352], [1, 1, 0.6], [0, s * 0.65, 0], 10); kids.push(holes.mesh({ outline: false }));
   }
+  let wings = null, extra = null;
+  if (costume === 'free') { // unverkleidet: Flügel für den Weg zur Baumspitze, dazu Urlaubs- und Dienstausstattung fürs Fest
+    wings = [-1, 1].map((s) => { const g = at(new Part().ball(0.3, w, [s * 0.3, 0, -0.04], [1.15, 0.16, 0.72]).ball(0.17, '#efede2', [s * 0.58, 0, -0.14], [1.1, 0.14, 0.8]).mesh(), s * 0.24, 0.66, -0.06); g.visible = false; return g; }); kids.push(...wings);
+    const sun = new Part(), cap = new Part(); for (const s of [-1, 1]) sun.ball(0.062, '#1d1420', [s * 0.075, 1.415, 0.345], [1.05, 0.85, 0.35], [0, s * 0.45, 0]).cap(0.011, 0.14, '#1d1420', [s * 0.14, 1.43, 0.26], [PI / 2, 0, 0]); sun.cap(0.011, 0.04, '#1d1420', [0, 1.43, 0.37], [0, 0, PI / 2])
+      .cyl(0.3, 0.31, 0.022, '#e8c46a', [0, 1.49, 0.18], [0.08, 0, 0]).cyl(0.13, 0.155, 0.13, '#e8c46a', [0, 1.555, 0.175], [0.08, 0, 0]).cyl(0.158, 0.16, 0.045, '#5fb7c9', [0, 1.52, 0.18], [0.08, 0, 0]);
+    cap.cyl(0.15, 0.14, 0.08, '#22314f', [0, 1.5, 0.19]).cyl(0.2, 0.145, 0.07, '#2f4d7d', [0, 1.565, 0.19]).cyl(0.115, 0.12, 0.016, '#1d1420', [0, 1.475, 0.3], [0.22, 0, 0]).ball(0.036, '#ffe27a', [0, 1.545, 0.35], [1, 1.2, 0.4]);
+    extra = { south: sun.mesh(), duty: cap.mesh() }; for (const k in extra) { extra[k].visible = false; kids.push(extra[k]); }
+  }
   if (c.list.length) kids.push(c.mesh());
   if (costume === 'end' || costume === 'justice') { light = at(new Part().ball(0.2, '#ffe27a', [0, 0, 0]).mesh({ material: glow, outline: false, shadow: false }), 0, 0.55, 0.32); light.visible = false; kids.push(light); }
   const act = new Actor('gudrun', group(...kids), { h: 1.5, r: 0.34, parts: a }); act.light = light;
+  act.flap = (k) => { wings.forEach((g, i) => { g.visible = k !== null; g.rotation.z = (i ? 1 : -1) * (0.25 + Math.sin(k || 0) * 0.85); }); }; act.dress = (k) => { for (const n in extra) extra[n].visible = n === k; };
   return act;
 }
 

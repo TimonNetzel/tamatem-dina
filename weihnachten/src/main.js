@@ -7,6 +7,7 @@ import * as G from './state.js';
 import * as T from './copy.js';
 import * as snd from './audio.js';
 import { DIRS, way } from './slide.js';
+import { on as onTwig } from './links.js';
 import { moveAll, tumbleAll, around, standing } from './nav.js';
 
 const $ = (id) => document.getElementById(id);
@@ -77,7 +78,7 @@ function snow(dt) {
   flakes.geometry.attributes.position.needsUpdate = true;
 }
 
-const STAGE = { title: 'square', end: 'valley' }, stageOf = (s) => s === 'ride' && G.rolling(state) ? 'valley' : STAGE[s] || s;
+const STAGE = { title: 'square', end: 'feast' }, stageOf = (s) => s === 'ride' && G.rolling(state) ? 'valley' : STAGE[s] || s;
 let S = null, stageKey = '';
 const rnd = Math.random;
 function dispose(o) { o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
@@ -85,7 +86,7 @@ function setStage(key) {
   if (key === stageKey) return; if (S) { inside.remove(S.root); dispose(S.root); }
   S = build[key](); S.go = go; S.travel = travel; S.cue = (n) => snd.sfx(n); stageKey = key; inside.add(S.root); S.sync(state); S.snap(); setPlate(); injuries();
 }
-function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square', office: 'p_office', factory: 'p_factory', chimney: 'p_chimney', ride: 'p_ride', valley: 'p_ride' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
+function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square', office: 'p_office', factory: 'p_factory', chimney: 'p_chimney', ride: 'p_ride', valley: 'p_ride', eve: 'p_eve', feast: 'p_feast' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
 const injuries = () => S.actors.rentier?.setInjuries(G.injuries(state));
 
 /* ---------- Kamera ---------- */
@@ -165,7 +166,7 @@ function focusOn(who, a) {
   if (S.gone) p.x += 0.75; want.focus = p; if (sp && S.movable && Math.hypot(sp.p.x, sp.p.z) > 0.8) { want.yaw = sp.yaw ?? Math.atan2(sp.p.x, sp.p.z); } else if (!S.movable || !sp) { if (Math.abs(Math.atan2(Math.sin(want.yaw), Math.cos(want.yaw))) > 0.9 && S.walls.length) want.yaw = 0.1; }
   want.pitch = S.movable ? 0.2 : 0.17;
 }
-function stage(n) { S.act(n); if (n === 'leave' && stageKey === 'factory') { snd.sfx('belt'); return; } const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack', door: 'crumb', crumbs: 'crumb', crumb: 'tick', roof: 'roof', enter: 'hop', break: 'crack', mend: 'hit', dark: 'switch', light: 'switch', stuck: 'boing', butter: 'set', melt: 'hop', run: 'puddle', up: 'roof', harness: 'hop', star: 'ding', gift: 'set', knock: 'ding', dim: 'switch', bright: 'switch', warm: 'puddle', sky: 'sky', king: 'hop', hooks: 'hooks' }[n] || (/^[df]\d$/.test(n) ? 'drawer' : null); if (s) snd.sfx(s); }
+function stage(n) { S.act(n); if (n === 'leave' && stageKey === 'factory') { snd.sfx('belt'); return; } const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack', door: 'crumb', crumbs: 'crumb', crumb: 'tick', roof: 'roof', enter: 'hop', break: 'crack', mend: 'hit', dark: 'switch', light: 'switch', stuck: 'boing', butter: 'set', melt: 'hop', run: 'puddle', up: 'roof', harness: 'hop', star: 'ding', gift: 'set', knock: 'ding', dim: 'switch', bright: 'switch', warm: 'puddle', sky: 'sky', king: 'hop', hooks: 'hooks', lit: 'hooks', match: 'sky', wave: 'hop', moonset: 'moon', open: 'plop', relief: 'fly' }[n] || (/^[df]\d$/.test(n) ? 'drawer' : null); if (s) snd.sfx(s); }
 function afterStage() { if (!state.intro && G.SPOTS[state.scene] || state.scene === 'finale') act({ type: 'intro' }); }
 function transition(to) {
   busy = 1.6; swap = { t: 0, to, done: false }; snd.sfx('shake'); energy = 1; want.focus = null; render();
@@ -188,7 +189,7 @@ function render() {
     if (saved) { const b = el('button', 'big', ui('resume'), () => { snd.init(); if (!heard) { modal = 'said'; onClose = () => { heard = true; saveTalk(); $('resume').click(); }; render(); return; } state = saved; saved = null; if (stageOf(state.scene) === stageKey) { S.sync(state); S.snap(); injuries(); render(); afterStage(); } else transition(state.scene); }); b.id = 'resume'; p.append(b, bt('start', ui('restart'), () => { modal = 'restart'; render(); }, 'soft')); }
     else p.append(bt('start', ui('start'), begin, 'big')); if (far) p.append(bt('globes', ui('globes'), () => { modal = 'globes'; render(); }, 'soft')); p.append(row);
   } else if (state.scene === 'end') {
-    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', '', ui('endText'))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / ${G.HIDDEN.length}`], ['st_shakes', state.shakes], ['st_injuries', G.injuries(state)]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } c.append(dl, bt('again', ui('globes'), () => { modal = 'globes'; render(); }, 'big')); p.append(c);
+    const c = el('div', 'card'); c.append(el('h2', '', ui('endTitle')), el('p', 'you', ui('endYou')), el('p', '', ui('end_' + state.eve.way))); const dl = el('dl'); for (const [k, v] of [['st_gudrun', `${state.gudrun.length} / ${G.HIDDEN.length}`], ['st_shakes', state.shakes], ['st_wraps', G.injuries({ ...state, scene: 'eve' })]]) { const dd = el('dd', '', v); dd.dir = 'ltr'; dl.append(el('dt', '', ui(k)), dd); } const row = el('div', 'endrow'); row.append(bt('rethink', ui('rethink'), () => jump(G.rethink(state)), 'soft'), bt('again', ui('globes'), () => { modal = 'globes'; render(); }, 'soft')); c.append(dl, bt('shake', ui('snowfall'), () => act({ type: 'shake' }), 'big'), row); p.append(c); p.className = 'side final';
   } else controls(p);
   if (keep && !line && $(keep)) $(keep).focus({ preventScroll: true });
   drawModal();
@@ -196,7 +197,7 @@ function render() {
 const bt = (id, text, on, cls = '', aria) => { const b = el('button', cls, text, on); b.id = id; if (aria) b.setAttribute('aria-label', aria); return b; };
 const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function controls(p) {
-  if (state.scene !== 'square' && !(state.scene === 'office' && !G.inside(state)) && !(state.scene === 'ride' && !G.rolling(state))) p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
+  if (!['square', 'feast'].includes(state.scene) && !(state.scene === 'office' && !G.inside(state)) && !(state.scene === 'ride' && !G.rolling(state))) p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
   const quote = (who, text) => { const q = el('div', 'bubble still'); q.append(el('strong', 'who w-' + who, tr(T.NAMES[who])), el('span', 'txt', tr(text))); return q; };
   if (state.scene === 'aunt' && !state.duel.found) p.append(el('p', 'goal', ui('g_search')));
   else if (state.scene === 'aunt') {
@@ -217,6 +218,8 @@ function controls(p) {
   else if (state.scene === 'factory') factory(p);
   else if (state.scene === 'chimney') chimney(p);
   else if (state.scene === 'ride') ride(p);
+  else if (state.scene === 'eve') eve(p);
+  else if (state.scene === 'feast') p.append(el('p', 'goal', ui('g_last')));
   else p.append(el('p', 'goal', ui(G.ready(state) ? 'g_suspect' : 'g_square')));
   const bar = el('div', 'bar'); bar.dir = 'ltr';
   const l = bt('left', null, () => turn(-1), 'round', ui('left')), r = bt('right', null, () => turn(1), 'round', ui('right')); l.innerHTML = arrow('M15 5l-7 7 7 7'); r.innerHTML = arrow('M9 5l7 7-7 7');
@@ -253,13 +256,22 @@ function ride(p) {
   const g = el('p', 'goal', ui('g_' + G.goal(state))); g.setAttribute('role', 'status'); p.append(g); if (!G.rolling(state)) return;
   const row = el('div', 'slots four pad'); row.dir = 'ltr'; for (const [k, d] of PAD) { const b = bt('d-' + k, null, () => act({ type: 'drive', d: heading(k) }), 'slot', ui('d_' + k)); b.innerHTML = arrow(d); row.append(b); } p.append(row);
 }
+// Heiligabend: oben die vier Zweige mit ihren Haken, darunter die Beweise; ein Tipp hängt an den gewählten Zweig oder nimmt ab
+const ball = (e) => { const o = el('span', 'orn' + (e ? ' on' : '')); if (e) o.dataset.e = e; return o; };
+function eve(p) {
+  const e = state.eve, k = G.goal(state), g = el('p', 'goal' + (e.at ? '' : ' keep'), ui('g_' + k)); g.setAttribute('role', 'status'); p.append(g);
+  if (k === 'way') { const l = el('div', 'answers'); for (const w of G.WAYS) l.append(bt('w-' + w, tr(T.WAY[w]), () => act({ type: 'way', k: w }), 'answer')); p.append(l); return; } if (e.at) return;
+  const row = el('div', 'slots four twigs'); row.dir = 'ltr'; e.lit.forEach((lit, i) => { const h = onTwig(e.hooks, i), b = bt('t-' + i, null, () => act({ type: 'twig', i }), 'slot' + (lit ? ' lit' : ''), `${ui('twig')} ${i + 1}: ${lit ? ui('twig_lit') + ', ' : ''}${h.map((x) => tr(T.TAG[x])).join(', ') || tr(T.PART[''])}`); if (!lit) b.setAttribute('aria-pressed', e.sel === i); else b.disabled = true; b.append(el('b', '', i + 1), ball(h[0]), ball(h[1])); row.append(b); });
+  const list = el('div', 'slots four tags'); list.dir = 'ltr'; for (const x of G.EVIDENCE) { const i = e.hooks.indexOf(x), fixed = i >= 0 && e.lit[i >> 1], n = el('span', '', tr(T.TAG[x])), b = bt('e-' + x, null, () => act({ type: 'hang', e: x }), 'slot' + (i < 0 ? '' : ' hung'), `${tr(T.EVIDENCE_TEXT[x][0])}${i < 0 ? '' : `, ${ui('hung')} ${(i >> 1) + 1}`}`); n.dir = 'auto'; b.disabled = fixed; if (i >= 0) b.append(el('b', '', (i >> 1) + 1)); b.append(ball(x), n); list.append(b); }
+  p.append(row, list, bt('read', ui('read'), () => { modal = 'evidence'; render(); }, 'slipbtn'));
+}
 function drawModal() {
   const d = $('modal'); if (!modal) { if (d.open) d.close(); return; } const c = $('sheet'); c.replaceChildren(); c.className = 'm-' + modal; // mit Vorsatz, damit Regeln für den Inhalt nicht die Karte treffen
   const close = bt('close', ui('close'), closeModal, 'big');
   if (modal === 'letter') { c.append(el('h2', '', ui('letterTitle')), el('p', 'letter-text', ui('letter')), close); }
   if (modal === 'slip') { c.append(el('h2', '', tr(T.EVIDENCE_TEXT.slip[0]))); const l = el('dl', 'slip'); for (const [k, v] of Object.values(T.SLIP)) l.append(el('dt', '', tr(k)), el('dd', '', tr(v))); c.append(l, close); }
   if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x).replace('{way}', () => wayText())))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
-  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(state.scene === 'ride' && id === 'santa' ? T.NAMES.santa_free : T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
+  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(['ride', 'eve', 'feast'].includes(state.scene) && id === 'santa' ? T.NAMES.santa_free : T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
   if (modal === 'evidence') { c.append(el('h2', '', ui('evidence'))); if (!state.evidence.length) c.append(el('p', '', ui('noEvidence'))); const u = el('ul'); for (const e of state.evidence) { const [n, t] = T.EVIDENCE_TEXT[e], i = el('li'), o = el('span', 'orn on'); o.dataset.e = e; const w = el('div'); w.append(el('strong', '', tr(n)), el('span', '', tr(t))); i.append(o, w); u.append(i); } c.append(u, close); }
   if (modal === 'said') { // im laufenden Gespräch nur, was schon zu sehen war; nach einer Unterbrechung nur das abgebrochene
     if (onClose) close.textContent = ui('resume'); c.append(el('h2', '', ui(onClose ? 'missed' : 'said'))); const text = (ids) => ids.flatMap((id) => T.LINES[id].filter((l) => l[0] !== '@')), groups = (onClose ? talks.slice(-1) : talks).map(text); if (line) groups.splice(-1, 1, past);
@@ -297,11 +309,11 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 const wallHidden = (w) => w && !w.g.visible;
 function pick(px, py) {
   const b = canvas.getBoundingClientRect(), nd = new THREE.Vector2((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2); ray.setFromCamera(nd, cam); let best = null, bd = 1e9; const o = ray.ray.origin, q = new V3();
-  for (const s of S.spots) { if (wallHidden(s.wall)) continue; hit.center.copy(s.p); hit.radius = s.r; const p = ray.ray.intersectSphere(hit, q); if (p) { const d = p.distanceTo(o) + ray.ray.distanceToPoint(s.p) * 1.5; if (d < bd) { bd = d; best = s.id; } } }
-  for (const [x, y, z, r] of S.blockers) { hit.center.set(x, y, z); hit.radius = r; const p = ray.ray.intersectSphere(hit, q); if (p && p.distanceTo(o) < bd - 0.6) return best && ['tree', 'door', 'santa', 'moon'].includes(best) ? best : null; }
+  for (const s of S.spots) { if (wallHidden(s.wall) || s.gone) continue; hit.center.copy(s.p); hit.radius = s.r; const p = ray.ray.intersectSphere(hit, q); if (p) { const d = p.distanceTo(o) + ray.ray.distanceToPoint(s.p) * 1.5; if (d < bd) { bd = d; best = s.id; } } }
+  for (const [x, y, z, r] of S.blockers) { hit.center.set(x, y, z); hit.radius = r; const p = ray.ray.intersectSphere(hit, q); if (p && p.distanceTo(o) < bd - 0.6) return best && ['tree', 'door', 'santa', 'moon', 'print', 'clock'].includes(best) ? best : null; }
   return best || (S.aim ? S.aim(ray.ray) : null);
 }
-function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^m\d$/.test(id) ? { type: 'drive', d: DIRS[+id[1]] } : /^d\d$/.test(id) ? { type: 'open', d: +id[1] } : /^s\d$/.test(id) ? { type: 'part', i: +id[1] } : /^b\d$/.test(id) ? { type: 'brick', k: G.PILE[+id[1]] } : { type: 'tap', id }, { spot: sp }); }
+function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^h\d$/.test(id) ? { type: state.eve.at ? 'tap' : 'twig', i: +id[1], id: 'tree' } : /^m\d$/.test(id) ? { type: 'drive', d: DIRS[+id[1]] } : /^d\d$/.test(id) ? { type: 'open', d: +id[1] } : /^s\d$/.test(id) ? { type: 'part', i: +id[1] } : /^b\d$/.test(id) ? { type: 'brick', k: G.PILE[+id[1]] } : { type: 'tap', id }, { spot: sp }); }
 addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && !['next', 'back'].includes(document.activeElement?.id) && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } const k = e.key.startsWith('Arrow') && e.key.slice(5).toLowerCase(); if (k && state.scene === 'ride' && G.rolling(state)) { if (!line) { e.preventDefault(); act({ type: 'drive', d: heading(k) }); } return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
 
 /* ---------- Bildschleife ---------- */
@@ -311,7 +323,7 @@ function tuneQuality(dt) { seen++; slow += dt; if (seen < 50) return; const avg 
 let last = 0, clock = 0, stepT = 0; const inward = new V3();
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(0.25, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; tuneQuality(dt); clock += dt; const st = Math.floor(clock * 12) / 12, tick = st !== stepT; stepT = st;
-  if (busy) { busy -= dt; if (busy <= 0) { busy = 0; if (verdict) snd.sfx(verdict); verdict = null; S.sync(state, ['factory', 'chimney', 'ride', 'valley'].includes(stageKey) && queue.length > 0); if (queue.length) { focusSpot = null; next(); } else { render(); afterStage(); } } }
+  if (busy) { busy -= dt; if (busy <= 0) { busy = 0; if (verdict) snd.sfx(verdict); verdict = null; S.sync(state, ['factory', 'chimney', 'ride', 'valley', 'eve', 'feast'].includes(stageKey) && queue.length > 0); if (queue.length) { focusSpot = null; next(); } else { render(); afterStage(); } } }
   if (swap) { swap.t += dt; const k = swap.t / 1.5; inside.rotation.y = k * k * 9 * (1 - k); inside.scale.setScalar(Math.max(0.02, Math.abs(1 - 2 * Math.min(1, k)))); if (k >= 0.5 && !swap.done) { swap.done = true; if (state.scene !== swap.to && swap.to === 'title') state = G.fresh(); setStage(stageOf(swap.to)); want.pitch = S.pitch ?? 0.2; if (S.pitch) view.pitch = S.pitch; want.yaw = view.yaw = S.startYaw ?? 0.1; } if (k >= 1) { swap = null; inside.rotation.y = 0; inside.scale.setScalar(1); } }
   shakeT += dt; const q = shakeT < 1.15 ? Math.sin(shakeT / 1.15 * Math.PI) : 0; globe.position.set(Math.sin(shakeT * 31) * 0.42 * q, Math.abs(Math.sin(shakeT * 23)) * 0.4 * q, 0); globe.rotation.z = Math.sin(shakeT * 27 + 1) * 0.13 * q;
   let moving = shakeT < 1.3 || !!swap; for (const a of Object.values(S.actors)) if (a.fly || a.hop) { moving = true; const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) a.update(dt / n, st); } else if (tick && (!calm.matches || a.id === 'snowman')) a.update(1 / 12, st);

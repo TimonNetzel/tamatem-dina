@@ -1,7 +1,8 @@
 // Reine Spiellogik: step(state, action) -> {s, say, fx}. Keine Darstellung, keine Zufallswerte.
 import { PARTS, trace } from './chain.js';
 import * as V from './slide.js';
-export const VERSION = 6;
+import * as X from './links.js';
+export const VERSION = 7;
 export const QUESTIONS = ['where', 'saw', 'said'];
 export const PROOF = { where: 'tracks', saw: 'king', said: 'file' }; // widerlegt die jeweilige Behauptung
 export const DUEL = ['hard', 'jumper', 'hard', 'married', 'jumper', 'married'];
@@ -33,14 +34,21 @@ export const SPOTS = {
   chimney: ['santa', 'fire', 'sleigh', 'rentier'], // voller Ruß
   ride: ['sign', 'chimney', 'santa', 'rentier'], // auf dem Dach
   valley: ['foreman', 'lawyer', 'aunt', 'snowman', 'king', 'camel', 'oven', 'tree', 'santa', 'rentier'], // im vereisten Tal
+  eve: ['tree', 'king', 'camel', 'snowman', 'santa', 'clock', 'moon', 'print', 'door', 'rentier'], // Heiligabend am Baum
+  late: ['tree', 'gudrun', 'king', 'camel', 'snowman', 'santa', 'clock', 'print', 'door', 'rentier'], // nach Mitternacht ohne Mond, dafür mit Gudrun: Sie versteckt sich nicht mehr
+  feast: ['gudrun', 'aunt', 'king', 'camel', 'snowman', 'santa', 'lawyer', 'foreman', 'elf', 'bucket', 'tree', 'print', 'door', 'rentier'], // das Fest
   shaft: ['f0', 'f1', 'f2', 'f3', 'santa', 'fire', 'sleigh', 'rentier'], // nachdem der Ruß gefallen ist
 };
-export const HIDDEN = ['square', 'snow', 'aunt', 'office', 'factory', 'chimney', 'ride']; // hier steht Gudrun verkleidet
-const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride', 'end'];
+export const HIDDEN = ['square', 'snow', 'aunt', 'office', 'factory', 'chimney', 'ride', 'eve']; // hier steht Gudrun verkleidet
+const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride', 'eve', 'feast', 'end'];
+const CLOSING = ['eve', 'feast', 'end'], from = (k) => SCENES.slice(SCENES.indexOf(k)); // from: diese Szene und alle danach
+// Heiligabend: Wer oder was redet in welchem Abschnitt anders? Abschnitte: 0 Kette, 1 Abdruck, 2 Speisekarte, 3 Stern, 4 Wahl
+const EVE = [{}, { snowman: 'who', king: 'who', camel: 'who', santa: 'who', rentier: 'who', tree: 'who', door: 'who' }, { clock: 'menu', print: 'late' }, { clock: 'late', santa: 'late', print: 'late' }, { clock: 'late', santa: 'late', print: 'late', king: 'late', tree: 'late' }];
+export const WAYS = ['south', 'aunt', 'duty'];
 export const inside = (s) => s.office.roof === 2;
 export const rolling = (s) => s.ride.at === 3; // der Schlitten ist unterwegs
 export const BUMPS = ['edge', 'foreman', 'lawyer', 'aunt', 'oven', 'hut', 'lot', 'tree', 'house', 'snowman', 'king', 'camel', 'belt', 'man']; // Zwischenfälle, die nur beim ersten Mal kommentiert werden
-export const spotsOf = (s) => SPOTS[s.scene === 'ride' && rolling(s) ? 'valley' : s.scene === 'office' && inside(s) ? 'room' : s.scene === 'chimney' && s.chimney.at ? 'shaft' : s.scene];
+export const spotsOf = (s) => SPOTS[s.scene === 'eve' && s.eve.at > 2 ? 'late' : s.scene === 'ride' && rolling(s) ? 'valley' : s.scene === 'office' && inside(s) ? 'room' : s.scene === 'chimney' && s.chimney.at ? 'shaft' : s.scene];
 
 export const fresh = () => ({
   v: VERSION, scene: 'title', intro: false, shakes: 0, moon: false, ice: 0,
@@ -52,6 +60,7 @@ export const fresh = () => ({
   factory: { open: false, set: ['', '', ''], label: false, runs: 0 }, // open: Turm umgefallen, set: Teile auf den Plätzen 1 bis 3, label: richtiges Etikett klebt
   chimney: { at: 0, steps: [] }, // at: 0 voller Ruß, 1 Butter suchen, 2 Butter hart, 3 Butter läuft, 4 Steine ordnen, 5 oben am Rand, 6 draußen; steps: eingesetzte Steine von unten nach oben
   ride: { at: 0, x: V.START, dir: 's', man: 0, n: 0, seen: [] }, // at: 0 Schild verschneit, 1 Schild frei, 2 Wachtmeister im Geschirr, 3 unterwegs; x: Platz im Tal, dir: Blickrichtung, man: Platz des Schneemanns, n: erreichte Ziele
+  eve: { at: 0, hooks: Array(8).fill(''), lit: [false, false, false, false], sel: 0, way: '' }, // at: siehe EVE; hooks: je Zweig zwei Haken; lit: dieser Zweig hat das Schütteln überstanden; sel: gewählter Zweig; way: wie es mit Gudrun weitergeht
 });
 
 const list = (a, all) => Array.isArray(a) && a.every((x) => all.includes(x)) && new Set(a).size === a.length;
@@ -64,21 +73,28 @@ export function valid(s) {
     && !!s.duel && bool(s.duel.found) && list(s.duel.known, REMARKS) && int(s.duel.score, 99) && int(s.duel.turn, 1e9)
     && (REMARKS.includes(s.duel.line) || s.duel.line in TWISTS)
     && !!s.office && int(s.office.roof, 2) && bool(s.office.dirty, s.office.file) && list(s.office.asked, TOPICS) && int(s.office.dirtyN, 1e9)
-    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (!['factory', 'chimney', 'ride', 'end'].includes(s.scene) || (s.office.file && s.evidence.includes('slip')))
+    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (!from('factory').includes(s.scene) || (s.office.file && s.evidence.includes('slip')))
     && !!s.factory && bool(s.factory.open, s.factory.label) && int(s.factory.runs, 1e9) && Array.isArray(s.factory.set) && s.factory.set.length === 3 && s.factory.set.every((k) => k === '' || PARTS.includes(k))
-    && (s.factory.open || (s.factory.set.every((k) => !k) && !s.factory.runs)) && (!s.factory.label || (s.factory.open && trace(s.factory.set).why === 'right')) && (!['chimney', 'ride', 'end'].includes(s.scene) || s.factory.label)
+    && (s.factory.open || (s.factory.set.every((k) => !k) && !s.factory.runs)) && (!s.factory.label || (s.factory.open && trace(s.factory.set).why === 'right')) && (!from('chimney').includes(s.scene) || s.factory.label)
     && !!s.chimney && int(s.chimney.at, 6) && list(s.chimney.steps, NIGHT) && s.chimney.steps.length < 4 && (s.chimney.at === 4 || !s.chimney.steps.length)
-    && ['ride', 'end'].includes(s.scene) === (s.chimney.at === 6) && (!s.chimney.at || ['chimney', 'ride', 'end'].includes(s.scene)) && (s.chimney.at >= 5) === s.evidence.includes('witness')
+    && from('ride').includes(s.scene) === (s.chimney.at === 6) && (!s.chimney.at || from('chimney').includes(s.scene)) && (s.chimney.at >= 5) === s.evidence.includes('witness')
     && !!s.ride && int(s.ride.at, 3) && int(s.ride.x, 35) && V.DIRS.includes(s.ride.dir) && int(s.ride.man, 1) && int(s.ride.n, 6) && list(s.ride.seen, BUMPS) && !V.at(s.ride, s.ride.x)
-    && (s.ride.at === 3 || (s.ride.x === V.START && !s.ride.n && !s.ride.man && !s.ride.seen.length)) && (!s.ride.at || ['ride', 'end'].includes(s.scene)) && (s.scene === 'end') === (s.ride.n === 6) && (s.ride.n >= 4) === s.evidence.includes('print');
+    && (s.ride.at === 3 || (s.ride.x === V.START && !s.ride.n && !s.ride.man && !s.ride.seen.length)) && (!s.ride.at || from('ride').includes(s.scene)) && CLOSING.includes(s.scene) === (s.ride.n === 6) && (s.ride.n >= 4) === s.evidence.includes('print')
+    && !!s.eve && int(s.eve.at, 4) && int(s.eve.sel, 3) && X.sound(s.eve) && (s.eve.at > 0) === s.eve.lit.every(Boolean) && (CLOSING.includes(s.scene) || s.eve.hooks.every((e) => !e))
+    && (s.eve.way === '' || (WAYS.includes(s.eve.way) && s.eve.at === 4)) && ['feast', 'end'].includes(s.scene) === (s.eve.way !== '');
 }
 
 // Ältere Spielstände ohne Neustart weiterführen. Unbekanntes bleibt unverändert und fällt bei valid() durch.
-export const migrate = (o) => ride(chimney(factory(office(prototype(o)))));
+export const migrate = (o) => eve(ride(chimney(factory(office(prototype(o))))));
+// Fassung 6 endete am Baum mit acht freien Haken: Dort geht es jetzt weiter.
+function eve(o) {
+  if (!o || o.v !== 6) return o;
+  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'eve' : o.scene, intro: o.scene === 'end' ? false : o.intro, eve: fresh().eve };
+}
 // Fassung 5 endete nach dem Kamin: Wer dort war, steht jetzt auf dem Dach vor dem Schlitten.
 function ride(o) {
   if (!o || o.v !== 5) return o;
-  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'ride' : o.scene, intro: o.scene === 'end' ? false : o.intro, ride: fresh().ride };
+  return { ...o, v: 6, scene: o.scene === 'end' ? 'ride' : o.scene, intro: o.scene === 'end' ? false : o.intro, ride: fresh().ride };
 }
 // Fassung 4 endete nach der Geschenkefabrik: Wer dort war, steht jetzt vor dem Kamin.
 function chimney(o) {
@@ -106,10 +122,10 @@ function prototype(o) {
 }
 
 // Kugelauswahl: Wie weit ist jemand, und wie sieht der Beginn einer schon erreichten Kugel aus?
-export const GLOBES = ['square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride'];
+export const GLOBES = ['square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride', 'eve'];
 export function reach(s) {
-  const o = s.office, f = s.factory, d = s.duel, i = s.scene === 'end' ? GLOBES.length : GLOBES.indexOf(s.scene); if (i < 0) return -1;
-  const part = { square: () => s.evidence.length * 4 + s.moon + s.ice, snow: () => s.snow.got.length * 2 + s.snow.claim, aunt: () => d.found + d.known.length + d.score + (d.line === 'hard2' ? 10 : d.line === 'jumper2' ? 20 : 0), finale: () => s.proof.length, office: () => o.roof * 10 + o.asked.length + (o.file ? 5 : 0), factory: () => (f.open ? 1 : 0) + (f.label ? 5 : 0), chimney: () => s.chimney.at * 5, ride: () => s.ride.at * 5 + s.ride.n * 10, end: () => 0 }[s.scene]();
+  const o = s.office, f = s.factory, d = s.duel, i = ['feast', 'end'].includes(s.scene) ? GLOBES.length : GLOBES.indexOf(s.scene); if (i < 0) return -1;
+  const part = { square: () => s.evidence.length * 4 + s.moon + s.ice, snow: () => s.snow.got.length * 2 + s.snow.claim, aunt: () => d.found + d.known.length + d.score + (d.line === 'hard2' ? 10 : d.line === 'jumper2' ? 20 : 0), finale: () => s.proof.length, office: () => o.roof * 10 + o.asked.length + (o.file ? 5 : 0), factory: () => (f.open ? 1 : 0) + (f.label ? 5 : 0), chimney: () => s.chimney.at * 5, ride: () => s.ride.at * 5 + s.ride.n * 10, eve: () => s.eve.at * 10 + s.eve.lit.filter(Boolean).length, feast: () => 0, end: () => 1 }[s.scene]();
   return i * 1000 + part;
 }
 export function enter(scene, far) { // frischer Beginn dieser Kugel, mit allem, was man davor gelöst haben muss
@@ -121,11 +137,14 @@ export function enter(scene, far) { // frischer Beginn dieser Kugel, mit allem, 
   if (n('office')) { s.office = { ...s.office, roof: 2, asked: [...TOPICS], file: true }; s.evidence.push('slip'); }
   if (n('factory')) s.factory = { open: true, set: ['ramp', 'spring', 'belt'], label: true, runs: 1 };
   if (n('chimney')) { s.chimney = { at: 6, steps: [] }; s.evidence.push('witness'); }
+  if (n('ride')) { s.ride = { ...s.ride, at: 3, x: V.STOPS[5], dir: 'e', n: 6 }; s.evidence.push('print'); }
   return s;
 }
+// Noch einmal vor der Wahl, wie es mit Gudrun weitergeht
+export const rethink = (s) => ({ ...structuredClone(s), scene: 'eve', intro: true, eve: { ...structuredClone(s.eve), way: '' } });
 
 // Ab der Kanzlei immer genau ein Verband mehr als in der Kugel davor
-export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, chimney: 3, ride: 4, end: 4 }[s.scene]; return late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
+export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, chimney: 3, ride: 4, eve: 5 }[s.scene]; return ['feast', 'end'].includes(s.scene) ? 0 /* geheilt: die Verbände hängen am Baum */ : late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
 export const ready = (s) => CLUES.every((e) => s.evidence.includes(e));
 // -1 bereift, 0 genau richtig, 1 tropft. Wer redet, wird warm und braucht danach weniger Lampe.
 export const temper = (s) => Math.sign(s.snow.lamp + s.snow.warm - 2);
@@ -146,13 +165,14 @@ export function step(state, a) {
   if (a.type === 'start') { if (s.scene === 'title') go('square'); return { s, say, fx }; }
 
   if (a.type === 'intro') {
-    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro', factory: 'fa.intro', chimney: 'ch.intro', ride: rolling(s) ? 'va.intro' : 'sl.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
+    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro', factory: 'fa.intro', chimney: 'ch.intro', ride: rolling(s) ? 'va.intro' : 'sl.intro', eve: 'ev.intro' }[s.scene]; if (k) say.push(k); if (s.scene === 'feast') say.push('fe.intro', 'fe.' + s.eve.way, 'fe.hold'); if (k === 'of.room') s.office.dirty = true; }
     return { s, say, fx };
   }
 
   if (a.type === 'shake') {
-    if (!HIDDEN.includes(s.scene)) return { s, say, fx };
-    s.shakes++; fx.push('shake');
+    if (!HIDDEN.includes(s.scene) && !(s.scene === 'feast' && s.intro) && s.scene !== 'end') return { s, say, fx };
+    s.shakes++; fx.push('shake'); if (s.scene === 'end') return { s, say, fx }; // am Schluss darf man einfach nur schneien lassen
+    if (s.scene === 'feast') { say.push('fe.last'); go('end'); return { s, say, fx }; }
     if (s.scene === 'snow') {
       if (s.snow.puddle || s.snow.melt > 0) {
         say.push(s.snow.puddle ? 'sn.rebuilt' : 'sn.cool'); if (s.snow.puddle) s.snow.rebuilt = true;
@@ -161,7 +181,7 @@ export function step(state, a) {
       s.snow.warm = 0;
     }
     if (s.shakes <= 3) say.push('sh.' + s.shakes);
-    else if (!say.length && s.shakes % 3 === 0 && !['factory', 'chimney', 'ride'].includes(s.scene)) say.push('sh.n');
+    else if (!say.length && s.shakes % 3 === 0 && !['factory', 'chimney', 'ride', 'eve'].includes(s.scene)) say.push('sh.n');
     if (s.shakes === 3) fx.push('letter');
     if (s.scene === 'square' && s.ice < 2) { s.ice++; fx.push('ice'); say.push('sq.slid' + s.ice); }
     if (s.scene === 'aunt' && !s.duel.found) { s.duel.found = true; say.push('au.mapout'); }
@@ -181,12 +201,22 @@ export function step(state, a) {
       const r = s.ride; if (r.at === 0) { r.at = 1; say.push('sl.snow'); } else if (r.at < 3) say.push('sl.again');
       else if (!V.free(r)) say.push('va.taken'); else { r.man = 1 - r.man; if (!r.seen.includes('man')) { r.seen.push('man'); say.push('va.man'); } }
     }
+    if (s.scene === 'eve') { // was zusammengehört, hält; alles andere fällt in den Schnee
+      const e = s.eve; if (e.at > 0) say.push(['', 'ev.answer', 'ev.clockwork', 'ev.firm', 'ev.firm'][e.at]);
+      else {
+        const r = X.test(e); e.hooks = r.hooks; e.lit = r.lit; for (const b of r.held) say.push('ev.ok.' + b);
+        if (e.lit.every(Boolean)) { e.at = 1; e.sel = 0; say.push('ev.chain'); } else { e.sel = e.lit[e.sel] ? e.lit.indexOf(false) : e.sel; if (r.wrong) say.push('ev.no.' + r.wrong); else if (r.alone) say.push('ev.alone'); else if (!r.held.length) say.push('ev.empty'); }
+        if (r.held.length || r.wrong || r.alone) fx.push(r.held.length && !r.wrong ? 'won' : 'lost');
+      }
+    }
     return { s, say, fx };
   }
 
   if (a.type === 'tap') {
     if (a.id === 'gudrun') {
       if (!SPOTS[s.scene]) return { s, say, fx };
+      if (s.scene === 'feast') { say.push('fe.gudrun.' + s.eve.way); return { s, say, fx }; }
+      if (s.scene === 'eve' && s.eve.at) { if (s.eve.at < 3 && !s.gudrun.includes('eve')) s.gudrun.push('eve'); say.push('ev.gudrun.' + ['', 'who', 'menu', 'star', 'way'][s.eve.at]); return { s, say, fx }; }
       if (!s.gudrun.includes(s.scene)) s.gudrun.push(s.scene);
       say.push(s.scene === 'factory' && s.factory.label ? 'fa.knock' : 'gu.' + s.scene); return { s, say, fx };
     }
@@ -217,7 +247,13 @@ export function step(state, a) {
       else if (a.id === 'sign' && r.at === 1) { r.at = 2; say.push('sl.tow'); fx.push('hit'); }
       else if (a.id === 'chimney' && r.at === 2) { r.at = 3; s.intro = false; say.push('sl.sack'); fx.push('goto:ride'); }
       else say.push('sl.' + a.id + (a.id === 'santa' ? '' : a.id === 'chimney' || !r.at ? '0' : ''));
-    }
+    } else if (s.scene === 'eve' && s.intro && spotsOf(s).includes(a.id)) {
+      const e = s.eve;
+      if (e.at === 1 && a.id === 'print') { e.at = 2; say.push('ev.you'); fx.push('hit'); }
+      else if (e.at === 2 && a.id === 'moon') { e.at = 3; say.push('ev.later'); fx.push('hit'); }
+      else if (e.at === 3 && a.id === 'tree') { e.at = 4; say.push('ev.star'); fx.push('hit'); }
+      else say.push('ev.' + a.id + (EVE[e.at][a.id] ? '.' + EVE[e.at][a.id] : ''));
+    } else if (s.scene === 'feast' && s.intro && SPOTS.feast.includes(a.id)) say.push(a.id === 'aunt' ? 'fe.table' : 'fe.' + a.id); // fe.aunt gehört zum Ende bei der Tante
     return { s, say, fx };
   }
 
@@ -275,9 +311,16 @@ export function step(state, a) {
     const r = s.ride, t = V.slide(r, a.d), there = V.arrived(r, t), note = (k) => { if (!r.seen.includes(k)) { r.seen.push(k); return true; } return false; };
     fx.push('drive'); if (r.n >= 1 && t.path.some((x) => V.BELT.includes(x)) && note('belt')) say.push('va.belt');
     r.x = t.x; r.dir = t.dir;
-    if (there) { r.n++; if (BUMPS.includes(t.hit)) note(t.hit); fx.push('hit'); say.push('va.at.' + V.LEGS[r.n - 1]); if (r.n === 4) find('print'); if (r.n === 6) go('end'); }
+    if (there) { r.n++; if (BUMPS.includes(t.hit)) note(t.hit); fx.push('hit'); say.push('va.at.' + V.LEGS[r.n - 1]); if (r.n === 4) find('print'); if (r.n === 6) go('eve'); }
     else if (t.hit !== 'icing' && note(t.hit)) say.push('va.' + t.hit + (t.hit in PASSED && r.n >= PASSED[t.hit] ? '2' : ''));
     return { s, say, fx };
+  }
+
+  // Heiligabend: Zweig wählen, Beweis aufhängen oder abnehmen, zuletzt die Wahl für Gudrun
+  if (s.scene === 'eve' && s.intro) {
+    const e = s.eve; if (a.type === 'twig' && !e.at && int(a.i, 3)) { if (!e.lit[a.i]) { e.sel = a.i; fx.push('set'); } return { s, say, fx }; }
+    if (a.type === 'hang' && !e.at && EVIDENCE.includes(a.e)) { const q = X.hang(e, a.e); if (q) { Object.assign(e, q); fx.push('set'); } return { s, say, fx }; }
+    if (a.type === 'way' && e.at === 4 && WAYS.includes(a.k)) { e.way = a.k; say.push('ev.go.' + a.k); fx.push('hit'); go('feast'); return { s, say, fx }; }
   }
 
   if (a.type === 'answer' && s.scene === 'aunt' && s.duel.found && answers(s).includes(a.key)) {
@@ -317,5 +360,7 @@ export function goal(s) {
   if (s.scene === 'factory') return !s.factory.open ? 'tower' : s.factory.label ? 'glow' : 'chain';
   if (s.scene === 'chimney') return ['soot', 'butter', 'warm', 'slip', 'bricks', 'plop'][s.chimney.at];
   if (s.scene === 'ride') return rolling(s) ? 'to.' + V.LEGS[s.ride.n] : ['sign', 'tow', 'sack'][s.ride.at];
+  if (s.scene === 'eve') return s.eve.at ? ['', 'who', 'menu', 'star', 'way'][s.eve.at] : 'q' + s.eve.sel;
+  if (s.scene === 'feast') return 'last';
   return null;
 }
