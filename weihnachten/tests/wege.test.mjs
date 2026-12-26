@@ -140,3 +140,8 @@ test('Heiligabend: Acht Haken liegen am Rand der Tanne nach vorn und weit genug 
   const S = scene('eve', hung()), h = Array.from({ length: 8 }, (_, i) => E.hookAt(i)); h.forEach((a, i) => { assert.ok(a[2] > 0.3); h.forEach((b, j) => { if (i < j) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 0.4, i + '/' + j); }); });
   h.forEach((a, i) => { for (const o of Object.values(S.actors)) if (o.home.y < 0.3) assert.ok(dist([a[0] + (i % 2 ? 1 : -1) * (0.5 + (i >> 1) * 0.12) * 0.32, a[2] + 0.42], xz(o)) > N.girth(o) + 0.1, i + ' trifft ' + o.id); });
 });
+
+test('Heiligabend: Wer mitten im Flug schüttelt, wirft Gudrun nicht um, danach steht sie wieder wie alle', () => {
+  const S = scene('eve', hung({ at: 3 })), st = { ...fresh(), ...hung({ at: 4 }) }; S.act('relief'); for (let i = 0; i < 40; i++) S.update(0.05); S.sync(st); assert.ok(S.rest() > 1); const falls = () => N.tumbleAll(S.space, S.actors, rnd, []).map(([a]) => a.id ?? a); assert.equal(falls().length, 7, 'alle außer ihr');
+  S.onShake(st); S.sync(st); for (let i = 0; i < 80; i++) S.update(0.05); assert.equal(S.rest(), 0); assert.deepEqual(xz(S.actors.gudrun), [E.LAND[0], E.LAND[2]]); assert.equal(S.actors.gudrun.root.position.y, 0); assert.equal(falls().length, 8);
+});
