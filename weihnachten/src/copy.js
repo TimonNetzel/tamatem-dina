@@ -24,6 +24,7 @@ export const NAMES = {
   foreman: ['Schichtleiter', 'Shift manager', 'رئيس الوردية'],
   gu_factory: ['Paket', 'Parcel', 'طرد'],
   gu_chimney: ['Fußboden', 'Floor', 'الأرضية'],
+  gu_ride: ['Scheinwerfer', 'Headlight', 'كشّاف'],
   gu_end: ['Dame im Mantel', 'Lady in a coat', 'ست لابسة بالطو'],
 };
 
@@ -837,6 +838,231 @@ export const LINES = {
     ['gu_chimney', 'Ich bin am Boden.', 'I’m rather low at the moment.', 'أنا نفسيتي في الأرض.'],
     ['dina', 'Nicht mehr lange.', 'Not for much longer.', 'مش هتطوّل.'],
   ],
+  // Schlittenfahrt: auf dem Dach
+  'sl.intro': [
+    ['tam', 'Von hier oben sieht man alle Orte. Ganz klein.', 'You can see every place from up here. Tiny.', 'من هنا باينة كل الأماكن. صغنّنة.'],
+    ['santa_free', 'Der Schlitten ist bereit. Nur ganz vorne ist noch ein Platz frei.', 'The sleigh’s ready. There’s one vacancy, right at the front.', 'الزلاجة جاهزة. فاضل مكان واحد بس، قدام خالص.'],
+    ['dina', 'Wachtmeister, Sie sind doch ein Rentier.', 'Constable, you are a reindeer.', 'يا شاويش، ما حضرتك رنّة.'],
+    ['rentier', 'Rentner. Jedenfalls, was Schlitten angeht.', 'Retired. As far as sleighs go.', 'رنّة آه. بس من ناحية الزلاجات، أنا على المعاش.'],
+    ['dina', 'Und im Dienst? Ziehen Sie da nie etwas?', 'And on duty? Do you never pull anything?', 'وفي الخدمة؟ مابتسحبش حاجة خالص؟'],
+    ['rentier', 'Führerscheine. Und Falschparker schleppe ich ab.', 'People over. And whatever’s parked illegally, I tow.', 'باسحب رخص. وأي حاجة راكنة في الممنوع.'],
+    ['santa_free', 'Mein Sack liegt übrigens noch unten im Kamin.', 'My sack’s still at the bottom of the chimney, by the way.', 'وعلى فكرة، الشوال بتاعي لسه تحت في المدخنة.'],
+  ],
+  'sl.rentier0': [
+    ['tam', 'Könnten Sie nicht eine Ausnahme machen?', 'Couldn’t you make an exception?', 'مش ممكن تعمل استثناء؟'],
+    ['rentier', 'Ich lasse mich vor keinen Karren spannen.', 'I don’t pull strings, sir.', 'أنا مابتجرّش. لا في الكلام ولا في الزلاجات.'],
+    ['dina', 'Und wenn der Karren im Halteverbot steht?', 'And if the sleigh were in a no-stopping zone?', 'ولو الزلاجة واقفة في الممنوع؟'],
+    ['rentier', 'Das wäre etwas anderes. Das wäre Dienst.', 'That would be different. That would be duty.', 'دي حاجة تانية. ده يبقى شغل.'],
+  ],
+  'sl.sign0': [
+    ['tam', 'Ein Pfosten. Oben steckt etwas Rundes unter dem Schnee.', 'A post. There’s something round at the top, under the snow.', 'عمود. وفوقه حاجة مدوّرة متغطية تلج.'],
+    ['dina', 'Es sitzt zu hoch. Von hier kommt man nicht heran.', 'It’s too high up. We can’t reach it from here.', 'عالية أوي. مش هنوصل لها من هنا.'],
+  ],
+  'sl.snow': [
+    ['tam', 'Der Schnee ist herunter. Vom Dach und vom Schild.', 'The snow’s come down. Off the roof and off the sign.', 'التلج نزل. من على السطح ومن على اليافطة.'],
+    ['santa_free', 'Welches Schild?', 'What sign?', 'يافطة إيه؟'],
+  ],
+  'sl.again': [['santa_free', 'Vorsicht mit dem Dach. Darunter wohnt jemand.', 'Mind the roof. Somebody lives under it.', 'بالراحة على السطح. فيه ناس ساكنة تحته.']],
+  'sl.tow': [
+    ['dina', 'Halteverbot. Und der Schlitten steht seit Dienstag davor.', 'No stopping. And the sleigh’s been here since Tuesday.', 'ممنوع الوقوف. والزلاجة واقفة هنا من يوم التلات.'],
+    ['tam', 'Wer stellt so ein Schild auf ein Dach?', 'Who puts a sign like that on a roof?', 'مين اللي يحط يافطة زي دي على سطح؟'],
+    ['rentier', 'Ich. Für alle Fälle.', 'I did. Just in case.', 'أنا. من باب الاحتياط.'],
+    ['dina', 'Das ist so ein Fall.', 'This is a case.', 'وأهو الاحتياط نفع.'],
+    ['rentier', 'Dann wird er abgeschleppt. Sofort.', 'Then it’ll have to be towed. At once.', 'يبقى لازم تتسحب. حالاً.'],
+    ['santa_free', 'Womit denn?', 'What with?', 'تتسحب بإيه؟'],
+    ['@', 'harness'],
+    ['rentier', 'Ich bin im Dienst.', 'I always tow the line.', 'الونش في أجازة. وأنا مكانه.'],
+    ['santa_free', 'Aber nicht ohne meinen Sack.', 'But not without my sack.', 'بس مش من غير الشوال.'],
+  ],
+  'sl.rentier': [
+    ['dina', 'Was ist mit Ihrer Hand passiert?', 'What happened to your hand?', 'إيه اللي حصل لإيدك؟'],
+    ['rentier', 'Ich bin vom Dach gefallen.', 'I fell off the roof.', 'وقعت من على السطح.'],
+    ['tam', 'Und jetzt?', 'Who paid for the bandage?', 'وإصابتك كبيرة؟'],
+    ['rentier', 'Jetzt habe ich einen Dachschaden.', 'It was on the house.', 'لأ. سطحية.'],
+  ],
+  'sl.sign': [
+    ['tam', 'Das Schild steht noch.', 'The sign’s still standing.', 'اليافطة لسه واقفة.'],
+    ['rentier', 'Es darf das.', 'It has a permit.', 'اليافطة معاها تصريح وقوف.'],
+  ],
+  'sl.chimney0': [
+    ['tam', 'Da unten liegt der Sack. Das Seil hängt noch dran, bis hier herauf.', 'There’s the sack, down there. The rope’s still on it, all the way up.', 'الشوال تحت أهو. والحبل لسه مربوط فيه وواصل لحد هنا.'],
+    ['santa_free', 'Ohne den fahre ich nicht.', 'I’m not leaving without it.', 'من غيره أنا مش ماشي.'],
+    ['dina', 'Den holen wir. Dafür brauchen wir erst jemanden, der zieht.', 'We’ll get it. First we need someone to pull.', 'هنجيبه. بس الأول محتاجين حد يسحب.'],
+  ],
+  'sl.sack': [
+    ['dina', 'Das Seil hängt jetzt am Geschirr. Einen Schritt vor, Wachtmeister.', 'The rope’s on the harness now. One step forward, Constable.', 'الحبل بقى مربوط في السرج. خطوة لقدام يا شاويش.'],
+    ['@', 'haul'],
+    ['santa_free', 'Das ging ja wie geschmiert.', 'Smooth as butter.', 'طلع زي الشعرة من السمنة.'],
+    ['tam', 'Es ist ja auch Butter.', 'It is butter.', 'ما هي سمنة فعلاً.'],
+    ['santa_free', 'Alles einsteigen. Der Stern zeigt, wohin.', 'All aboard. The star will show us where.', 'كله يركب. والنجمة هتقول لنا على فين.'],
+  ],
+  'sl.santa': [
+    ['tam', 'Wer hat den Schlitten eigentlich hierher gezogen?', 'Who pulled the sleigh here, then?', 'هو مين اللي جرّ الزلاجة لحد هنا؟'],
+    ['santa_free', 'Niemand. Es ging bergab.', 'Nobody. It was downhill.', 'محدش. كانت نازلة.'],
+    ['dina', 'Bis aufs Dach?', 'Onto a roof?', 'نازلة على سطح؟'],
+    ['santa_free', 'Es war kein guter Dienstag.', 'It wasn’t a good Tuesday.', 'ماكانش يوم تلات حلو.'],
+  ],
+  'gu.ride': [
+    ['gu_ride', 'Ich bin der Scheinwerfer.', 'I am the headlight.', 'أنا الكشّاف.'],
+    ['tam', 'Der Scheinwerfer hat Federn.', 'The headlight has feathers.', 'الكشّافة بيلبسوا منديل.'],
+    ['gu_ride', 'Der Schein trügt.', 'I’m a little light-headed.', 'نسيته في البيت.'],
+    ['dina', 'Er zeigt uns den Weg. Das genügt.', 'It shows us the way. That’ll do.', 'المهم إنه منوّر لنا السكة.'],
+  ],
+  // Schlittenfahrt: im Tal
+  'va.intro': [
+    ['tam', 'Das ganze Tal ist spiegelglatt.', 'The whole valley’s sheer ice.', 'الوادي كله تلج بيزحلق.'],
+    ['rentier', 'Auf Eis gehe ich geradeaus. Bis mich etwas aufhält.', 'On ice, I go straight. Until something stops me.', 'على التلج أنا باخدها على طول. لحد ما حاجة توقّفني.'],
+    ['santa_free', 'Das ist der ganze Plan?', 'Is that the whole plan?', 'هي دي الخطة كلها؟'],
+    ['rentier', 'Das ist der Dienstweg.', 'It’s straightforward police work.', 'أنا راجل دغري.'],
+    ['@', 'star'],
+    ['dina', 'Das Licht zeigt zur Fabrik. Da müssen wir zuerst hin.', 'The light’s pointing at the factory. That’s our first stop.', 'النور بيشاور على المصنع. لازم نبدأ بيه.'],
+  ],
+  'va.at.factory': [
+    ['foreman', 'Halt! Hier geht nur durch, was ein Etikett hat und leuchtet.', 'Stop! Nothing goes through unless it’s labelled and lit.', 'استنوا! هنا مابيعدّيش غير اللي عليه بطاقة ومنوّر.'],
+    ['dina', 'Etikett: Süden, heute Nacht. Und sie leuchtet.', 'Label: south, tonight. And she’s lit.', 'البطاقة: الجنوب، الليلة. وهي منوّرة.'],
+    ['foreman', 'Angenommen. Dann schalte ich das Band ein. Was darauf kommt, fährt bis zum Maroniofen.', 'Accepted. I’ll switch the belt on. Whatever lands on it goes as far as the chestnut oven.', 'اتقبل. هشغّل السير. أي حاجة تيجي عليه بتوصل لحد فرن أبو فروة.'],
+    ['@', 'belt'],
+    ['@', 'gift'],
+    ['santa_free', 'Und das ist für Sie.', 'And this is for you.', 'ودي عشانك.'],
+    ['foreman', 'Der Karton ist leer.', 'There’s nothing in it.', 'العلبة فاضية.'],
+    ['santa_free', 'Das ist Feierabend.', 'That’s your evening off.', 'ده وقت فاضي.'],
+  ],
+  'va.at.office': [
+    ['tam', 'Wir kleben fest.', 'We’re stuck.', 'إحنا لزقنا.'],
+    ['lawyer', 'Zuckerguss. Das nennt man Mandantenbindung.', 'Icing. I like my clients to stick around.', 'عجينة سكر. الزبون عندي لازم يلزق.'],
+    ['dina', 'Eine Frage. Wenn jemand etwas im Schnee findet und mitnimmt: Ist das Diebstahl?', 'One question. If someone finds a thing in the snow and takes it, is that theft?', 'سؤال واحد. لو حد لقى حاجة في التلج وخدها، دي تبقى سرقة؟'],
+    ['lawyer', 'Nein. Das ist eine Fundsache. Man muss sie nur zurückgeben.', 'No. That’s lost property. One only has to give it back.', 'لأ. دي لُقطة. المهم إنها ترجع لصاحبها.'],
+    ['tam', 'Er krümelt nicht.', 'He isn’t crumbling.', 'مافتفتش.'],
+    ['dina', 'Dann stimmt es.', 'Then it’s true.', 'يبقى الكلام صح.'],
+    ['@', 'gift'],
+    ['santa_free', 'Für Sie. Eine Keksdose.', 'For you. A biscuit tin.', 'دي ليك. علبة كحك.'],
+    ['lawyer', 'Endlich. Eine Zweigstelle.', 'At last. A branch office.', 'أخيراً. فرع جديد للمكتب.'],
+  ],
+  'va.at.aunt': [
+    ['@', 'knock'],
+    ['aunt', 'Sie kommen durch die Tür.', 'You came through the door.', 'دخلتوا من الباب.'],
+    ['dina', 'Das hatten wir versprochen.', 'We promised we would.', 'إحنا وعدناكِ.'],
+    ['@', 'dim'],
+    ['tam', 'Der Tee ist heiß.', 'The tea is hot.', 'الشاي سخن.'],
+    ['aunt', 'Sie sind pünktlich.', 'You’re on time.', 'إنتو جيتوا في ميعادكم.'],
+    ['aunt', 'Es ist immer für zwei gedeckt. Heute bleibt keine Tasse übrig.', 'I always lay for two. Tonight there’s no cup left over.', 'أنا دايماً باحط فنجانين. الليلة دي مفيش فنجان فاضل.'],
+    ['dina', 'Danke für den Tee, Tante.', 'Thank you for the tea, Aunt.', 'تسلم إيدك على الشاي يا طنط.'],
+    ['@', 'bright'],
+    ['aunt', 'Nehmen Sie die Kanne mit, Kind. Da draußen steht jemand und friert.', 'Take the pot with you, dear. There’s somebody freezing out there.', 'خدي البرّاد معاكِ يا حبيبتي. فيه حد واقف برّه بردان.'],
+  ],
+  'va.at.snow': [
+    ['tam', 'Er ist ganz steif gefroren.', 'He’s frozen stiff.', 'ده متجمّد خالص.'],
+    ['dina', 'Die Kanne. Nur danebenstellen, nicht eingießen.', 'The teapot. Just put it next to him, don’t pour.', 'البرّاد. حطّه جنبه بس، ماتصبّش.'],
+    ['@', 'warm'],
+    ['snowman', 'Danke. Genau so weit und nicht weiter.', 'Thank you. That far and no further.', 'شكراً. لحد هنا وكفاية.'],
+    ['dina', 'Sie schauen seit November. Auch in der Nacht, als der Stern fiel?', 'You’ve been watching since November. The night the star fell, too?', 'إنت بتبص من نوفمبر. والليلة اللي النجمة وقعت فيها؟'],
+    ['snowman', 'Da besonders. Es wurde dunkel. Etwas Großes stand vor dem Himmel. Dann kam das Beben.', 'That night most of all. It went dark. Something big stood in front of the sky. Then came the tremor.', 'الليلة دي بالذات. الدنيا ضلمت. حاجة كبيرة وقفت قدام السما. وبعدها جه الزلزال.'],
+    ['dina', 'Aus welcher Richtung?', 'From which direction?', 'من أنهي ناحية؟'],
+    ['snowman', 'Von draußen.', 'From outside.', 'من برّه.'],
+    ['@', 'sky'],
+    ['tam', 'Da oben ist ein Fingerabdruck. Auf dem Himmel.', 'There’s a fingerprint up there. On the sky.', 'فيه بصمة صباع فوق. على السما.'],
+    ['rentier', 'So ein großes Stempelkissen habe ich nicht.', 'I haven’t got an ink pad that size.', 'أنا ماعنديش ختّامة بالحجم ده.'],
+    ['dina', 'Den nehmen wir zu den Beweisen.', 'That goes with the evidence.', 'دي هتتحط مع الأدلة.'],
+    ['@', 'back'],
+    ['@', 'gift'],
+    ['santa_free', 'Das hier ist für Sie. Ein Kalender.', 'This one’s for you. A calendar.', 'ودي عشانك. نتيجة السنة الجديدة.'],
+    ['snowman', 'Da ist ja auch ein April drin.', 'There’s an April in it.', 'دي فيها أبريل كمان.'],
+  ],
+  'va.at.king': [
+    ['king', 'Da ist er ja. Der Stern.', 'There it is. The star.', 'أهي. النجمة.'],
+    ['dina', 'Er ist im Paket. Und das Paket bleibt zu.', 'It’s in the parcel. And the parcel stays shut.', 'هي جوّه الطرد. والطرد هيفضل مقفول.'],
+    ['king', 'Das macht nichts. Man sieht ihn ja.', 'That’s all right. One can see it.', 'مش مهم. ما هي باينة.'],
+    ['king', 'Komm, Kamel. Wir kennen den Weg wieder.', 'Come, camel. We know the way again.', 'يلا يا جمل. عرفنا الطريق تاني.'],
+    ['@', 'king'],
+    ['rentier', 'Das Kamel parkt um.', 'The camel is reparking.', 'الجمل بيغيّر الركنة.'],
+    ['tam', 'Jetzt ist der Weg zum Baum frei.', 'Now the way to the tree is clear.', 'دلوقتي الطريق للشجرة فضي.'],
+  ],
+  'va.at.tree': [
+    ['santa_free', 'Dorfplatz. Endstation.', 'Village square. End of the line.', 'ميدان القرية. آخر الخط.'],
+    ['rentier', 'Der Schlitten ist abgeschleppt. Ganz nach Vorschrift.', 'One sleigh, towed. All by the book.', 'الزلاجة اتسحبت. وكله حسب التعليمات.'],
+    ['tam', 'Sie haben uns durch alle Kugeln gezogen.', 'You pulled us through every single globe.', 'إنت جرّيتنا في كل الكور.'],
+    ['rentier', 'Das bleibt unter uns.', 'Keep that between us.', 'خلّي الكلام ده بيننا.'],
+    ['gu_ride', 'Ist das schon der Süden?', 'Is this the south yet?', 'هو ده الجنوب؟'],
+    ['dina', 'Noch nicht. Aber hier hat es angefangen. Hier klären wir es auf.', 'Not yet. But this is where it began. This is where we settle it.', 'لسه. بس كل حاجة بدأت من هنا. وهنا هنكشف الحقيقة.'],
+    ['@', 'hooks'],
+    ['tam', 'Am Baum sind acht Haken frei. Wir haben acht Beweise.', 'There are eight empty hooks on the tree. We have eight pieces of evidence.', 'الشجرة فيها تمن علّاقات فاضية. وإحنا معانا تمن أدلة.'],
+    ['dina', 'Dann wissen wir, was wir aufhängen.', 'Then we know what to hang on it.', 'يبقى عرفنا هنعلّق إيه.'],
+  ],
+  'va.belt': [
+    ['rentier', 'Ich werde befördert.', 'I’m getting carried away.', 'أنا ماشي بحسن السير.'],
+    ['tam', 'Herzlichen Glückwunsch.', 'It happens to the best of us.', 'والسلوك؟'],
+  ],
+  'va.edge': [
+    ['tam', 'Eine Schneewehe.', 'A snowdrift.', 'كوم تلج.'],
+    ['rentier', 'Ich habe sie gesehen. Sie kam von rechts.', 'I saw it. It had right of way.', 'أنا شفته. بس الأولوية كانت ليه.'],
+  ],
+  'va.oven': [
+    ['rentier', 'Der Ofen ist heiß.', 'The oven’s hot.', 'الفرن سخن.'],
+    ['tam', 'Das haben Sie doch schon zweimal überprüft.', 'You’ve checked that twice already.', 'ما إنت اتأكدت من ده مرتين قبل كده.'],
+    ['rentier', 'Jetzt ist es amtlich.', 'Now it’s official.', 'دلوقتي بقى رسمي.'],
+  ],
+  'va.hut': [['elf', 'Vorsicht, frisch gewischt.', 'Careful, wet floor.', 'حاسبوا، لسه ماسح.'], ['rentier', 'Das ganze Tal?', 'The whole valley?', 'الوادي كله؟'], ['elf', 'Ich bin gründlich.', 'I’m thorough.', 'أنا باشتغل بضمير.']],
+  'va.house': [['door', 'Hier ist niemand!', 'There’s nobody here!', 'مفيش حد هنا!'], ['rentier', 'Entschuldigung. Dann sind wir falsch.', 'Our mistake. Wrong house.', 'آسفين. يبقى العنوان غلط.']],
+  'va.lot': [['rentier', 'Hier parkt schon ein Kamel.', 'This space is taken. By a camel.', 'المكان ده محجوز. لجمل.'], ['tam', 'Diesmal ordentlich.', 'Properly parked, this time.', 'المرة دي راكن صح.']],
+  'va.foreman': [
+    ['foreman', 'Annahme nur an der Laderampe. Vor dem Tor.', 'Deliveries at the loading dock only. In front of the gate.', 'الاستلام على الرصيف بس. قدام البوابة.'],
+    ['tam', 'Da, wo das Licht hinzeigt.', 'Where the light’s pointing.', 'مطرح ما النور بيشاور.'],
+  ],
+  'va.foreman2': [
+    ['tam', 'Sie arbeiten ja immer noch.', 'You’re still working.', 'إنت لسه شغّال؟'],
+    ['foreman', 'Ich gewöhne mich langsam an den Feierabend.', 'I’m easing into my evening off.', 'باتعوّد على الراحة واحدة واحدة.'],
+  ],
+  'va.lawyer': [
+    ['lawyer', 'Vorsicht mit der Wand! Das ist Familie.', 'Mind that wall! It’s family.', 'حاسبوا على الحيطة! دي من العيلة.'],
+    ['tam', 'Am Eingang liegt Zuckerguss. Wer da hineinfährt, bleibt stehen.', 'There’s icing by the entrance. Anything that hits it stays put.', 'فيه عجينة سكر عند المدخل. اللي يدخل فيها بيقف مكانه.'],
+  ],
+  'va.lawyer2': [['lawyer', 'Die Zweigstelle hat einen Deckel. Da bleibt alles vertraulich.', 'The branch office has a lid. Our cases are airtight.', 'الفرع الجديد ليه غطا. يعني أسرار الزباين متغطية.']],
+  'va.aunt': [
+    ['aunt', 'Durch die Tür, Kind. Nicht durch die Wand.', 'Through the door, dear. Not through the wall.', 'من الباب يا حبيبتي. مش من الحيطة.'],
+    ['tam', 'Die Tür ist da, wo die Fußmatte liegt.', 'The door’s where the doormat is.', 'الباب مطرح ما الدوّاسة محطوطة.'],
+  ],
+  'va.aunt2': [
+    ['aunt', 'Rücken gerade. Auch im Schlitten.', 'Backs straight. In a sleigh, too.', 'افردوا ضهركم. حتى في الزلاجة.'],
+    ['dina', 'Ja, Tante.', 'Yes, Aunt.', 'حاضر يا طنط.'],
+  ],
+  'va.snowman': [
+    ['tam', 'Er ist steif gefroren. So sagt er nichts.', 'He’s frozen stiff. He won’t say a word.', 'متجمّد. كده مش هينطق.'],
+    ['dina', 'Er bräuchte etwas Warmes. Nur ein bisschen.', 'He needs something warm. Just a little.', 'محتاج حاجة تدفّيه. حبة صغيرين بس.'],
+  ],
+  'va.snowman2': [
+    ['snowman', 'Wie ist der April so?', 'What’s April like?', 'هو أبريل ده عامل إزاي؟'],
+    ['dina', 'Schön. Ich erzähle Ihnen davon.', 'Lovely. I’ll tell you all about it.', 'جميل. هاحكي لك عنه.'],
+  ],
+  'va.king': [
+    ['tam', 'Der Weg zum Baum ist versperrt. Von Ihrem Kamel.', 'The way to the tree is blocked. By your camel.', 'الطريق للشجرة مقفول. الجمل بتاعك سادده.'],
+    ['king', 'Es steht erst auf, wenn ich weiß, wohin. Und das Licht zeigt noch nicht zu mir.', 'He won’t get up until I know where we’re going. And the light isn’t pointing my way yet.', 'مش هيقوم غير لما أعرف رايحين فين. والنور لسه مابيشاورش عليا.'],
+  ],
+  'va.king2': [['king', 'Wir sind zu früh am Baum. Das ist neu für uns.', 'We’ve reached the tree early. That’s new for us.', 'وصلنا للشجرة بدري. دي أول مرة تحصل.']],
+  'va.camel': [
+    ['rentier', 'Das Kamel blockiert die Zufahrt.', 'The camel’s blocking the road.', 'الجمل سادد الطريق.'],
+    ['dina', 'Es wartet auf den König. Und der wartet auf den Stern.', 'He’s waiting for the king. And the king’s waiting for the star.', 'مستني الملك. والملك مستني النجمة.'],
+  ],
+  'va.camel2': [
+    ['rentier', 'Es liegt schon wieder.', 'It’s lying down again.', 'بارك تاني.'],
+    ['tam', 'Diesmal auf dem Parkplatz.', 'In a parking space, this time.', 'المرة دي في الجراج.'],
+  ],
+  'va.tree': [
+    ['elf', 'Kommt die Ablösung?', 'Is that my replacement?', 'البديل بتاعي وصل؟'],
+    ['tam', 'Bald. Er sitzt noch im Paket.', 'Soon. It’s still in the parcel.', 'قرّب. لسه جوّه الطرد.'],
+  ],
+  'va.santa': [
+    ['santa_free', 'Früher waren das acht.', 'There used to be eight of them.', 'زمان كانوا تمنية.'],
+    ['rentier', 'Personalmangel.', 'Budget cuts.', 'تخفيض عمالة.'],
+  ],
+  'va.rentier': [
+    ['dina', 'Geht es noch?', 'Are you all right up there?', 'إنت كويس قدام؟'],
+    ['rentier', 'Ich ziehe das durch.', 'I’m pulling through.', 'أنا جارر الكل ورايا.'],
+  ],
+  'va.man': [
+    ['tam', 'Der Schneemann ist zerfallen. Und da drüben hat es ihn wieder zusammengeschneit.', 'The snowman fell apart. And snowed himself back together over there.', 'راجل التلج اتفرفط. ونزل تلج هناك واتجمّع من تاني.'],
+    ['dina', 'Er hat zwei Plätze. Mal steht er im Weg, mal hält er uns auf.', 'He has two spots. Sometimes he’s in the way, sometimes he’s what stops us.', 'ليه مكانين. مرة بيسدّ السكة، ومرة بيوقّفنا في المكان الصح.'],
+  ],
+  'va.taken': [['tam', 'Der Schneemann bleibt, wo er ist. Auf seinem anderen Platz stehen gerade wir.', 'The snowman’s staying put. We’re parked on his other spot.', 'راجل التلج مش هيتحرّك. إحنا واقفين على مكانه التاني.']],
 };
 
 export const DUEL_LINES = {
@@ -890,6 +1116,7 @@ export const EVIDENCE_TEXT = {
   map: [['Karte nach Süden', 'Map to the south', 'خريطة للجنوب'], ['Alle Restaurants: „meiden“. Hinten drauf: heute Gans.', 'Every restaurant: “avoid”. On the back: goose tonight.', 'كل المطاعم: «ممنوع الاقتراب». وعلى ضهرها: الليلة وزّة.']],
   slip: [['Paketschein', 'Parcel slip', 'بوليصة شحن'], ['Absenderin: „eine Stehlampe“. Ziel: Süden. Abgabe heute Nacht in der Geschenkefabrik.', 'Sender: “a floor lamp”. Destination: south. To be handed in tonight at the gift factory.', 'الراسل: «أباجورة». الوجهة: الجنوب. التسليم الليلة في مصنع الهدايا.']],
   witness: [['Zeuge im Kamin', 'Witness in the chimney', 'شاهد المدخنة'], ['Erst ein Beben, dann fiel der Stern. Sie hat ihn nicht gestohlen, sondern im Schnee gefunden. Perfektes Alibi des Zeugen: steckte fest.', 'First a tremor, then the star fell. She didn’t steal it, she found it in the snow. The witness has a perfect alibi: he was stuck.', 'الأول زلزال، وبعده النجمة وقعت. هي ماسرقتهاش، دي لقتها في التلج. والشاهد عنده حجة غياب مظبوطة: كان محشور.']],
+  print: [['Fingerabdruck am Himmel', 'Fingerprint on the sky', 'بصمة على السما'], ['Außen auf dem Glas. Seit dem Beben in der Nacht, als der Stern fiel. Der Schneemann hat etwas Großes vor dem Himmel gesehen.', 'On the outside of the glass. There since the tremor on the night the star fell. The snowman saw something big in front of the sky.', 'على الإزاز من برّه. من ساعة الزلزال، ليلة ما النجمة وقعت. وراجل التلج شاف حاجة كبيرة قدام السما.']],
 };
 export const SPOT_NAMES = {
   tracks: ['Schnee beim Baum', 'Snow by the tree', 'التلج اللي جنب الشجرة'], moon: ['Mond', 'Moon', 'القمر'], ice: ['Eisblock', 'Block of ice', 'لوح التلج'],
@@ -900,6 +1127,7 @@ export const SPOT_NAMES = {
   board: ['Maschine', 'Machine', 'المكنة'], parcels: ['Pakete', 'Parcels', 'الطرود'], foreman: ['Schichtleiter', 'Shift manager', 'رئيس الوردية'], switch: ['Lichtschalter', 'Light switch', 'مفتاح النور'],
   f0: ['Klappe oben links', 'Top left flap', 'الفتحة اللي فوق على الشمال'], f1: ['Klappe oben rechts', 'Top right flap', 'الفتحة اللي فوق على اليمين'], f2: ['Klappe unten links', 'Bottom left flap', 'الفتحة اللي تحت على الشمال'], f3: ['Klappe unten rechts', 'Bottom right flap', 'الفتحة اللي تحت على اليمين'],
   fire: ['Holzscheite', 'Logs', 'الخشب'], sleigh: ['Schlitten', 'Sleigh', 'الزلاجة'],
+  sign: ['Schild', 'Sign', 'اليافطة'], chimney: ['Kamin mit Sack', 'Chimney with the sack', 'المدخنة والشوال'],
 };
 export const HINTS = {
   tracks: [
@@ -1010,6 +1238,42 @@ export const HINTS = {
     ['Er ist oben. Aber der Kamin hat einen Deckel.', 'He’s at the top. But the chimney has a lid.', 'هو وصل فوق. بس المدخنة عليها غطا.'],
     ['Schnee, seit Dienstag festgefroren. Klopfen reicht nicht.', 'Snow, frozen solid since Tuesday. Knocking won’t do.', 'تلج، متجمّد من يوم التلات. الخبط مش كفاية.'],
     ['Schütteln. Kopf einziehen.', 'Shake it. Mind your head.', 'هزّ الكورة. ووطّي راسك.']],
+  sign: [
+    ['Als Rentier zieht er nicht. Aber hören Sie genau hin, was er im Dienst macht.', 'He won’t pull as a reindeer. But listen closely to what he does on duty.', 'كرنّة مش هيجرّ. بس ركّز هو بيعمل إيه في الخدمة.'],
+    ['Falschparker schleppt er ab. Neben dem Schlitten steht ein Schild. Man kann es nur nicht lesen.', 'He tows illegally parked vehicles. There’s a sign next to the sleigh. You just can’t read it.', 'اللي راكن في الممنوع بيسحبه. وجنب الزلاجة فيه يافطة. بس مش باينة.'],
+    ['Schütteln. Der Schnee liegt nur locker auf dem Schild.', 'Shake it. The snow is only sitting on the sign.', 'هزّ الكورة. التلج محطوط على اليافطة على خفيف.']],
+  tow: [
+    ['Das Schild ist frei. Jetzt muss es nur noch jemand vorlesen.', 'The sign is clear. Now somebody has to point it out.', 'اليافطة بانت. ناقص بس حد يقراها بصوت عالي.'],
+    ['Halteverbot ist genau das Wort, auf das der Wachtmeister wartet.', '“No stopping” is exactly what the constable wants to hear.', '«ممنوع الوقوف» هي الكلمة اللي الشاويش مستنيها.'],
+    ['Das Schild antippen.', 'Tap the sign.', 'دوس على اليافطة.']],
+  sack: [
+    ['Jetzt zieht jemand. Was fehlt dem Weihnachtsmann noch?', 'Now there’s someone to pull. What is Santa still missing?', 'دلوقتي فيه حد بيسحب. بابا نويل ناقصه إيه تاني؟'],
+    ['Der Sack liegt unten im Kamin, und das Seil reicht bis hier herauf.', 'The sack is at the bottom of the chimney, and the rope reaches all the way up.', 'الشوال تحت في المدخنة، والحبل واصل لحد هنا.'],
+    ['Den Kamin antippen.', 'Tap the chimney.', 'دوس على المدخنة.']],
+  'to.factory': [
+    ['Der Schlitten hält erst, wenn etwas im Weg steht. Das Licht zeigt, wo er zum Stehen kommen soll.', 'The sleigh only stops when something is in the way. The light shows where it needs to stop.', 'الزلاجة مابتقفش غير لما حاجة توقّفها. والنور بيقول لازم تقف فين.'],
+    ['Die Laderampe liegt vor dem Tor der Fabrik. Der Schneemann steht günstig, um vorher anzuhalten.', 'The loading dock is in front of the factory gate. The snowman is standing in a handy place to stop at first.', 'رصيف التحميل قدام بوابة المصنع. وراجل التلج واقف في مكان كويس تقف عنده الأول.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  'to.office': [
+    ['Im Zuckerguss vor der Kanzlei bleibt alles kleben. Man muss nur hineinfahren.', 'Everything sticks in the icing outside the lawyer’s. You just have to drive into it.', 'أي حاجة بتلزق في عجينة السكر اللي قدام المكتب. المهم تدخل فيها.'],
+    ['Das Band trägt Sie bis zum Maroniofen, und gleich dahinter liegt der Zuckerguss. Steht der Schneemann im Weg, kann man ihn umziehen lassen.', 'The belt carries you as far as the chestnut oven, and the icing is right behind it. If the snowman is in your way, you can make him move.', 'السير هيوصّلك لحد فرن أبو فروة، وعجينة السكر وراه على طول. ولو راجل التلج سادد السكة، ممكن تخلّيه ينقل.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  'to.aunt': [
+    ['Sie haben versprochen, durch die Tür zu kommen. Wo die Tür ist, zeigt die Fußmatte.', 'You promised to come through the door. The doormat shows where it is.', 'إنتو وعدتوا تدخلوا من الباب. والدوّاسة بتقول الباب فين.'],
+    ['Das Kamel liegt genau vor der Fußmatte. Wer von hinten darauf zurutscht, hält an der Tür.', 'The camel is lying just in front of the doormat. Slide towards it from the back and you’ll stop at the door.', 'الجمل بارك قدام الدوّاسة على طول. لو نزلت عليه من ورا، هتقف عند الباب.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  'to.snow': [
+    ['Der Schneemann hat zwei Plätze. Auf welchem kann er den Schlitten aufhalten?', 'The snowman has two spots. On which one can he stop the sleigh?', 'راجل التلج ليه مكانين. في أنهي واحد يقدر يوقّف الزلاجة؟'],
+    ['Sein hinterer Platz liegt in einer Linie mit der Fußmatte der Tante. „Schütteln“ schickt ihn dorthin.', 'His far spot is right in line with Aunt’s doormat. “Shake” sends him there.', 'مكانه اللي ورا على نفس خط دوّاسة طنط. «هزّ» بتوديه هناك.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  'to.king': [
+    ['Das Kamel versperrt den Dorfplatz. Es hört nur auf den König.', 'The camel is blocking the square. It only listens to the king.', 'الجمل سادد الميدان. ومابيسمعش غير كلام الملك.'],
+    ['Der König muss den Stern sehen. Fahren Sie so, dass er den Schlitten aufhält.', 'The king has to see the star. Drive so that he is what stops the sleigh.', 'الملك لازم يشوف النجمة. امشي بحيث هو اللي يوقّف الزلاجة.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
+  'to.tree': [
+    ['Das Kamel hat umgeparkt. Der vorderste Weg ist frei.', 'The camel has moved. The front road is clear.', 'الجمل غيّر الركنة. والطريق اللي قدام خالص فضي.'],
+    ['Erst ganz nach vorn, dann hält der Baum Sie auf.', 'All the way to the front first, then the tree will stop you.', 'الأول انزل لقدام خالص، وبعدها الشجرة هتوقّفك.'],
+    ['Von hier aus: {way}', 'From here: {way}', 'من هنا: {way}']],
 };
 export const UI = {
   title: ['Wer hat Weihnachten geschüttelt?', 'Who shook Christmas?', 'مين اللي هزّ الكريسماس؟'],
@@ -1061,6 +1325,17 @@ export const UI = {
   g_slip: ['Der Sack ist gebuttert. Jetzt fehlt ein Ruck.', 'The sack is buttered. Now it needs a jolt.', 'الشوال اتدهن سمنة. دلوقتي ناقصه هزّة.'],
   g_bricks: ['Was geschah in der Nacht zuerst? Setz die Steine von unten nach oben ein.', 'What happened first that night? Put the bricks in from bottom to top.', 'إيه اللي حصل الأول في الليلة دي؟ ركّب الطوب من تحت لفوق.'],
   g_plop: ['Er ist oben. Aber der Kamin ist zugefroren.', 'He’s at the top. But the chimney is frozen shut.', 'هو وصل فوق. بس المدخنة متجمّدة ومقفولة.'],
+  g_sign: ['Der Wachtmeister zieht nur im Dienst. Was steht auf dem verschneiten Schild?', 'The constable only pulls on duty. What does the snowy sign say?', 'الشاويش مابيسحبش غير في الخدمة. مكتوب إيه على اليافطة اللي عليها تلج؟'],
+  g_tow: ['Halteverbot! Zeig dem Wachtmeister das Schild.', 'No stopping! Show the constable the sign.', 'ممنوع الوقوف! ورّي الشاويش اليافطة.'],
+  g_sack: ['Jetzt zieht jemand. Der Sack liegt noch unten im Kamin.', 'Now there’s someone to pull. The sack’s still down the chimney.', 'بقى فيه حد بيسحب. والشوال لسه تحت في المدخنة.'],
+  'g_to.factory': ['Halte an der Laderampe der Fabrik. Der Schlitten rutscht, bis ihn etwas aufhält.', 'Stop at the factory’s loading dock. The sleigh slides until something stops it.', 'اقف عند رصيف المصنع. الزلاجة بتتزحلق لحد ما حاجة توقّفها.'],
+  'g_to.office': ['Weiter zur Kanzlei. Das Band läuft jetzt.', 'On to the lawyer’s. The belt is running now.', 'على مكتب المحامي. السير بقى شغّال.'],
+  'g_to.aunt': ['Zur Tante. Durch die Tür, wie versprochen.', 'To Aunt’s. Through the door, as promised.', 'على طنط. من الباب، زي ما وعدنا.'],
+  'g_to.snow': ['Zum Schneemann. Er muss den Schlitten aufhalten.', 'To the snowman. He has to be what stops the sleigh.', 'على راجل التلج. لازم هو اللي يوقّف الزلاجة.'],
+  'g_to.king': ['Zum König. Er hat den Stern verloren und muss ihn sehen.', 'To the king. He lost the star and needs to see it.', 'على الملك. النجمة ضاعت منه ولازم يشوفها.'],
+  'g_to.tree': ['Zum Baum auf dem Dorfplatz.', 'To the tree in the village square.', 'على الشجرة في ميدان القرية.'],
+  d_left: ['Nach links fahren', 'Drive left', 'امشي شمال'], d_up: ['Nach hinten fahren', 'Drive away from you', 'امشي لورا'], d_down: ['Nach vorn fahren', 'Drive towards you', 'امشي لقدام'], d_right: ['Nach rechts fahren', 'Drive right', 'امشي يمين'],
+  p_ride: ['Auf nach Süden', 'Southbound', 'على الجنوب'],
   brick_in: ['eingesetzt als Nummer', 'placed as number', 'متركّبة رقم'], brick_out: ['liegt unten', 'on the floor', 'على الأرض'],
   slip: ['Paketschein ansehen', 'Look at the parcel slip', 'بصّ على البوليصة'], slot: ['Platz', 'Slot', 'مكان'],
   said_lie: ['gekrümelt', 'crumbs', 'فتفت'], said_true: ['sauber', 'clean', 'نضيف'],
@@ -1077,7 +1352,7 @@ export const UI = {
     'Dear Sir or Madam,\nWe live here.\nYours faithfully,\nThe residents\n\nPS: The piano was borrowed.\nPPS: So was the camel.',
     'السادة المحترمين،\nإحنا ساكنين هنا.\nوتفضلوا بقبول فائق الاحترام،\nالسكان\n\nملحوظة: البيانو كان سلف.\nملحوظة تانية: والجمل كمان.'],
   endTitle: ['Fortsetzung folgt', 'To be continued', 'يُتبع'],
-  endText: ['Der Kamin ist frei, zum ersten Mal seit Dienstag. Das Paket sitzt im Schlitten und bleibt zu. Der Weg nach Süden führt durch alle Schneekugeln. Es fehlt nur noch jemand, der zieht.', 'The chimney is clear for the first time since Tuesday. The parcel is in the sleigh, and it stays shut. The way south leads through every one of the snow globes. All that’s missing is someone to pull.', 'المدخنة فضيت لأول مرة من يوم التلات. والطرد قاعد في الزلاجة، وهيفضل مقفول. والطريق للجنوب بيعدّي على كل الكور. ناقص بس حد يجرّ الزلاجة.'],
+  endText: ['Der Schlitten steht am Baum auf dem Dorfplatz. Das Paket bleibt zu. Acht Haken sind frei, für jeden Beweis einer. Und dann bleibt die Frage, wer in jener Nacht geschüttelt hat. Von draußen.', 'The sleigh has reached the tree in the village square. The parcel stays shut. There are eight empty hooks, one for each piece of evidence. Which leaves the question of who did the shaking that night. From outside.', 'الزلاجة وصلت للشجرة في ميدان القرية. والطرد هيفضل مقفول. فيه تمن علّاقات فاضية، واحدة لكل دليل. ويفضل السؤال: مين اللي هزّ الكورة في الليلة دي؟ من برّه.'],
   st_gudrun: ['Verdächtige Unbeteiligte entdeckt', 'Suspicious bystanders spotted', 'ناس مريبة «مالهاش دعوة» اتكشفت'],
   st_shakes: ['Erdbeben verursacht', 'Earthquakes caused', 'زلازل إنت السبب فيها'],
   st_injuries: ['Verbände am Wachtmeister', 'Bandages on the constable', 'لفّات شاش على الشاويش'],

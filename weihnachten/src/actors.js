@@ -27,7 +27,7 @@ export class Actor {
       return;
     }
     if (this.hop) {
-      const h = this.hop, w = h.w; h.t += dt; const k = Math.max(0, Math.min(1, (h.t - w.delay) / w.dur)), p0 = along(w, h.t), p1 = along(w, h.t + 0.08); this.root.position.set(p0[0], this.home.y + Math.abs(Math.sin(k * h.n * PI)) * 0.2, p0[1]);
+      const h = this.hop, w = h.w; h.t += dt; const k = Math.max(0, Math.min(1, (h.t - w.delay) / w.dur)), p0 = along(w, h.t), p1 = along(w, h.t + 0.08); this.root.position.set(p0[0], this.home.y + Math.abs(Math.sin(k * h.n * PI)) * (this.lift ?? 0.2), p0[1]);
       const go = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), turn = (a, c, q) => a + Math.atan2(Math.sin(c - a), Math.cos(c - a)) * q;
       if (k > 0 && k < 1) this.root.rotation.y = w.len > 0.9 && k < 0.85 ? turn(this.root.rotation.y, go, Math.min(1, dt * 14)) : turn(this.root.rotation.y, h.r1, Math.min(1, dt * 12));
       b.rotation.z = Math.sin(k * h.n * PI * 2) * 0.09; if (h.t >= w.delay + w.dur) { this.hop = null; this.root.position.copy(this.home); this.root.rotation.y = this.rot; } return;
@@ -204,6 +204,7 @@ export function rentier() {
     new Part().ball(0.13, gz, [-0.31, y + 0.05, -0.02], [1.15, 0.75, 0.72], [0, 0, 0.35]).ball(0.045, gz, [-0.45, y + 0.1, 0.0]).box(0.05, 0.42, 0.03, '#c89a6b', [-0.345, y + 0.46, 0.04], [0, 0, -0.06], 0.012).cyl(0.05, 0.05, 0.07, gz, [-0.33, y + 0.6, -0.01]).cyl(0.05, 0.05, 0.07, gz, [-0.3, y + 0.38, -0.03]).mesh(), // Ohr von der Klappe, Geweih am Kochlöffel geschient
   ];
   const a = new Actor('rentier', group(b.mesh(), f.eyes, f.extra, f.mouth, nose, L, R, ...bandages), { h: 1.95, parts: { eyes: f.eyes, mouth: f.mouth, arm: R, armZ: 0.3 } });
+  const paw = new Part().ball(0.095, gz, [0, -0.36, 0], [1, 1.1, 1]).ring(0.075, 0.03, gz, [0, -0.28, 0]).ball(0.035, gz, [0.07, -0.44, 0.03]).mesh(); R.add(paw); bandages.push(paw); // vom Dach gefallen: verbundene Hand
   a.setInjuries = (n) => { bandages.forEach((m, i) => { m.visible = i < n; }); L.rotation.set(n > 6 ? -0.85 : -0.1, 0, n > 6 ? 0.5 : -0.25); }; a.setInjuries(0);
   a.idle = (s, st) => { nose.material.emissiveIntensity = Math.floor(st * 3) % 2 ? 2.4 : 0.15; };
   return a;

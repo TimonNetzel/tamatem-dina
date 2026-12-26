@@ -71,3 +71,5 @@ dialog{border:0;background:none;padding:14px;width:min(520px,100%);max-width:non
 @media(hover:hover){.slot:hover{background:#ffd98a}}.slipbtn{min-height:44px;padding-block:3px;background:#c98f52}
 dl.slip{border:2.5px dashed #8a4f26;border-radius:6px;padding:12px 16px;background:#fff3da;font-size:18px;gap:8px 18px;grid-template-columns:auto 1fr}dl.slip dt{color:#7a4420}dl.slip dd{font:400 22px/1.2 Lalezar,"Baloo Bhaijaan 2",sans-serif}
 @media(max-width:359px){dl.slip{column-gap:10px;padding:12px}}
+.orn[data-e=print]{--c:#8fb7e8}.pad .slot{padding:8px 0}.pad .slot svg{width:34px;height:34px}
+@media(max-width:359px){#garland{gap:3px;padding-inline:0}}

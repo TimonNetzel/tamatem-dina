@@ -11,7 +11,7 @@ Vorbilder: „Die nackte Kanone“ und „Monkey Island“ (Nutzerwunsch vom 25.
 7. Tamatem und Dina sind nie dumm. Am Ende wussten sie es längst.
 8. Kein Humor über Herkunft, Religion oder Körper.
 9. **Was für den Fall wichtig ist, wird ernst gesagt.** Pointen gehören vor allem zu freiwillig Angetipptem, zu Wiederholungen und zum Scheitern. Ein Hinweis steht nie nur in einem Witz.
-10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel), Fabrik (im Dunkeln: „Es bleibt zu.“ – „Danke.“), Kamin (im Halbdunkel: „Wer hätte mir geglaubt?“ – „Wir.“).
+10. **Jede Kugel hat einen stillen Moment** ohne Pointe davor oder danach: König („niemand nach Hause“), Schneemann („nur bis März“), Tante (für zwei gedeckt), Speisekarte („Gans“), Anwalt („Alles wird gut“ und ein einzelner Krümel), Fabrik (im Dunkeln: „Es bleibt zu.“ – „Danke.“), Kamin (im Halbdunkel: „Wer hätte mir geglaubt?“ – „Wir.“), Schlittenfahrt (Tee bei der Tante: „Heute bleibt keine Tasse übrig.“).
 
 Regeln 9 und 10 gehen auf die Rückmeldung des Nutzers vom 25. Dezember 2026 zurück: Der Humor kam zu häufig.
 
@@ -50,5 +50,12 @@ Jede Sprache bekommt einen eigenen Witz an derselben Stelle, keine Übersetzung.
 | Klappe voller Butter | die Klappe halten | get in a flap | تقفله: Tür schließen / Mund schließen |
 | Ohr des Wachtmeisters | Klappe zu | open and shut case | الحيطان ليها ودان (Wände haben Ohren) |
 | Gudrun als Fußboden | am Boden sein | rather low | نفسيتي في الأرض (Stimmung am Boden) |
+| Wachtmeister im Dienst | Führerscheine ziehen, abschleppen | pull people over / tow the line | باسحب رخص (ziehe Führerscheine ein) / تتسحب |
+| Hand des Wachtmeisters | Dachschaden | on the house | سطحية: oberflächlich / vom Dach |
+| Sack aus dem Kamin | wie geschmiert (Butter) | smooth as butter | زي الشعرة من العجينة, hier „aus der Butter“ |
+| Geradeaus fahren | Dienstweg | straightforward | دغري: geradeaus / ehrlich |
+| Auf dem Band | befördert | carried away | حسن السير (والسلوك): Band / gute Führung |
+| Leeres Geschenk für den Schichtleiter | Feierabend | evening off | وقت فاضي: freie Zeit, wörtlich „leer“ |
+| Zuckerguss vor der Kanzlei | Mandantenbindung | stick around | الزبون يلزق (der Kunde klebt) |
 
-Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, سقطت, نلوّنه, وردية / وردي, فيها لمس, طري, ماسك نفسي, دراسة جامدة, سمن على عسل, تقفله, نفسيتي في الأرض, der Name الأستاذ فتفوت und die Anrede der Tante.
+Die arabischen Fassungen sind noch nicht muttersprachlich geprüft. Vor einer Veröffentlichung besonders prüfen: بارك, ميّة ميّة, شاهد ملك, سطو / سطح, بسبوسة, شربتوها, سقطت, نلوّنه, وردية / وردي, فيها لمس, طري, ماسك نفسي, دراسة جامدة, سمن على عسل, تقفله, نفسيتي في الأرض, باسحب رخص, مابتجرّش, سطحية, دغري, حسن السير, وقت فاضي, كشّاف, الأولوية, لُقطة, زي الشعرة من السمنة, der Name الأستاذ فتفوت und die Anrede der Tante.

@@ -1,6 +1,7 @@
 // Reine Spiellogik: step(state, action) -> {s, say, fx}. Keine Darstellung, keine Zufallswerte.
 import { PARTS, trace } from './chain.js';
-export const VERSION = 5;
+import * as V from './slide.js';
+export const VERSION = 6;
 export const QUESTIONS = ['where', 'saw', 'said'];
 export const PROOF = { where: 'tracks', saw: 'king', said: 'file' }; // widerlegt die jeweilige Behauptung
 export const DUEL = ['hard', 'jumper', 'hard', 'married', 'jumper', 'married'];
@@ -8,7 +9,7 @@ export const REMARKS = ['hard', 'jumper', 'married'];
 export const TWISTS = { hard2: 'hard', jumper2: 'jumper' };
 export const FLOPS = ['um', 'xmas'];
 export const BOARD = ['tracks', 'file', 'king', 'statement', 'map']; // steht im Finale zur Wahl
-export const EVIDENCE = [...BOARD, 'slip', 'witness'];
+export const EVIDENCE = [...BOARD, 'slip', 'witness', 'print'];
 export const CASE = ['tracks', 'statement', 'map']; // passen nur auf die Täterin
 export const CLUES = ['tracks', 'file', 'king'];
 // Kanzlei: acht Schubladen in Bildreihenfolge, oben vier, unten vier. Zwei der drei Antworten sind gelogen.
@@ -20,6 +21,7 @@ export const FIXES = ['bandage', 'snow', 'icing', 'wax'];
 // Kamin: Klappen oben links, oben rechts, unten links, unten rechts; wohin sie führen, verrät nur, was davor liegt
 export const FLAPS = ['snow', 'square', 'aunt', 'office'], PILE = ['steps', 'shake', 'away', 'fall']; // PILE: so liegen die vier Bildsteine unten
 export const NIGHT = ['shake', 'fall', 'steps', 'away']; // so war es: alles wackelt, der Stern fällt, sie kommt zu Fuß, sie fliegt
+const PASSED = { foreman: 1, lawyer: 2, aunt: 3, snowman: 4, king: 5, camel: 5 }; // ab diesem Ziel reden sie anders
 export const slip = (order) => order.findIndex((k, i) => k !== NIGHT[i]); // erster falscher Stein, -1 wenn alles stimmt
 export const SPOTS = {
   square: ['tracks', 'moon', 'ice', 'oven', 'king', 'camel', 'snowman', 'santa', 'tree', 'door', 'rentier'],
@@ -29,12 +31,16 @@ export const SPOTS = {
   room: ['lawyer', 'drawers', 'diploma', 'santa', 'rentier'], // nach dem Abheben des Dachs
   factory: ['board', 'parcels', 'foreman', 'santa', 'switch', 'rentier'],
   chimney: ['santa', 'fire', 'sleigh', 'rentier'], // voller Ruß
+  ride: ['sign', 'chimney', 'santa', 'rentier'], // auf dem Dach
+  valley: ['foreman', 'lawyer', 'aunt', 'snowman', 'king', 'camel', 'oven', 'tree', 'santa', 'rentier'], // im vereisten Tal
   shaft: ['f0', 'f1', 'f2', 'f3', 'santa', 'fire', 'sleigh', 'rentier'], // nachdem der Ruß gefallen ist
 };
-export const HIDDEN = ['square', 'snow', 'aunt', 'office', 'factory', 'chimney']; // hier steht Gudrun verkleidet
-const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'end'];
+export const HIDDEN = ['square', 'snow', 'aunt', 'office', 'factory', 'chimney', 'ride']; // hier steht Gudrun verkleidet
+const SCENES = ['title', 'square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride', 'end'];
 export const inside = (s) => s.office.roof === 2;
-export const spotsOf = (s) => SPOTS[s.scene === 'office' && inside(s) ? 'room' : s.scene === 'chimney' && s.chimney.at ? 'shaft' : s.scene];
+export const rolling = (s) => s.ride.at === 3; // der Schlitten ist unterwegs
+export const BUMPS = ['edge', 'foreman', 'lawyer', 'aunt', 'oven', 'hut', 'lot', 'tree', 'house', 'snowman', 'king', 'camel', 'belt', 'man']; // Zwischenfälle, die nur beim ersten Mal kommentiert werden
+export const spotsOf = (s) => SPOTS[s.scene === 'ride' && rolling(s) ? 'valley' : s.scene === 'office' && inside(s) ? 'room' : s.scene === 'chimney' && s.chimney.at ? 'shaft' : s.scene];
 
 export const fresh = () => ({
   v: VERSION, scene: 'title', intro: false, shakes: 0, moon: false, ice: 0,
@@ -45,6 +51,7 @@ export const fresh = () => ({
   office: { roof: 0, dirty: false, asked: [], file: false, dirtyN: 0 }, // roof: 0 fest, 1 lose, 2 abgehoben
   factory: { open: false, set: ['', '', ''], label: false, runs: 0 }, // open: Turm umgefallen, set: Teile auf den Plätzen 1 bis 3, label: richtiges Etikett klebt
   chimney: { at: 0, steps: [] }, // at: 0 voller Ruß, 1 Butter suchen, 2 Butter hart, 3 Butter läuft, 4 Steine ordnen, 5 oben am Rand, 6 draußen; steps: eingesetzte Steine von unten nach oben
+  ride: { at: 0, x: V.START, dir: 's', man: 0, n: 0, seen: [] }, // at: 0 Schild verschneit, 1 Schild frei, 2 Wachtmeister im Geschirr, 3 unterwegs; x: Platz im Tal, dir: Blickrichtung, man: Platz des Schneemanns, n: erreichte Ziele
 });
 
 const list = (a, all) => Array.isArray(a) && a.every((x) => all.includes(x)) && new Set(a).size === a.length;
@@ -57,19 +64,26 @@ export function valid(s) {
     && !!s.duel && bool(s.duel.found) && list(s.duel.known, REMARKS) && int(s.duel.score, 99) && int(s.duel.turn, 1e9)
     && (REMARKS.includes(s.duel.line) || s.duel.line in TWISTS)
     && !!s.office && int(s.office.roof, 2) && bool(s.office.dirty, s.office.file) && list(s.office.asked, TOPICS) && int(s.office.dirtyN, 1e9)
-    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (!['factory', 'chimney', 'end'].includes(s.scene) || (s.office.file && s.evidence.includes('slip')))
+    && (inside(s) || (!s.office.asked.length && !s.office.dirty)) && (!s.office.file || s.office.asked.length === 3) && (!['factory', 'chimney', 'ride', 'end'].includes(s.scene) || (s.office.file && s.evidence.includes('slip')))
     && !!s.factory && bool(s.factory.open, s.factory.label) && int(s.factory.runs, 1e9) && Array.isArray(s.factory.set) && s.factory.set.length === 3 && s.factory.set.every((k) => k === '' || PARTS.includes(k))
-    && (s.factory.open || (s.factory.set.every((k) => !k) && !s.factory.runs)) && (!s.factory.label || (s.factory.open && trace(s.factory.set).why === 'right')) && (!['chimney', 'end'].includes(s.scene) || s.factory.label)
+    && (s.factory.open || (s.factory.set.every((k) => !k) && !s.factory.runs)) && (!s.factory.label || (s.factory.open && trace(s.factory.set).why === 'right')) && (!['chimney', 'ride', 'end'].includes(s.scene) || s.factory.label)
     && !!s.chimney && int(s.chimney.at, 6) && list(s.chimney.steps, NIGHT) && s.chimney.steps.length < 4 && (s.chimney.at === 4 || !s.chimney.steps.length)
-    && (s.scene === 'end') === (s.chimney.at === 6) && (!s.chimney.at || ['chimney', 'end'].includes(s.scene)) && (s.chimney.at >= 5) === s.evidence.includes('witness');
+    && ['ride', 'end'].includes(s.scene) === (s.chimney.at === 6) && (!s.chimney.at || ['chimney', 'ride', 'end'].includes(s.scene)) && (s.chimney.at >= 5) === s.evidence.includes('witness')
+    && !!s.ride && int(s.ride.at, 3) && int(s.ride.x, 35) && V.DIRS.includes(s.ride.dir) && int(s.ride.man, 1) && int(s.ride.n, 6) && list(s.ride.seen, BUMPS) && !V.at(s.ride, s.ride.x)
+    && (s.ride.at === 3 || (s.ride.x === V.START && !s.ride.n && !s.ride.man && !s.ride.seen.length)) && (!s.ride.at || ['ride', 'end'].includes(s.scene)) && (s.scene === 'end') === (s.ride.n === 6) && (s.ride.n >= 4) === s.evidence.includes('print');
 }
 
 // Ältere Spielstände ohne Neustart weiterführen. Unbekanntes bleibt unverändert und fällt bei valid() durch.
-export const migrate = (o) => chimney(factory(office(prototype(o))));
+export const migrate = (o) => ride(chimney(factory(office(prototype(o)))));
+// Fassung 5 endete nach dem Kamin: Wer dort war, steht jetzt auf dem Dach vor dem Schlitten.
+function ride(o) {
+  if (!o || o.v !== 5) return o;
+  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'ride' : o.scene, intro: o.scene === 'end' ? false : o.intro, ride: fresh().ride };
+}
 // Fassung 4 endete nach der Geschenkefabrik: Wer dort war, steht jetzt vor dem Kamin.
 function chimney(o) {
   if (!o || o.v !== 4) return o;
-  return { ...o, v: VERSION, scene: o.scene === 'end' ? 'chimney' : o.scene, intro: o.scene === 'end' ? false : o.intro, chimney: fresh().chimney };
+  return { ...o, v: 5, scene: o.scene === 'end' ? 'chimney' : o.scene, intro: o.scene === 'end' ? false : o.intro, chimney: fresh().chimney };
 }
 // Fassung 3 endete nach der Kanzlei: Wer dort war, steht jetzt in der Geschenkefabrik.
 function factory(o) {
@@ -92,10 +106,10 @@ function prototype(o) {
 }
 
 // Kugelauswahl: Wie weit ist jemand, und wie sieht der Beginn einer schon erreichten Kugel aus?
-export const GLOBES = ['square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney'];
+export const GLOBES = ['square', 'snow', 'aunt', 'finale', 'office', 'factory', 'chimney', 'ride'];
 export function reach(s) {
   const o = s.office, f = s.factory, d = s.duel, i = s.scene === 'end' ? GLOBES.length : GLOBES.indexOf(s.scene); if (i < 0) return -1;
-  const part = { square: () => s.evidence.length * 4 + s.moon + s.ice, snow: () => s.snow.got.length * 2 + s.snow.claim, aunt: () => d.found + d.known.length + d.score + (d.line === 'hard2' ? 10 : d.line === 'jumper2' ? 20 : 0), finale: () => s.proof.length, office: () => o.roof * 10 + o.asked.length + (o.file ? 5 : 0), factory: () => (f.open ? 1 : 0) + (f.label ? 5 : 0), chimney: () => s.chimney.at * 5, end: () => 0 }[s.scene]();
+  const part = { square: () => s.evidence.length * 4 + s.moon + s.ice, snow: () => s.snow.got.length * 2 + s.snow.claim, aunt: () => d.found + d.known.length + d.score + (d.line === 'hard2' ? 10 : d.line === 'jumper2' ? 20 : 0), finale: () => s.proof.length, office: () => o.roof * 10 + o.asked.length + (o.file ? 5 : 0), factory: () => (f.open ? 1 : 0) + (f.label ? 5 : 0), chimney: () => s.chimney.at * 5, ride: () => s.ride.at * 5 + s.ride.n * 10, end: () => 0 }[s.scene]();
   return i * 1000 + part;
 }
 export function enter(scene, far) { // frischer Beginn dieser Kugel, mit allem, was man davor gelöst haben muss
@@ -106,11 +120,12 @@ export function enter(scene, far) { // frischer Beginn dieser Kugel, mit allem, 
   if (n('finale')) s.proof = [...CASE];
   if (n('office')) { s.office = { ...s.office, roof: 2, asked: [...TOPICS], file: true }; s.evidence.push('slip'); }
   if (n('factory')) s.factory = { open: true, set: ['ramp', 'spring', 'belt'], label: true, runs: 1 };
+  if (n('chimney')) { s.chimney = { at: 6, steps: [] }; s.evidence.push('witness'); }
   return s;
 }
 
 // Ab der Kanzlei immer genau ein Verband mehr als in der Kugel davor
-export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, chimney: 3, end: 3 }[s.scene]; return late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
+export const injuries = (s) => { const i = ['square', 'snow', 'aunt', 'finale'].indexOf(s.scene); const late = { office: 1, factory: 2, chimney: 3, ride: 4, end: 4 }[s.scene]; return late ? Math.min(6, 3 + s.shakes) + late : Math.min(6, Math.max(0, i) + s.shakes); };
 export const ready = (s) => CLUES.every((e) => s.evidence.includes(e));
 // -1 bereift, 0 genau richtig, 1 tropft. Wer redet, wird warm und braucht danach weniger Lampe.
 export const temper = (s) => Math.sign(s.snow.lamp + s.snow.warm - 2);
@@ -131,7 +146,7 @@ export function step(state, a) {
   if (a.type === 'start') { if (s.scene === 'title') go('square'); return { s, say, fx }; }
 
   if (a.type === 'intro') {
-    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro', factory: 'fa.intro', chimney: 'ch.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
+    if (!s.intro) { s.intro = true; const k = { square: 'sq.intro', snow: 'sn.intro', aunt: 'au.intro', finale: 'fin.intro', office: inside(s) ? 'of.room' : 'of.intro', factory: 'fa.intro', chimney: 'ch.intro', ride: rolling(s) ? 'va.intro' : 'sl.intro' }[s.scene]; if (k) say.push(k); if (k === 'of.room') s.office.dirty = true; }
     return { s, say, fx };
   }
 
@@ -146,7 +161,7 @@ export function step(state, a) {
       s.snow.warm = 0;
     }
     if (s.shakes <= 3) say.push('sh.' + s.shakes);
-    else if (!say.length && s.shakes % 3 === 0 && !['factory', 'chimney'].includes(s.scene)) say.push('sh.n');
+    else if (!say.length && s.shakes % 3 === 0 && !['factory', 'chimney', 'ride'].includes(s.scene)) say.push('sh.n');
     if (s.shakes === 3) fx.push('letter');
     if (s.scene === 'square' && s.ice < 2) { s.ice++; fx.push('ice'); say.push('sq.slid' + s.ice); }
     if (s.scene === 'aunt' && !s.duel.found) { s.duel.found = true; say.push('au.mapout'); }
@@ -159,8 +174,12 @@ export function step(state, a) {
       else { f.runs++; const t = trace(f.set); say.push('fa.' + t.why + (t.why === 'gap' ? t.stop : '')); f.label = t.why === 'right'; fx.push(f.label ? 'won' : 'lost'); }
     }
     if (s.scene === 'chimney') { // erst fällt der Ruß, dann rutscht der gebutterte Sack heraus, zuletzt der Mann
-      const c = s.chimney; if (c.at === 0) { c.at = 1; say.push('ch.open'); } else if (c.at === 3) { c.at = 4; say.push('ch.slip'); } else if (c.at === 5) { c.at = 6; say.push('ch.out'); go('end'); }
+      const c = s.chimney; if (c.at === 0) { c.at = 1; say.push('ch.open'); } else if (c.at === 3) { c.at = 4; say.push('ch.slip'); } else if (c.at === 5) { c.at = 6; say.push('ch.out'); go('ride'); }
       else if (c.at === 4) { c.steps = []; say.push('ch.again'); } else say.push('ch.stuck');
+    }
+    if (state.scene === 'ride') { // auf dem Dach rutscht der Schnee vom Schild; im Tal zerfällt der Schneemann und schneit auf seinem anderen Platz wieder an
+      const r = s.ride; if (r.at === 0) { r.at = 1; say.push('sl.snow'); } else if (r.at < 3) say.push('sl.again');
+      else if (!V.free(r)) say.push('va.taken'); else { r.man = 1 - r.man; if (!r.seen.includes('man')) { r.seen.push('man'); say.push('va.man'); } }
     }
     return { s, say, fx };
   }
@@ -192,6 +211,12 @@ export function step(state, a) {
       else if (c.at === 1) { if (to === 'office') { c.at = 2; say.push('ch.butter'); fx.push('hit'); } else say.push('ch.look.' + to); }
       else if (c.at === 2) { if (to === 'snow') { c.at = 3; say.push('ch.melt'); fx.push('hit'); } else { say.push('ch.warm.' + to); fx.push('sour'); } }
       else say.push('ch.later');
+    } else if (s.scene === 'ride' && s.intro && spotsOf(s).includes(a.id)) {
+      const r = s.ride;
+      if (r.at === 3) say.push('va.' + a.id + (a.id in PASSED && r.n >= PASSED[a.id] ? '2' : ''));
+      else if (a.id === 'sign' && r.at === 1) { r.at = 2; say.push('sl.tow'); fx.push('hit'); }
+      else if (a.id === 'chimney' && r.at === 2) { r.at = 3; s.intro = false; say.push('sl.sack'); fx.push('goto:ride'); }
+      else say.push('sl.' + a.id + (a.id === 'santa' ? '' : a.id === 'chimney' || !r.at ? '0' : ''));
     }
     return { s, say, fx };
   }
@@ -245,6 +270,16 @@ export function step(state, a) {
     return { s, say, fx };
   }
 
+  // Schlittenfahrt: geradeaus, bis etwas im Weg steht. Wer oder was, wird beim ersten Mal kommentiert.
+  if (a.type === 'drive' && s.scene === 'ride' && rolling(s) && s.intro && V.DIRS.includes(a.d)) {
+    const r = s.ride, t = V.slide(r, a.d), there = V.arrived(r, t), note = (k) => { if (!r.seen.includes(k)) { r.seen.push(k); return true; } return false; };
+    fx.push('drive'); if (r.n >= 1 && t.path.some((x) => V.BELT.includes(x)) && note('belt')) say.push('va.belt');
+    r.x = t.x; r.dir = t.dir;
+    if (there) { r.n++; if (BUMPS.includes(t.hit)) note(t.hit); fx.push('hit'); say.push('va.at.' + V.LEGS[r.n - 1]); if (r.n === 4) find('print'); if (r.n === 6) go('end'); }
+    else if (t.hit !== 'icing' && note(t.hit)) say.push('va.' + t.hit + (t.hit in PASSED && r.n >= PASSED[t.hit] ? '2' : ''));
+    return { s, say, fx };
+  }
+
   if (a.type === 'answer' && s.scene === 'aunt' && s.duel.found && answers(s).includes(a.key)) {
     const d = s.duel, twist = TWISTS[d.line];
     if (twist) {
@@ -281,5 +316,6 @@ export function goal(s) {
   if (s.scene === 'office') { const o = s.office; return !inside(s) ? 'roof' : o.file ? 'arm' : o.asked.length === 3 ? 'drawer' : o.dirty ? 'crumbs' : 'ask'; }
   if (s.scene === 'factory') return !s.factory.open ? 'tower' : s.factory.label ? 'glow' : 'chain';
   if (s.scene === 'chimney') return ['soot', 'butter', 'warm', 'slip', 'bricks', 'plop'][s.chimney.at];
+  if (s.scene === 'ride') return rolling(s) ? 'to.' + V.LEGS[s.ride.n] : ['sign', 'tow', 'sack'][s.ride.at];
   return null;
 }

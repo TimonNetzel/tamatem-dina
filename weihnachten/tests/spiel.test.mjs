@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import * as G from '../src/state.js';
 import * as T from '../src/copy.js';
 import { PARTS, TILES, SLIP, trace, ride } from '../src/chain.js';
+import * as V from '../src/slide.js';
 
 const seen = new Set(), run = (s, ...a) => a.reduce((x, y) => { const r = G.step(x, y); r.say.forEach((k) => seen.add(k)); return r.s; }, s);
 const tap = (id) => ({ type: 'tap', id }), shake = { type: 'shake' }, start = { type: 'start' };
 const begun = () => run(G.fresh(), start, { type: 'intro' });
-const lamp = (level) => ({ type: 'lamp', level }), ask = (q) => ({ type: 'ask', q }), show = (e) => ({ type: 'show', e }), answer = (key) => ({ type: 'answer', key }), prove = (e) => ({ type: 'prove', e }), quiz = (q) => ({ type: 'quiz', q }), open = (d) => ({ type: 'open', d }), part = (i, k) => ({ type: 'part', i, k }), brick = (k) => ({ type: 'brick', k }), fix = (w) => ({ type: 'fix', with: w });
+const lamp = (level) => ({ type: 'lamp', level }), ask = (q) => ({ type: 'ask', q }), show = (e) => ({ type: 'show', e }), answer = (key) => ({ type: 'answer', key }), prove = (e) => ({ type: 'prove', e }), quiz = (q) => ({ type: 'quiz', q }), open = (d) => ({ type: 'open', d }), part = (i, k) => ({ type: 'part', i, k }), brick = (k) => ({ type: 'brick', k }), fix = (w) => ({ type: 'fix', with: w }), drive = (d) => ({ type: 'drive', d }), move = (m) => m === 'x' ? shake : drive(m);
 const toSnow = () => run(begun(), tap('moon'), tap('tracks'), shake, shake, tap('ice'), tap('king'), tap('snowman'), { type: 'intro' });
 const toAunt = () => run(toSnow(), lamp(2), ask('where'), show('tracks'), lamp(1), ask('saw'), show('king'), lamp(2), ask('said'), show('file'), { type: 'intro' });
 const RIGHT = ['ramp', 'spring', 'belt'], BUILDS = ['', ...PARTS].flatMap((a) => ['', ...PARTS].flatMap((b) => ['', ...PARTS].map((c) => [a, b, c])));
@@ -19,9 +20,10 @@ function solve(s) { // ein gezielter Zug Richtung Ende
   if (s.scene === 'office') { const o = s.office; return !G.inside(s) ? run(s, o.roof ? tap('roof') : shake) : o.file ? run(s, fix('icing')) : o.asked.length === 3 ? run(s, open(G.RIGHT)) : run(s, o.dirty ? shake : quiz(G.TOPICS.find((q) => !o.asked.includes(q)))); }
   if (s.scene === 'factory') { const f = s.factory, i = RIGHT.findIndex((k, j) => f.set[j] !== k); return !f.open ? run(s, shake) : f.label ? run(s, tap('switch')) : i >= 0 ? run(s, part(i, RIGHT[i])) : run(s, shake); }
   if (s.scene === 'chimney') { const { at, steps } = s.chimney, bad = steps.findIndex((k, i) => k !== G.NIGHT[i]); return at === 1 ? run(s, tap('f' + G.FLAPS.indexOf('office'))) : at === 2 ? run(s, tap('f' + G.FLAPS.indexOf('snow'))) : at === 4 ? run(s, brick(bad >= 0 ? steps[bad] : G.NIGHT[steps.length])) : run(s, shake); }
+  if (s.scene === 'ride') { const r = s.ride; return r.at === 0 ? run(s, shake) : r.at === 1 ? run(s, tap('sign')) : r.at === 2 ? run(s, tap('chimney')) : run(s, move(V.way(r)[0])); }
   const d = s.duel; return d.found ? run(s, answer(G.TWISTS[d.line] || (d.known.includes(d.line) ? d.line : 'ask'))) : run(s, shake);
 }
-const finish = (s, max = 110) => { let n = 0; while (s.scene !== 'end' && n++ < max) s = solve(s); return [s, n]; };
+const finish = (s, max = 140) => { let n = 0; while (s.scene !== 'end' && n++ < max) s = solve(s); return [s, n]; };
 
 test('Dorfplatz: drei Hinweise in jeder Reihenfolge, danach spricht man den Schneemann selbst an', () => {
   const parts = { t: [tap('moon'), tap('tracks')], i: [shake, shake, tap('ice')], k: [tap('king')] };
@@ -72,7 +74,7 @@ test('Kanzlei: falsche Schubladen und Klebstoffe kosten nichts, Zuckerguss beend
   s = run(s, shake); assert.ok(s.office.file); s = run(s, fix('icing')); assert.equal(s.scene, 'factory'); assert.ok(!s.intro); assert.deepEqual(s.evidence, [...G.BOARD, 'slip']); assert.ok(G.valid(s));
 });
 const toFactory = () => { let s = toRoom(); while (s.scene !== 'factory') s = solve(s); return run(s, { type: 'intro' }); };
-test('Wachtmeister trägt in Kanzlei, Fabrik und Kamin je genau einen Verband mehr als davor', () => { for (let shakes = 0; shakes < 9; shakes++) { const n = (scene) => G.injuries({ scene, shakes }); assert.equal(n('office'), n('finale') + 1); assert.equal(n('factory'), n('office') + 1); assert.equal(n('chimney'), n('factory') + 1); assert.equal(n('end'), n('chimney')); assert.ok(n('end') <= 9); } });
+test('Wachtmeister trägt in Kanzlei, Fabrik, Kamin und Schlittenfahrt je genau einen Verband mehr als davor', () => { for (let shakes = 0; shakes < 9; shakes++) { const n = (scene) => G.injuries({ scene, shakes }); assert.equal(n('office'), n('finale') + 1); assert.equal(n('factory'), n('office') + 1); assert.equal(n('chimney'), n('factory') + 1); assert.equal(n('ride'), n('chimney') + 1); assert.equal(n('end'), n('ride')); assert.ok(n('end') <= 10); } });
 test('Fabrik: Der Turm fällt nur durch Schütteln, vorher lässt sich nichts bauen', () => {
   const s = toFactory(); assert.equal(G.goal(s), 'tower'); assert.deepEqual(run(s, part(0, 'ramp')), s); assert.deepEqual(G.step(s, tap('board')).say, ['fa.board0']);
   const r = G.step(s, shake); assert.deepEqual(r.say.filter((k) => k.startsWith('fa.')), ['fa.open']); assert.ok(r.s.factory.open); assert.equal(r.s.factory.runs, 0); assert.equal(G.goal(r.s), 'chain');
@@ -111,22 +113,58 @@ test('Kamin: Von 24 Reihenfolgen stimmt genau eine, jede andere hat einen Grund 
   assert.equal(right, 1); assert.deepEqual([...why].sort(), ['away', 'fall', 'steps']); const s = run(s0, brick('shake'), brick('fall'), brick('steps')); assert.deepEqual(run(s, brick('fall')).chimney.steps, ['shake'], 'ein Stein kommt mit allem darüber heraus'); assert.deepEqual(run(s, shake).chimney.steps, []);
 });
 test('Kamin: Erst Schütteln sprengt den Schneedeckel, das Paket bleibt zu, der Schluss weist auf den Schlitten', () => {
-  let s = toChimney(5); assert.equal(G.goal(s), 'plop'); for (const id of ['santa', 'f0', 'fire', 'sleigh', 'rentier', 'gudrun']) assert.equal(run(s, tap(id)).chimney.at, 5, id); const r = G.step(s, shake); s = r.s; assert.equal(s.scene, 'end'); assert.ok(r.say.includes('ch.out')); assert.ok(G.valid(s)); assert.deepEqual([...s.evidence].sort(), [...G.EVIDENCE].sort()); assert.match(T.UI.endText[0], /Schlitten.*bleibt zu.*alle Schneekugeln/);
+  let s = toChimney(5); assert.equal(G.goal(s), 'plop'); for (const id of ['santa', 'f0', 'fire', 'sleigh', 'rentier', 'gudrun']) assert.equal(run(s, tap(id)).chimney.at, 5, id); const r = G.step(s, shake); s = r.s; assert.equal(s.scene, 'ride'); assert.ok(!s.intro); assert.equal(G.goal(s), 'sign'); assert.ok(r.say.includes('ch.out')); assert.ok(G.valid(s)); assert.deepEqual([...s.evidence].sort(), G.EVIDENCE.filter((e) => e !== 'print').sort());
+});
+const toRide = (at = 0, n = 0) => { let s = toChimney(5); while (s.scene !== 'ride' || !s.intro || s.ride.at < at || s.ride.n < n) s = solve(s); return s; };
+test('Dach: Erst Schütteln macht das Schild lesbar, erst das Schild bringt den Wachtmeister ins Geschirr, erst dann kommt der Sack', () => {
+  let s = toRide(); assert.equal(G.goal(s), 'sign'); for (const [id, k] of [['sign', 'sl.sign0'], ['chimney', 'sl.chimney0'], ['rentier', 'sl.rentier0'], ['santa', 'sl.santa']]) { const r = G.step(s, tap(id)); assert.deepEqual(r.say, [k]); assert.deepEqual(r.s, s); }
+  for (const a of [drive('e'), drive('s')]) assert.deepEqual(run(s, a), s, 'noch nicht unterwegs');
+  s = run(s, shake); assert.equal(G.goal(s), 'tow'); assert.equal(G.step(s, tap('chimney')).s.ride.at, 1); assert.equal(G.step(s, shake).s.ride.at, 1);
+  s = run(s, tap('sign')); assert.equal(G.goal(s), 'sack'); assert.deepEqual(G.step(s, tap('sign')).say, ['sl.sign']); const r = G.step(s, tap('chimney')); assert.equal(r.s.ride.at, 3); assert.ok(!r.s.intro); assert.ok(r.fx.includes('goto:ride')); assert.ok(G.valid(r.s)); assert.deepEqual(G.step(r.s, { type: 'intro' }).say, ['va.intro']); assert.equal(G.goal(r.s), 'to.factory');
+});
+// Alle Stände des Tals, die man durch Fahren und Schütteln erreichen kann
+const valley = () => { const key = (r) => r.x * 100 + r.man * 10 + r.n, r0 = { x: V.START, man: 0, n: 0 }, all = new Map([[key(r0), r0]]); for (const r of all.values()) if (r.n < 6) for (const m of [...V.DIRS, 'x']) { const t = m === 'x' ? V.swap(r) : V.drive(r, m), q = { x: t.x, man: t.man, n: t.n }; if (!all.has(key(q))) all.set(key(q), q); } return [...all.values()]; };
+test('Tal: Aus jedem erreichbaren Stand führt ein Weg weiter, und kein Schlitten steht je in etwas drin', () => {
+  const all = valley(); let longest = 0; for (const r of all) { assert.equal(V.at(r, r.x), null); if (r.n > 5) continue; const w = V.way(r); assert.ok(w, JSON.stringify(r)); longest = Math.max(longest, w.length);
+    for (const d of V.DIRS) { const s = V.slide(r, d); let p = r.x; s.path.forEach((x, i) => { const [a, b] = V.cellOf(p), [c, e] = V.cellOf(x); assert.deepEqual([c - a, e - b], V.STEP[s.dirs[i]], 'immer ein Feld weiter'); assert.equal(V.at(r, x), null, 'fährt durch nichts hindurch'); p = x; }); assert.equal(p, s.x); assert.ok(s.path.length < 20); assert.equal(new Set(s.path.map((x, i) => x + s.dirs[i])).size, s.path.length, 'dreht keine Kreise'); } }
+  console.log(`# ${all.length} Stände im Tal, längster Weg zum nächsten Ziel ${longest} Züge`); assert.ok(longest <= 9);
+});
+test('Tal: Band, Schütteln, Zuckerguss und Kamel werden alle gebraucht', () => {
+  const can = (from, goal, rule) => { const seen = new Set(), open = [from]; for (const r of open) { if (goal(r)) return true; for (const m of [...V.DIRS, 'x']) { const t = rule(r, m); if (!t) continue; const k = t.x * 10 + t.man; if (!seen.has(k)) { seen.add(k); open.push(t); } } } return false; }, go = (r, m) => m === 'x' ? V.swap(r) : { ...r, x: V.slide(r, m).x };
+  const starts = (n) => valley().filter((r) => r.n === n); assert.ok([0, 1].every((man) => !can({ x: V.STOPS[0], man, n: 0 }, (q) => q.x === V.STOPS[1], go)), 'ohne Band kommt niemand zur Kanzlei');
+  assert.ok(!can({ x: V.STOPS[0], man: 0, n: 1 }, (q) => q.x === V.STOPS[1], (q, m) => m === 'x' ? null : go(q, m)), 'ohne Schütteln steht der Schneemann im Weg'); assert.ok(starts(4).every((r) => !can(r, (q) => q.x === V.STOPS[5], go)), 'das Kamel versperrt den Weg zum Baum');
+});
+test('Tal: sechs Stationen in fester Reihenfolge, jede mit eigenem Gespräch, der Abdruck kommt vom Schneemann', () => {
+  let s = toRide(3); const legs = [], moves = []; while (s.scene === 'ride') { const w = V.way(s.ride); for (const m of w) { const r = G.step(s, move(m)); moves.push(m); assert.equal(r.fx.includes('drive'), m !== 'x'); const at = r.say.find((k) => k.startsWith('va.at.')); if (at) legs.push(at.slice(6)); s = r.s; assert.ok(G.valid(JSON.parse(JSON.stringify(s)))); assert.equal(s.evidence.includes('print'), s.ride.n >= 4); } }
+  assert.deepEqual(legs, V.LEGS); assert.equal(moves.join(''), 'swnwexnesnwsxnxnewse'); assert.equal(s.scene, 'end'); assert.deepEqual([...s.evidence].sort(), [...G.EVIDENCE].sort()); assert.equal(s.evidence.length, 8); assert.match(T.UI.endText[0], /Baum.*bleibt zu.*Acht Haken.*Von draußen/);
+  for (const g of V.LEGS) { assert.ok(T.HINTS['to.' + g][2].every((x) => x.includes('{way}')), g); assert.ok(T.UI['g_to.' + g]); }
+});
+test('Tal: Wer im Weg steht, sagt es genau einmal, vor und nach seinem Ziel anders, und Fahren kostet nichts', () => {
+  let s = toRide(3); s = run(s, drive('w')); const x0 = s.ride.x; let r = G.step(s, drive('s')); assert.deepEqual(r.say, ['va.snowman']); assert.equal(r.s.ride.x, x0); r = G.step(r.s, drive('s')); assert.deepEqual(r.say, []); assert.equal(r.s.ride.n, 0);
+  r = G.step(s, shake); assert.ok(r.say.includes('va.man')); assert.equal(r.s.ride.man, 1); assert.deepEqual(G.step(r.s, shake).say.filter((k) => k.startsWith('va.')), []); for (const id of ['foreman', 'lawyer', 'aunt', 'snowman', 'king', 'camel']) assert.deepEqual(G.step(s, tap(id)).say, ['va.' + id]);
+  s = toRide(3, 5); for (const id of ['foreman', 'lawyer', 'aunt', 'snowman', 'king', 'camel']) assert.deepEqual(G.step(s, tap(id)).say, ['va.' + id + '2']);
+  for (const m of [0, 1]) { const q = structuredClone(s); q.ride.man = m; q.ride.x = V.MEN[1 - m]; const z = G.step(q, shake); assert.equal(z.s.ride.man, m, 'er schneit niemandem auf den Kopf'); assert.ok(z.say.includes('va.taken')); }
+});
+test('Spielstände der fünften Fassung laufen weiter, vom Ende aus auf dem Dach vor dem Schlitten', () => {
+  const v5 = (s) => { const { ride, ...o } = structuredClone(s); return { ...o, v: 5 }; }; let s = begun(), n = 0;
+  while (s.scene !== 'ride') { const m = G.migrate(v5(s)); assert.ok(G.valid(m)); assert.deepEqual(m, s); s = solve(s); n++; }
+  const old = { ...v5(s), scene: 'end', intro: false, gudrun: ['square', 'chimney'] }, m = G.migrate(JSON.parse(JSON.stringify(old))); assert.ok(n > 40); assert.ok(G.valid(m)); assert.equal(m.scene, 'ride'); assert.equal(m.shakes, old.shakes); assert.deepEqual(m.evidence, old.evidence); assert.deepEqual(m.gudrun, old.gudrun); assert.deepEqual(m.chimney, old.chimney);
+  assert.deepEqual(G.step(m, { type: 'intro' }).say, ['sl.intro']); assert.equal(finish(m)[0].scene, 'end');
 });
 test('Spielstände der vierten Fassung laufen weiter, vom Ende aus im Kamin', () => {
-  const v4 = (s) => { const { chimney, ...o } = structuredClone(s); return { ...o, v: 4 }; }; let s = begun(), n = 0;
+  const v4 = (s) => { const { chimney, ride, ...o } = structuredClone(s); return { ...o, v: 4 }; }; let s = begun(), n = 0;
   while (s.scene !== 'chimney') { const m = G.migrate(v4(s)); assert.ok(G.valid(m)); assert.deepEqual(m, s); s = solve(s); n++; }
   const old = { ...v4(s), scene: 'end', intro: false, gudrun: ['square', 'factory'] }, m = G.migrate(JSON.parse(JSON.stringify(old))); assert.ok(n > 30); assert.ok(G.valid(m)); assert.equal(m.scene, 'chimney'); assert.equal(m.shakes, old.shakes); assert.deepEqual(m.evidence, old.evidence); assert.deepEqual(m.gudrun, old.gudrun); assert.deepEqual(m.factory, old.factory);
   assert.deepEqual(G.step(m, { type: 'intro' }).say, ['ch.intro']); assert.equal(finish(m)[0].scene, 'end');
 });
 test('Spielstände der dritten Fassung laufen weiter, vom Ende aus in der Geschenkefabrik', () => {
-  const v3 = (s) => { const { factory, chimney, ...o } = structuredClone(s); return { ...o, v: 3 }; }; let s = begun(), n = 0;
+  const v3 = (s) => { const { factory, chimney, ride, ...o } = structuredClone(s); return { ...o, v: 3 }; }; let s = begun(), n = 0;
   while (s.scene !== 'factory') { const m = G.migrate(v3(s)); assert.ok(G.valid(m)); assert.deepEqual(m, s); s = solve(s); n++; }
   const old = { ...v3(s), scene: 'end', intro: false, gudrun: ['square', 'office'] }, m = G.migrate(JSON.parse(JSON.stringify(old))); assert.ok(n > 25); assert.ok(G.valid(m)); assert.equal(m.scene, 'factory'); assert.equal(m.shakes, old.shakes); assert.deepEqual(m.evidence, old.evidence); assert.deepEqual(m.gudrun, old.gudrun);
   assert.deepEqual(G.step(m, { type: 'intro' }).say, ['fa.intro']); assert.equal(finish(m)[0].scene, 'end');
 });
 test('Spielstände der zweiten Fassung laufen weiter, auch vom bisherigen Ende aus', () => {
-  const v2 = (s) => { const { office, factory, chimney, ...o } = structuredClone(s); return { ...o, v: 2 }; }; let s = begun(), n = 0;
+  const v2 = (s) => { const { office, factory, chimney, ride, ...o } = structuredClone(s); return { ...o, v: 2 }; }; let s = begun(), n = 0;
   while (s.scene !== 'office') { const m = G.migrate(v2(s)); assert.ok(G.valid(m)); assert.deepEqual(m, s); s = solve(s); n++; }
   const old = { ...v2(s), scene: 'end', intro: false, gudrun: ['square', 'snow', 'aunt'] }, m = G.migrate(JSON.parse(JSON.stringify(old))); assert.ok(n > 15); assert.ok(G.valid(m)); assert.equal(m.scene, 'office'); assert.equal(m.shakes, old.shakes); assert.deepEqual(m.evidence, G.BOARD); assert.deepEqual(m.gudrun, old.gudrun);
   assert.deepEqual(G.step(m, { type: 'intro' }).say, ['of.intro']); assert.equal(finish(m)[0].scene, 'end');
@@ -134,9 +172,9 @@ test('Spielstände der zweiten Fassung laufen weiter, auch vom bisherigen Ende a
 test('Zufälliges Spiel: jeder erreichte Stand ist gültig, jede Ausgabe hat Text, kein Stand ist unlösbar', () => {
   seen.clear(); let seed = 7; const rnd = (n) => Math.floor((seed = (seed * 16807) % 2147483647) / 2147483647 * n);
   for (let g = 0; g < 1200; g++) {
-    let s = run(G.fresh(), start, { type: 'intro' }); for (let i = rnd(68); i > 0 && s.scene !== 'end'; i--) s = solve(s);
+    let s = run(G.fresh(), start, { type: 'intro' }); for (let i = rnd(92); i > 0 && s.scene !== 'end'; i--) s = solve(s);
     for (let i = 0, m = rnd(320); i < m && s.scene !== 'end'; i++) {
-      const spots = [...(G.spotsOf(s) || []), 'gudrun'], all = [tap(spots[rnd(spots.length)]), lamp(rnd(4)), ask(G.QUESTIONS[rnd(3)]), show(G.CLUES[rnd(3)]), answer(G.answers(s)[rnd(G.answers(s).length)]), prove(G.EVIDENCE[rnd(7)]), quiz(G.TOPICS[rnd(3)]), open(rnd(8)), fix(G.FIXES[rnd(4)]), part(rnd(3)), part(rnd(3), PARTS[rnd(3)]), brick(G.PILE[rnd(4)]), brick(G.PILE[rnd(4)]), { type: 'intro' }]; if (rnd(6) === 0) all.push(shake, shake);
+      const spots = [...(G.spotsOf(s) || []), 'gudrun'], all = [tap(spots[rnd(spots.length)]), lamp(rnd(4)), ask(G.QUESTIONS[rnd(3)]), show(G.CLUES[rnd(3)]), answer(G.answers(s)[rnd(G.answers(s).length)]), prove(G.EVIDENCE[rnd(8)]), quiz(G.TOPICS[rnd(3)]), open(rnd(8)), fix(G.FIXES[rnd(4)]), part(rnd(3)), part(rnd(3), PARTS[rnd(3)]), brick(G.PILE[rnd(4)]), brick(G.PILE[rnd(4)]), { type: 'intro' }]; if (s.scene === 'ride') for (let k = 0; k < 6; k++) all.push(drive(V.DIRS[rnd(4)])); if (rnd(6) === 0) all.push(shake, shake);
       const r = G.step(s, all[rnd(all.length)]); s = r.s; for (const id of r.say) { assert.ok(T.LINES[id], id); seen.add(id); } assert.ok(G.valid(JSON.parse(JSON.stringify(s)))); if (G.goal(s)) assert.ok(T.HINTS[G.goal(s)].length === 3, G.goal(s));
     }
     assert.equal(finish(s)[0].scene, 'end', 'Partie ' + g);
@@ -154,12 +192,12 @@ test('Spielstände des ersten Prototyps laufen ohne Neustart weiter', () => {
 });
 test('Kugelauswahl: jede Kugel beginnt gültig und ist lösbar, der weiteste Stand wächst beim Spielen nie rückwärts', () => {
   let s = begun(), n = 0, r = G.reach(s); assert.equal(G.reach(G.fresh()), -1);
-  while (s.scene !== 'end' && n++ < 120) { s = solve(s); assert.ok(G.reach(s) >= r, `${s.scene} ${r} -> ${G.reach(s)}`); r = G.reach(s); }
-  s.gudrun = ['square', 'factory']; for (const [i, k] of G.GLOBES.entries()) { const e = G.enter(k, s); assert.ok(G.valid(JSON.parse(JSON.stringify(e))), k); assert.equal(e.scene, k); assert.ok(!e.intro); assert.ok(G.reach(e) >= i * 1000 && G.reach(e) < (i + 1) * 1000); assert.deepEqual(e.gudrun, s.gudrun); assert.ok(e.evidence.every((x) => G.EVIDENCE.includes(x))); assert.equal(finish(e, 120)[0].scene, 'end', k); assert.ok(T.UI['p_' + k]); }
+  while (s.scene !== 'end' && n++ < 150) { s = solve(s); assert.ok(G.reach(s) >= r, `${s.scene} ${r} -> ${G.reach(s)}`); r = G.reach(s); }
+  s.gudrun = ['square', 'factory']; for (const [i, k] of G.GLOBES.entries()) { const e = G.enter(k, s); assert.ok(G.valid(JSON.parse(JSON.stringify(e))), k); assert.equal(e.scene, k); assert.ok(!e.intro); assert.ok(G.reach(e) >= i * 1000 && G.reach(e) < (i + 1) * 1000); assert.deepEqual(e.gudrun, s.gudrun); assert.ok(e.evidence.every((x) => G.EVIDENCE.includes(x))); assert.equal(finish(e, 150)[0].scene, 'end', k); assert.ok(T.UI['p_' + k]); }
   assert.deepEqual(s.gudrun, ['square', 'factory']);
 });
 test('Beschädigte Spielstände werden abgelehnt', () => {
-  for (const x of [null, {}, { ...G.fresh(), v: 6 }, { ...G.fresh(), chimney: null }, { ...G.fresh(), chimney: { at: 1, steps: [] } }, { ...G.fresh(), scene: 'chimney' }, { ...toChimney(4), chimney: { at: 4, steps: ['shake', 'shake'] } }, { ...toChimney(4), chimney: { at: 4, steps: ['ruß'] } }, { ...toChimney(4), chimney: { at: 7, steps: [] } }, { ...toChimney(5), evidence: G.BOARD }, { ...toChimney(5), scene: 'end' }, { ...G.fresh(), factory: null }, { ...G.fresh(), scene: 'factory' }, { ...G.fresh(), factory: { ...G.fresh().factory, label: true } }, { ...G.fresh(), factory: { ...G.fresh().factory, set: ['ramp', '', ''] } }, { ...G.fresh(), factory: { ...G.fresh().factory, open: true, set: ['rad', '', ''] } }, { ...G.fresh(), scene: 'end' }, { ...G.fresh(), office: null }, { ...G.fresh(), office: { ...G.fresh().office, file: true } }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
+  for (const x of [null, {}, { ...G.fresh(), v: 7 }, { ...G.fresh(), ride: null }, { ...G.fresh(), scene: 'ride' }, { ...G.fresh(), ride: { ...G.fresh().ride, at: 1 } }, ...[{ x: 36 }, { x: 6 }, { dir: 'q' }, { man: 2 }, { man: 1, x: 34 }, { n: 7 }, { n: 6 }, { n: 4 }, { seen: ['maus'] }, { seen: ['king', 'king'] }, { at: 2, x: 4 }].map((o) => { const s = toRide(3); return { ...s, ride: { ...s.ride, ...o } }; }), { ...G.fresh(), chimney: null }, { ...G.fresh(), chimney: { at: 1, steps: [] } }, { ...G.fresh(), scene: 'chimney' }, { ...toChimney(4), chimney: { at: 4, steps: ['shake', 'shake'] } }, { ...toChimney(4), chimney: { at: 4, steps: ['ruß'] } }, { ...toChimney(4), chimney: { at: 7, steps: [] } }, { ...toChimney(5), evidence: G.BOARD }, { ...toChimney(5), scene: 'end' }, { ...G.fresh(), factory: null }, { ...G.fresh(), scene: 'factory' }, { ...G.fresh(), factory: { ...G.fresh().factory, label: true } }, { ...G.fresh(), factory: { ...G.fresh().factory, set: ['ramp', '', ''] } }, { ...G.fresh(), factory: { ...G.fresh().factory, open: true, set: ['rad', '', ''] } }, { ...G.fresh(), scene: 'end' }, { ...G.fresh(), office: null }, { ...G.fresh(), office: { ...G.fresh().office, file: true } }, { ...G.fresh(), scene: 'x' }, { ...G.fresh(), evidence: ['a'] }, { ...G.fresh(), snow: { lamp: 9 } }]) assert.ok(!G.valid(x));
 });
 test('Alle Texte liegen in drei Sprachen vor, Arabisch in arabischer Schrift', () => {
   const ar = /[\u0600-\u06ff]/, tri = (a, k) => { assert.equal(a.length, 3, k); a.forEach((t) => assert.ok(typeof t === 'string' && t.trim(), k)); if (a[2] !== '…' && (T.LANGS.includes('ar') || !['dina', 'tam'].includes(k))) assert.match(a[2], ar, k); }; // Namen einer rein deutschen Besetzung brauchen keine arabische Form

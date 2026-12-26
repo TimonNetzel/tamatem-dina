@@ -156,3 +156,14 @@ Neue Einträge sollen eine echte Entscheidung erklären. Routineänderungen geh�
 - Neue Erkenntnis: Der Stern fiel bei einem Beben vom Baum und lag schon im Schnee. Die Gans hat ihn gefunden, nicht gestohlen. Wer in dieser Nacht geschüttelt hat, bleibt absichtlich offen für das Finale.
 - Den Schlussakkord gibt wieder das Schütteln: Der Schneedeckel springt ab. Erst danach heißt der Mann im Kamin in den Dialogen „Weihnachtsmann“.
 - Spielstandfassung 5: Ein Ende der Fassung 4 beginnt im Kamin, Beweise und Zähler bleiben.
+
+## 26. Dezember 2026 · Weihnachtsspiel, Schlittenfahrt
+
+- Nutzerfestlegung: Der Wachtmeister zieht den Schlitten; der Stern zeigt den Weg und das Paket bleibt zu; jeder frühere Ort zählt; Sack und Tee werden eingelöst; ein Hinweis auf das Beben, die Auflösung erst im Finale; das Ende weist auf die Beweise am Baum.
+- Der Wachtmeister bleibt „Rentner“. Er zieht nicht als Rentier, sondern schleppt im Dienst einen Falschparker ab. Das löst den Wortwitz über seinen Beruf, nicht über sein Alter.
+- Rätselart: Rutschen auf Eis bis zum nächsten Hindernis. Sie ist neu im Spiel, vollständig am Bild ablesbar, ohne Zeitdruck und ohne Sackgasse. Alle früheren Orte sind Teil der Regel: Band, Zuckerguss, Kamel und Schneemann verändern, wo der Schlitten hält.
+- Das Feld wurde so gewählt, dass Band, Schütteln und das Kamel nachweislich gebraucht werden; ein erster Entwurf ließ sich ohne Band lösen und wurde ersetzt.
+- Ein Tal mit kleinen Häusern statt fünf umgebauter Kugeln: So bleibt der ganze Weg auf einen Blick lesbar, auch bei 320 px.
+- Der dritte Tipp nennt den kürzesten Weg vom jetzigen Platz aus, weil es keine feste Lösung gibt.
+- Neuer Beweis „Fingerabdruck“ auf dem Himmel der Schneekugel: Geschüttelt wurde von draußen. Wer es war, bleibt offen.
+- Spielstandfassung 6: Ein Ende der Fassung 5 beginnt auf dem Dach, Beweise und Zähler bleiben.

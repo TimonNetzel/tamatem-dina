@@ -6,6 +6,7 @@ import { build } from './scenes.js';
 import * as G from './state.js';
 import * as T from './copy.js';
 import * as snd from './audio.js';
+import { DIRS, way } from './slide.js';
 import { moveAll, tumbleAll, around, standing } from './nav.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,8 +45,11 @@ void main(){ vec3 N = normalize(n); float f = 1.-max(dot(N, normalize(v)),0.); f
 float w = win(N.xy, vec2(-.6,.56), vec2(.1,.13))*.62 + win(N.xy, vec2(.66,-.42), vec2(.05,.09))*.22;
 vec3 c = mix(vec3(.78,.9,1.), vec3(1.), w); gl_FragColor = vec4(c, clamp(rim*.62 + w + .025, 0., .9)); }` }));
 glass.position.y = CY; glass.renderOrder = 10; globe.add(glass);
-const back = new THREE.Mesh(new THREE.SphereGeometry(R * 0.998, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color(0x2b4d86) }, b: { value: new THREE.Color(0xa9c6ea) }, k: { value: 1 } },
-  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 p; uniform vec3 a; uniform vec3 b; uniform float k; void main(){ gl_FragColor = vec4(mix(b,a,smoothstep(-1.6,3.4,p.y))*k,1.); \n#include <colorspace_fragment>\n }' }));
+const back = new THREE.Mesh(new THREE.SphereGeometry(R * 0.998, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color(0x2b4d86) }, b: { value: new THREE.Color(0xa9c6ea) }, k: { value: 1 }, mark: { value: 0 } },
+  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 p; uniform vec3 a; uniform vec3 b; uniform float k; uniform float mark;
+void main(){ vec3 c = mix(b,a,smoothstep(-1.6,3.4,p.y))*k; vec3 d = normalize(p); vec2 q = vec2(d.x*.96+d.y*.28, d.y*.96-d.x*.28-.42)/vec2(.17,.235); float r = length(q);
+if (d.z < 0. && r < 1.) { vec2 w = q-vec2(.05,-.12); w.x += .16*sin(w.y*3.1); w.y += .1*sin(q.x*4.); float e = length(w*vec2(1.25,.9))*8.5 + .35*atan(w.x,w.y), s = smoothstep(.12,.5,abs(fract(e)-.5)*2.-.12); s *= smoothstep(1.,.72,r)*(.75+.25*sin(q.x*9.+q.y*5.)); c = mix(c, vec3(.93,.97,1.), s*mark); }
+gl_FragColor = vec4(c,1.); \n#include <colorspace_fragment>\n }` }));
 back.position.y = CY; back.renderOrder = -1; globe.add(back);
 const ground = new Part().lathe([[3.2, -0.55], [3.42, -0.3], [3.5, -0.03], [3.35, 0.02], [2.8, 0.0], [1.6, 0.0], [0.001, 0.0]], '#eef4ff', [0, 0, 0], [0, 0, 0], 56).mesh({ outline: false }); ground.castShadow = false; globe.add(ground);
 const base = new Part().lathe([[3.96, -1.6], [4.02, -1.42], [3.95, -1.25], [3.62, -0.75], [3.5, -0.5], [3.6, -0.42], [3.58, -0.26], [3.42, -0.2]], '#6b3a1e', [0, 0, 0], [0, 0, 0], 64).add(new THREE.TorusGeometry(3.6, 0.075, 10, 96), '#e0ac3a', [0, -0.34, 0], [Math.PI / 2, 0, 0]).add(new THREE.TorusGeometry(4.03, 0.06, 10, 96), '#e0ac3a', [0, -1.42, 0], [Math.PI / 2, 0, 0]).mesh(); base.castShadow = false; globe.add(base);
@@ -73,7 +77,7 @@ function snow(dt) {
   flakes.geometry.attributes.position.needsUpdate = true;
 }
 
-const STAGE = { title: 'square', end: 'chimney' }, stageOf = (s) => STAGE[s] || s;
+const STAGE = { title: 'square', end: 'valley' }, stageOf = (s) => s === 'ride' && G.rolling(state) ? 'valley' : STAGE[s] || s;
 let S = null, stageKey = '';
 const rnd = Math.random;
 function dispose(o) { o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
@@ -81,7 +85,7 @@ function setStage(key) {
   if (key === stageKey) return; if (S) { inside.remove(S.root); dispose(S.root); }
   S = build[key](); S.go = go; S.travel = travel; S.cue = (n) => snd.sfx(n); stageKey = key; inside.add(S.root); S.sync(state); S.snap(); setPlate(); injuries();
 }
-function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square', office: 'p_office', factory: 'p_factory', chimney: 'p_chimney' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
+function setPlate() { const k = { square: 'p_square', snow: 'p_snow', aunt: 'p_aunt', finale: 'p_square', office: 'p_office', factory: 'p_factory', chimney: 'p_chimney', ride: 'p_ride', valley: 'p_ride' }[stageKey]; if (plate.material.map) plate.material.map.dispose(); plate.material.map = textTexture(ui(k), { w: 1024, h: 190, font: '104px Lalezar, sans-serif', color: '#4a2a10', bg: '#ecbf55', rtl: lang === 'ar' }); plate.material.needsUpdate = true; plate2.material = plate.material; }
 const injuries = () => S.actors.rentier?.setInjuries(G.injuries(state));
 
 /* ---------- Kamera ---------- */
@@ -112,8 +116,8 @@ let verdict = null; // Klang erst, wenn die Kugel angekommen ist
 function act(action, opt = {}) {
   if (busy || (line && action.type !== 'intro')) return; snd.init();
   const before = state, r = G.step(state, action); state = r.s; if (action.type !== 'intro' || r.say.length) save();
-  const climb = r.fx.some((f) => f.startsWith('try')); // Aufstieg im Kamin: Klang und Text erst, wenn er oben ist oder abrutscht
-  for (const f of r.fx) { const [n, v] = f.split(':'); if (n === 'goto') gotoAfter = v; if (n === 'shake') doShake(); if (n === 'try') busy = S.try(v.split(',')); if (climb && (n === 'sour' || n === 'hit')) { verdict = n; continue; } if (n === 'sour') { snd.sfx('sour'); snd.sfx('crack'); } if (n === 'hit') snd.sfx('hit'); if (n === 'set') snd.sfx('set'); if (n === 'won' || n === 'lost') verdict = n === 'won' ? 'hit' : 'sour'; if (n === 'sneak') { stage('sneak'); snd.sfx('hop'); } if (n === 'lamp') snd.sfx('lamp'); if (n === 'letter') queue.push(['letter']); if (n === 'evidence') freshEvidence = v; }
+  const climb = r.fx.some((f) => f === 'drive' || f.startsWith('try')); // Aufstieg im Kamin und Schlittenfahrt: Klang und Text erst, wenn alle angekommen sind
+  for (const f of r.fx) { const [n, v] = f.split(':'); if (n === 'goto') gotoAfter = v; if (n === 'shake') doShake(); if (n === 'try') busy = S.try(v.split(',')); if (n === 'drive') { busy = S.drive(before, action.d); overview(); } if (climb && (n === 'sour' || n === 'hit')) { verdict = n; continue; } if (n === 'sour') { snd.sfx('sour'); snd.sfx('crack'); } if (n === 'hit') snd.sfx('hit'); if (n === 'set') snd.sfx('set'); if (n === 'won' || n === 'lost') verdict = n === 'won' ? 'hit' : 'sour'; if (n === 'sneak') { stage('sneak'); snd.sfx('hop'); } if (n === 'lamp') snd.sfx('lamp'); if (n === 'letter') queue.push(['letter']); if (n === 'evidence') freshEvidence = v; }
   const letter = queue.length ? queue.splice(0) : []; for (const id of r.say) queue.push(...T.LINES[id].map((l) => [...l])); queue.push(...letter); if (r.say.length) { talks = [...talks, r.say].slice(-4); heard = false; saveTalk(); }
   if (r.fx.includes('goto:end')) { gotoAfter = 'end'; }
   if (action.type === 'start') { state = r.s; gotoAfter = null; doShake(); hintLevel = 0; }
@@ -145,21 +149,23 @@ function next() {
   while (l && l[0] === '@') { stage(l[1]); l = queue.shift(); }
   if (l && l[0] === 'letter') { modal = 'letter'; line = null; render(); return; }
   if (!l) { line = null; past = []; if (!heard) { heard = true; saveTalk(); } if (state.scene === 'square' && G.ready(state)) want.yaw = -0.35; // der Schneemann soll im Bild sein
-    if (gotoAfter) { const g = gotoAfter; gotoAfter = null; if (stageOf(g) === stageKey) { want.focus = null; injuries(); render(); } else transition(g); return; } want.focus = null; S.sync(state); if (freshEvidence) { snd.sfx('evidence'); popEvidence(); } render(); afterStage(); return; }
+    if (gotoAfter) { const g = gotoAfter; gotoAfter = null; if (stageOf(g) === stageKey) { overview(); S.sync(state); injuries(); render(); } else transition(g); return; } overview(); S.sync(state); if (freshEvidence) { snd.sfx('evidence'); popEvidence(); } busy = S.rest?.() || 0; render(); if (!busy) afterStage(); return; }
   past.push(l); say(l);
 }
 function say(l) { line = l; const [who] = l, a = actorOf(who); if (a) a.talking = true; focusOn(who, a); snd.speak(who, tr(l.slice(1))); render(); }
 function goBack() { if (!line || rew >= past.length - 1) return; stopTalk(); rew++; say(past[past.length - 1 - rew]); } // zeigt nur den Text noch einmal, Handlung und Entscheidungen bleiben
 const actorOf = (who) => S.actors[T.voice(who)];
 function stopTalk() { for (const a of Object.values(S.actors)) a.talking = false; }
+const overview = () => { want.focus = null; if (S.pitch) want.pitch = S.pitch; if (S.map) want.yaw = 0; }; // zurück zum Blick auf die ganze Kugel
 function focusOn(who, a) {
-  if (S.stare) { want.focus = S.stare.clone(); want.yaw = S.stareYaw ?? 0.1; want.pitch = 0.17; return; } // die Szene gibt den Ausschnitt vor
+  if (S.view) { want.focus = S.view(who, T.voice(who), focusSpot); want.yaw = S.stareYaw; want.pitch = S.stare && S.stare.y > 1 ? 0.02 : S.starePitch; return; }
+  if (S.stare) { want.focus = S.stare.clone(); want.yaw = S.stareYaw ?? 0.1; want.pitch = S.starePitch ?? 0.17; return; } // die Szene gibt den Ausschnitt vor
   let p; const sp = focusSpot; const own = a ? a.root.getWorldPosition(new V3()) : null; if (a && !a.heavy && !a.wall) own.copy(a.home);
   if (sp && (S.movable || sp.id !== 'aunt')) { p = sp.p.clone(); p.y = sp.fy || 0.8 + p.y * 0.25; if (sp.stay) p.lerp(new V3(-0.2, p.y, 1), 0.4); else if (own && own.distanceTo(sp.p) < 2.6) p.lerp(own.setY(p.y), 0.35); } else if (own) p = own.setY(0.95).lerp(new V3(0, 1, 0), 0.35); else p = new V3(0, 1, 0);
   if (S.gone) p.x += 0.75; want.focus = p; if (sp && S.movable && Math.hypot(sp.p.x, sp.p.z) > 0.8) { want.yaw = sp.yaw ?? Math.atan2(sp.p.x, sp.p.z); } else if (!S.movable || !sp) { if (Math.abs(Math.atan2(Math.sin(want.yaw), Math.cos(want.yaw))) > 0.9 && S.walls.length) want.yaw = 0.1; }
   want.pitch = S.movable ? 0.2 : 0.17;
 }
-function stage(n) { S.act(n); if (n === 'leave' && stageKey === 'factory') { snd.sfx('belt'); return; } const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack', door: 'crumb', crumbs: 'crumb', crumb: 'tick', roof: 'roof', enter: 'hop', break: 'crack', mend: 'hit', dark: 'switch', light: 'switch', stuck: 'boing', butter: 'set', melt: 'hop', run: 'puddle', up: 'roof' }[n] || (/^[df]\d$/.test(n) ? 'drawer' : null); if (s) snd.sfx(s); }
+function stage(n) { S.act(n); if (n === 'leave' && stageKey === 'factory') { snd.sfx('belt'); return; } const s = { moon: 'moon', nose: 'drop', puddle: 'puddle', bucket: 'puddle', oath: 'hit', jaw: 'crack', piano: 'piano', shiver: 'lamp', leave: 'hop', mapout: 'drop', stand: 'hop', draft: 'crack', door: 'crumb', crumbs: 'crumb', crumb: 'tick', roof: 'roof', enter: 'hop', break: 'crack', mend: 'hit', dark: 'switch', light: 'switch', stuck: 'boing', butter: 'set', melt: 'hop', run: 'puddle', up: 'roof', harness: 'hop', star: 'ding', gift: 'set', knock: 'ding', dim: 'switch', bright: 'switch', warm: 'puddle', sky: 'sky', king: 'hop', hooks: 'hooks' }[n] || (/^[df]\d$/.test(n) ? 'drawer' : null); if (s) snd.sfx(s); }
 function afterStage() { if (!state.intro && G.SPOTS[state.scene] || state.scene === 'finale') act({ type: 'intro' }); }
 function transition(to) {
   busy = 1.6; swap = { t: 0, to, done: false }; snd.sfx('shake'); energy = 1; want.focus = null; render();
@@ -190,7 +196,7 @@ function render() {
 const bt = (id, text, on, cls = '', aria) => { const b = el('button', cls, text, on); b.id = id; if (aria) b.setAttribute('aria-label', aria); return b; };
 const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function controls(p) {
-  if (state.scene !== 'square' && !(state.scene === 'office' && !G.inside(state))) p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
+  if (state.scene !== 'square' && !(state.scene === 'office' && !G.inside(state)) && !(state.scene === 'ride' && !G.rolling(state))) p.className = 'side'; const proof = (e, on) => { const b = bt('e-' + e, null, on, 'answer proof'), o = el('span', 'orn on'); o.dataset.e = e; b.append(o, el('span', '', tr(T.EVIDENCE_TEXT[e][0]))); return b; };
   const quote = (who, text) => { const q = el('div', 'bubble still'); q.append(el('strong', 'who w-' + who, tr(T.NAMES[who])), el('span', 'txt', tr(text))); return q; };
   if (state.scene === 'aunt' && !state.duel.found) p.append(el('p', 'goal', ui('g_search')));
   else if (state.scene === 'aunt') {
@@ -210,6 +216,7 @@ function controls(p) {
   else if (state.scene === 'office') office(p);
   else if (state.scene === 'factory') factory(p);
   else if (state.scene === 'chimney') chimney(p);
+  else if (state.scene === 'ride') ride(p);
   else p.append(el('p', 'goal', ui(G.ready(state) ? 'g_suspect' : 'g_square')));
   const bar = el('div', 'bar'); bar.dir = 'ltr';
   const l = bt('left', null, () => turn(-1), 'round', ui('left')), r = bt('right', null, () => turn(1), 'round', ui('right')); l.innerHTML = arrow('M15 5l-7 7 7 7'); r.innerHTML = arrow('M9 5l7 7-7 7');
@@ -238,13 +245,21 @@ function chimney(p) {
   const c = state.chimney, k = G.goal(state), g = el('p', 'goal', ui('g_' + k)); g.setAttribute('role', 'status'); p.append(g); if (k !== 'bricks') return;
   const row = el('div', 'slots four'); row.dir = 'ltr'; for (const x of G.PILE) { const i = c.steps.indexOf(x), name = tr(T.BRICK[x]), b = bt('b-' + x, null, () => act({ type: 'brick', k: x }), 'slot' + (i < 0 ? ' none' : ''), `${name}: ${i < 0 ? ui('brick_out') : ui('brick_in') + ' ' + (i + 1)}`); b.innerHTML = `${i < 0 ? '' : `<b>${i + 1}</b>`}<svg viewBox="0 0 40 32" aria-hidden="true">${BRICK[x]}</svg>`; const n = el('span', '', name); n.dir = 'auto'; b.append(n); row.append(b); } p.append(row);
 }
+// Schlittenfahrt: vier Richtungen, immer so, wie man gerade in die Kugel schaut
+const PAD = [['left', 'M15 5l-7 7 7 7M8 12h12'], ['up', 'M5 11l7-7 7 7M12 4v16'], ['down', 'M5 13l7 7 7-7M12 20V4'], ['right', 'M9 5l7 7-7 7M16 12H4']], CLOCK = ['up', 'right', 'down', 'left'];
+const quarter = () => Math.round(want.yaw / (Math.PI / 2)), heading = (k) => DIRS[(((CLOCK.indexOf(k) - quarter()) % 4) + 4) % 4];
+const wayText = () => '\u2066' + (way(state.ride) || []).map((d) => d === 'x' ? `\u2068${ui('shake')}\u2069` : { up: '↑', right: '→', down: '↓', left: '←' }[CLOCK[(((DIRS.indexOf(d) + quarter()) % 4) + 4) % 4]]).join(' ') + '\u2069';
+function ride(p) {
+  const g = el('p', 'goal', ui('g_' + G.goal(state))); g.setAttribute('role', 'status'); p.append(g); if (!G.rolling(state)) return;
+  const row = el('div', 'slots four pad'); row.dir = 'ltr'; for (const [k, d] of PAD) { const b = bt('d-' + k, null, () => act({ type: 'drive', d: heading(k) }), 'slot', ui('d_' + k)); b.innerHTML = arrow(d); row.append(b); } p.append(row);
+}
 function drawModal() {
   const d = $('modal'); if (!modal) { if (d.open) d.close(); return; } const c = $('sheet'); c.replaceChildren(); c.className = 'm-' + modal; // mit Vorsatz, damit Regeln für den Inhalt nicht die Karte treffen
   const close = bt('close', ui('close'), closeModal, 'big');
   if (modal === 'letter') { c.append(el('h2', '', ui('letterTitle')), el('p', 'letter-text', ui('letter')), close); }
   if (modal === 'slip') { c.append(el('h2', '', tr(T.EVIDENCE_TEXT.slip[0]))); const l = el('dl', 'slip'); for (const [k, v] of Object.values(T.SLIP)) l.append(el('dt', '', tr(k)), el('dd', '', tr(v))); c.append(l, close); }
-  if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x)))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
-  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
+  if (modal === 'hint') { const h = T.HINTS[G.goal(state)] || []; c.append(el('h2', '', ui('hint'))); h.slice(0, hintLevel + 1).forEach((x) => c.append(el('p', '', tr(x).replace('{way}', () => wayText())))); if (hintLevel < h.length - 1) c.append(bt('morehint', ui('moreHint'), () => { hintLevel++; drawModal(); $('close').focus(); }, 'soft')); c.append(close); }
+  if (modal === 'look') { c.append(el('h2', '', ui('look'))); const g = el('div', 'spots'); for (const id of G.spotsOf(state) || []) g.append(bt('spot-' + id, tr(state.scene === 'ride' && id === 'santa' ? T.NAMES.santa_free : T.SPOT_NAMES[id]), () => { modal = null; $('modal').close(); tap(id); }, 'chip')); c.append(g, close); }
   if (modal === 'evidence') { c.append(el('h2', '', ui('evidence'))); if (!state.evidence.length) c.append(el('p', '', ui('noEvidence'))); const u = el('ul'); for (const e of state.evidence) { const [n, t] = T.EVIDENCE_TEXT[e], i = el('li'), o = el('span', 'orn on'); o.dataset.e = e; const w = el('div'); w.append(el('strong', '', tr(n)), el('span', '', tr(t))); i.append(o, w); u.append(i); } c.append(u, close); }
   if (modal === 'said') { // im laufenden Gespräch nur, was schon zu sehen war; nach einer Unterbrechung nur das abgebrochene
     if (onClose) close.textContent = ui('resume'); c.append(el('h2', '', ui(onClose ? 'missed' : 'said'))); const text = (ids) => ids.flatMap((id) => T.LINES[id].filter((l) => l[0] !== '@')), groups = (onClose ? talks.slice(-1) : talks).map(text); if (line) groups.splice(-1, 1, past);
@@ -271,12 +286,12 @@ function restart() { reset(G.fresh()); stageKey === 'square' ? (S.sync(state), S
 function home() { inside.remove(S.root); dispose(S.root); stageKey = ''; setStage('square'); }
 $('garland').addEventListener('click', () => { if (busy) return; modal = 'evidence'; render(); });
 $('menu').addEventListener('click', () => { modal = 'menu'; render(); });
-function turn(d) { want.yaw += d * Math.PI / 4; want.focus = null; snd.sfx('tap'); }
+function turn(d) { want.yaw += d * Math.PI / (S.map ? 2 : 4); want.focus = null; snd.sfx('tap'); }
 
 /* ---------- Eingabe ---------- */
 let drag = null; const ray = new THREE.Raycaster(), hit = new THREE.Sphere();
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: want.yaw = view.yaw, pitch: want.pitch, moved: false, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { want.yaw = drag.yaw - dx / Math.min(W, 700) * 4.2; want.pitch = Math.min(0.85, Math.max(0.03, drag.pitch + dy / H * 2.2)); } });
+canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; if (drag.moved) { want.yaw = drag.yaw - dx / Math.min(W, 700) * 4.2; want.pitch = Math.min(S.map ? 1.25 : 0.85, Math.max(0.03, drag.pitch + dy / H * 2.2)); } });
 const up = (e) => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.moved || e.type === 'pointercancel' || modal) return; if (line || busy || !G.SPOTS[state.scene]) return; const id = pick(e.clientX, e.clientY); if (id) tap(id); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 const wallHidden = (w) => w && !w.g.visible;
@@ -284,10 +299,10 @@ function pick(px, py) {
   const b = canvas.getBoundingClientRect(), nd = new THREE.Vector2((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2); ray.setFromCamera(nd, cam); let best = null, bd = 1e9; const o = ray.ray.origin, q = new V3();
   for (const s of S.spots) { if (wallHidden(s.wall)) continue; hit.center.copy(s.p); hit.radius = s.r; const p = ray.ray.intersectSphere(hit, q); if (p) { const d = p.distanceTo(o) + ray.ray.distanceToPoint(s.p) * 1.5; if (d < bd) { bd = d; best = s.id; } } }
   for (const [x, y, z, r] of S.blockers) { hit.center.set(x, y, z); hit.radius = r; const p = ray.ray.intersectSphere(hit, q); if (p && p.distanceTo(o) < bd - 0.6) return best && ['tree', 'door', 'santa', 'moon'].includes(best) ? best : null; }
-  return best;
+  return best || (S.aim ? S.aim(ray.ray) : null);
 }
-function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^d\d$/.test(id) ? { type: 'open', d: +id[1] } : /^s\d$/.test(id) ? { type: 'part', i: +id[1] } : /^b\d$/.test(id) ? { type: 'brick', k: G.PILE[+id[1]] } : { type: 'tap', id }, { spot: sp }); }
-addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && !['next', 'back'].includes(document.activeElement?.id) && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
+function tap(id) { const sp = S.spots.find((s) => s.id === id); snd.init(); snd.sfx('tap'); if (sp?.wall) want.yaw = Math.atan2(sp.wall.n.x, sp.wall.n.z) * 0.6; act(/^m\d$/.test(id) ? { type: 'drive', d: DIRS[+id[1]] } : /^d\d$/.test(id) ? { type: 'open', d: +id[1] } : /^s\d$/.test(id) ? { type: 'part', i: +id[1] } : /^b\d$/.test(id) ? { type: 'brick', k: G.PILE[+id[1]] } : { type: 'tap', id }, { spot: sp }); }
+addEventListener('keydown', (e) => { if (modal || busy) return; if (line && (e.key === 'Enter' || e.key === ' ') && !['next', 'back'].includes(document.activeElement?.id) && !document.activeElement?.closest('header')) { e.preventDefault(); next(); return; } const k = e.key.startsWith('Arrow') && e.key.slice(5).toLowerCase(); if (k && state.scene === 'ride' && G.rolling(state)) { if (!line) { e.preventDefault(); act({ type: 'drive', d: heading(k) }); } return; } if (e.key === 'ArrowLeft') turn(-1); else if (e.key === 'ArrowRight') turn(1); else if (!line && (e.key === 's' || e.key === 'S') && G.SPOTS[state.scene]) act({ type: 'shake' }); });
 
 /* ---------- Bildschleife ---------- */
 // Schwächere Geräte: Auflösung stufenweise senken, bis es flüssig läuft
@@ -296,12 +311,12 @@ function tuneQuality(dt) { seen++; slow += dt; if (seen < 50) return; const avg 
 let last = 0, clock = 0, stepT = 0; const inward = new V3();
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(0.25, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; tuneQuality(dt); clock += dt; const st = Math.floor(clock * 12) / 12, tick = st !== stepT; stepT = st;
-  if (busy) { busy -= dt; if (busy <= 0) { busy = 0; if (verdict) snd.sfx(verdict); verdict = null; S.sync(state, ['factory', 'chimney'].includes(stageKey) && queue.length > 0); if (queue.length) { focusSpot = null; next(); } else { render(); afterStage(); } } }
-  if (swap) { swap.t += dt; const k = swap.t / 1.5; inside.rotation.y = k * k * 9 * (1 - k); inside.scale.setScalar(Math.max(0.02, Math.abs(1 - 2 * Math.min(1, k)))); if (k >= 0.5 && !swap.done) { swap.done = true; if (state.scene !== swap.to && swap.to === 'title') state = G.fresh(); setStage(stageOf(swap.to)); want.pitch = 0.2; want.yaw = view.yaw = S.startYaw ?? 0.1; } if (k >= 1) { swap = null; inside.rotation.y = 0; inside.scale.setScalar(1); } }
+  if (busy) { busy -= dt; if (busy <= 0) { busy = 0; if (verdict) snd.sfx(verdict); verdict = null; S.sync(state, ['factory', 'chimney', 'ride', 'valley'].includes(stageKey) && queue.length > 0); if (queue.length) { focusSpot = null; next(); } else { render(); afterStage(); } } }
+  if (swap) { swap.t += dt; const k = swap.t / 1.5; inside.rotation.y = k * k * 9 * (1 - k); inside.scale.setScalar(Math.max(0.02, Math.abs(1 - 2 * Math.min(1, k)))); if (k >= 0.5 && !swap.done) { swap.done = true; if (state.scene !== swap.to && swap.to === 'title') state = G.fresh(); setStage(stageOf(swap.to)); want.pitch = S.pitch ?? 0.2; if (S.pitch) view.pitch = S.pitch; want.yaw = view.yaw = S.startYaw ?? 0.1; } if (k >= 1) { swap = null; inside.rotation.y = 0; inside.scale.setScalar(1); } }
   shakeT += dt; const q = shakeT < 1.15 ? Math.sin(shakeT / 1.15 * Math.PI) : 0; globe.position.set(Math.sin(shakeT * 31) * 0.42 * q, Math.abs(Math.sin(shakeT * 23)) * 0.4 * q, 0); globe.rotation.z = Math.sin(shakeT * 27 + 1) * 0.13 * q;
   let moving = shakeT < 1.3 || !!swap; for (const a of Object.values(S.actors)) if (a.fly || a.hop) { moving = true; const n = Math.ceil(dt / 0.034); for (let i = 0; i < n; i++) a.update(dt / n, st); } else if (tick && (!calm.matches || a.id === 'snowman')) a.update(1 / 12, st);
   if (moving || tick) renderer.shadowMap.needsUpdate = true;
-  S.update(dt, view); const L = S.light; hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi; sun.color.set(L.col); sun.intensity = L.dir; sun.position.set(...L.pos).normalize().multiplyScalar(9); sun.target.position.set(0, 0.8, 0); scene.environmentIntensity = L.env ?? 0.38; back.material.uniforms.k.value = 1 - (L.night || 0) * 0.86;
+  S.update(dt, view); const L = S.light; hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi; sun.color.set(L.col); sun.intensity = L.dir; sun.position.set(...L.pos).normalize().multiplyScalar(9); sun.target.position.set(0, 0.8, 0); scene.environmentIntensity = L.env ?? 0.38; back.material.uniforms.k.value = 1 - (L.night || 0) * 0.86; back.material.uniforms.mark.value = 0.03 + (S.print || 0) * 0.6; // der Abdruck ist in jeder Kugel ganz schwach zu sehen
   if (!calm.matches || energy) for (let i = 0, n = Math.ceil(dt / 0.05); i < n; i++) snow(dt / n); camera(dt);
   inward.set(Math.sin(view.yaw), 0, Math.cos(view.yaw)); for (const w of S.walls) w.g.visible = S.wide || w.n.dot(inward) > -0.12 || w.g.scale.y < 1;
   if (!window.__ohneBild) renderer.render(scene, cam); // Ablauftests dürfen das Zeichnen aussetzen
